@@ -54,3 +54,76 @@ cap-location: bottom
 editor_options: 
   chunk_output_type: console
 ---
+
+## Introduction
+### Existing packages 
+Ggdist vs ggdibbler 
+- For graphics with an identity stat, the ggdibbler version is obvious. Replace the individual item with a stat and move on. It is graphics
+- If you use geom_density you will get a distribution of density functions. If you use geom dist in ggdist you will get a collection of distributions. They are both signal suppression for a different ggplot. The ggdist plot is a signal suppression on the original point. Ggdist has defined its own Geoms that offer novel Geoms to present distributions. Ggdibbler specifically keeps the code and Geom identical to the original ggplot code, to make it obvious what the original plot should have been. 
+- ggdists visualisation of the line plot actually is signal suppression of a line plot. It is actually the odd one out in the package
+- the two packages could theoretically be combined as a single uncertainty visualisation package, but the grouping defaults would need to be consistent across all geoms
+
+## Uncertainty Visualisation for Signal Suppression
+### Quantifying uncertainty 
+- speiglehatter comment about how hard it is to quantify uncertainty to the last layer 
+- this is a potential solution for that
+- you can combine a bunch of uncertain values and take inference from signal suppression 
+- we use visual statistics to implicitly calculate values that are difficult to calculate theoretically
+- kind of EDA tool part of the distribution that was particularly unstable wobbled a lot
+- - different levels of uncertainty can be hard to quantify, especially in a final statistic
+- visualisations allow us to communicate complicated statistics 
+- by sampling each value at n, we can do visual interence to see the impact on the final plot
+
+
+### Bias/Variance trade off in Graphical Statistics
+- Technically having a lower resolution graphic in a plot is bias
+    - the plot doesn't have enough detail for you to be able to read the underlying statistic
+- Zooming in so much that your positions are 
+- sometimes you have data to different levels of resolution 
+- truncated/significant figures, while randomness are often both considered uncertainty and they are.
+- Xiao Li Meng paper where he talks about variance as a resolution problem 
+    - we can think of uncertainty as a literal resolution problem 
+- physics response to uneven bias is to only use the lowesr resolution piece of data. 
+   - I e. If you have several pieces of data at different resolution levels, having the axis set to the smallest resolution means your truncated values have an implied level of certainty that is not justified by the graphic
+   - in that case those values should technically be randomly permuted 
+- I should probably look at other cases of bias/variance and see how they are handled in plotting
+
+### Signal suppression is the view that an uncertainty visualisation is a FUNCTION of a plot
+- ggdibbler is an implementation of signal suppression philosophy.
+- it is NOT a visualisation of uncertain data (although it does also end up being that)
+- every signal suppression plot is a visualisation of uncertain data, every visualisation of uncertain data is NOT signal suppression 
+- signal suppression is not limited to a specific plot 
+- every single signal suppression plot should have a "deterministic" counterpart, every single
+- the process of signal suppression can be applied recursively (hypothetically) but that doesn't mean it should
+    - uncertainty itself is recursive 
+- there is no plot that does or does not belong to signal suppression. It is not defined by the plots that use it. 
+- Signal suppression does not exist in a vaccume. Under this philosophy, you can only have an uncertainty visualisation of a specific plot, nothing is an uncertainty visualisation in a vaccume. There is no uncertainty visualisation without a deterministic counterpart.
+- if you cannot see a trend in the plots signal supressed counterpart, it does not exist.
+- Benefits of sample
+    - intuitive and can be used on original plot with little changes - plot using original geom
+    - can be USED BEYOND SPATATIAL MAPS 
+
+## `ggdibbler` Technicalities
+### Aesthetic Element
+- signal suppression can always be applied because it is a theoretical adjustment to the aesthetics
+- X/y position 
+   - sample on the X/y position
+   - makes it hard to read a specific individual position in the plot
+- colour/fill 
+   - dot plot effect
+   - from far away the plot looks like a signal supressed colour
+   - fill - subdivide polygon and fill individually
+   - colour - just colour and jitter (?)
+- text/shale
+    - ideally we would try layering them on top of each other with some alpha value as the aesthetic adjustment, rather than the size adjustment 
+- alpha -idek how we would do this.
+- if there is also a position adjustment, we can skip the over plotting issue adjustments 
+
+### Aesthetic default changes (to solve over plotting issue)
+- don't want to change aesthetics too much because we want the plot to be as close to the original ggplot code as possible 
+- will change them just to make plots easier to read
+- if colour/text is only selection add a small jitter to make plots readable
+- change size/width of lines and points relative to n to make them more readable
+- make line width in SF geom 0 
+     + layer another geom on top (?) (might make it difficult to do the aesthetic changes) - would need to work out which aesthetics are sent to each level
+
