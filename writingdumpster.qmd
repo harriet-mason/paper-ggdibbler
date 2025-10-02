@@ -1,0 +1,8 @@
+---
+title: "Writing Trash Bin"
+author: "Harriet Mason"
+format: html
+---
+
+# This is where I dump stuff I should cut from the paper without deleting it completely.
+

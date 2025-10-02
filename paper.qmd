@@ -1,0 +1,56 @@
+---
+title: "Visualising Uncertainty with ggdibbler"
+author: 
+  - name: Harriet Mason
+    url: https://harrietmason.netlify.app/
+    orcid: 0009-0007-4568-8215
+    email:  harriet.m.mason@gmail.com
+    affiliation:
+    - name: Monash University
+      department: Department of Econometrics and Business Statistics
+      city: Melbourne
+      country: Australia
+  - name: Dianne Cook
+    url: https://dicook.org
+    orcid: 0000-0002-3813-7155
+    email: dicook@monash.edu
+    affiliation:
+    - name: Monash University
+      department: Department of Econometrics and Business Statistics
+      city: Melbourne
+      country: Australia
+  - name: Sarah Goodwin
+    url: https://www.linkedin.com/in/smgoodwin/
+    orcid: 0000-0001-8894-8282
+    email: Sarah.Goodwin@monash.edu
+    affiliation:
+    - name: Monash University
+      department: Department of Human Centred Computing
+      city: Melbourne
+      country: Australia
+  - name: Susan VanderPlas
+    url: https://srvanderplas.github.io
+    orcid: 0000-0002-3803-0972
+    email: susan.vanderplas@unl.edu
+    affiliation:
+    - name: University of Nebraska–Lincoln
+      department: Statistics Department
+      city:  Lincoln
+      country: United States
+bibliography: paper.bib
+abstract: Something something ggdibbler.
+date: last-modified
+toc: false
+number-sections: true
+latex-clean: true
+format:
+  jasa-pdf:
+    keep-tex: true  
+    journal:
+      blinded: false
+  jasa-html: default
+fig-valign: bottom
+cap-location: bottom
+editor_options: 
+  chunk_output_type: console
+---
