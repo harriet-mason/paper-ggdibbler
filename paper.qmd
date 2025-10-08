@@ -71,7 +71,7 @@ Ggdist vs ggdibbler
 - ggdists visualisation of the line plot actually is signal suppression of a line plot. It is actually the odd one out in the package
 - the two packages could theoretically be combined as a single uncertainty visualisation package, but the grouping defaults would need to be consistent across all geoms
 
-## The Philosophy of Signal Suppression
+## The Benefits of Signal Suppression
 ### Quantifying uncertainty 
 - speiglehatter comment about how hard it is to quantify uncertainty to the last layer 
 - this is a potential solution for that
@@ -135,3 +135,10 @@ Ggdist vs ggdibbler
 - make line width in SF geom 0 
      + layer another geom on top (?) (might make it difficult to do the aesthetic changes) - would need to work out which aesthetics are sent to each level
 
+# Worked examples
+- Forecast example with ditribuitonal output
+- ALA rounded values
+- Wombat guy - uncertain in location which led to uncertainty in the estimate
+- Elliot model example - assumption cases as well as parameter uncertainty
+- a conditional distribution example
+  - show that you can have a standard uncertainty distribution that allows for spatial correlation
