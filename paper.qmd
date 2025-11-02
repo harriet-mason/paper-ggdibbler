@@ -56,89 +56,206 @@ editor_options:
 ---
 
 ## Introduction
-### Uncertainties place in the grammar of graphics
-- Not immediately clear where uncertainty should fit in the grammar of graphics
 
-*The Grammar of Graphics* is the fundamental building blocks of the information in a graphic, and it allows a plot to be considered a statistic [@Vanderplas2020]. The process for summarising the information in a plot using *The Grammar of Graphics* is depicted in _____(drawing) [@Leland2005]. Unfortunately, *The Grammar of Graphics* is not perfectly suited to summarise the information in an uncertainty visualisation since it assumes that we start from a finite data set. Very often uncertainty is expressed using a distribution or a resampling method that does not have an upper limit on the "sample size". Additionally many uncertainty visualisation experiments notice an interaction between sample size and graphic effectiveness [@Kale2018; @Newburger2022; @Hofmann2012], an effect that is likely caused by a difference in human perception of mass versus sample. 
+## The Return of the Named Plot
 
-Additionally, *The Grammar of Graphics* behaves strangely when the sample size is adjusted and it the distance between two graphics becomes less consistent. _____(drawing) shows how three graphics defined by *The Grammar of Graphics* can change as n approaches infinity. The two graphics that are very similar according to the *The Grammar of Graphics* diverge into different graphics, and two graphics that are very different, converge into the same graphic. This means the statistics visualised in the plot as well as the *The Grammar of Graphics* may not be an adequate to summarise the information in a plot that is being used for uncertainty visualisation. Some authors have noticed difficulties with visualising distributions using `ggplot2` and created extensions that make showing distributions more intuitive [@Pu2020; @Kay2023], however these extensions do not address the core discrepancies with uncertainty visualisation and *The Grammar of Graphics*. This does not mean *The Grammar of Graphics* should be abandoned when we attempt to summaise the information in an uncertainty visualisation, very often visations use the same sample to generate all their plots, so this issue is not always present, however these limitations should be kept in mind when analysing uncertainty visualisations using *The Grammar of Graphics*.
+Don't give your plot a name, I am not using it and I have already forgotten it.
+
+For the love of god, Leeland Wilkinson wrote the grammar of graphics 25 years ago, and was all "STOP GIVING ALL YOUR PLOTS BESPOKE NAMES". So what does everyone do? Continue to give all their plots bespoke names and then demand I use it. I feel like I live in a crazy town where there are thousands of visualisation researchers who write ggplot extensions and not a single one has ever cracked open the Grammar of Graphics textbook. Leeland is out here on the first page begging you to stop using graph names. Not only do named graphs go against the grammar of graphics philosophy, but they also lead to peacemeal solutions and do not encourage any deeper search for uncerstanding of what we are trying to visualise.
+
+I find piecemeal solutions incredibly annoying. Solutions should be *elegant* and give me a new-found appreciation for the theory of a field. I should get a shiver down my spine as I think "wow I never would have thought of this in a million years". Like how every Maths student hears the story about Guass coming up with the formula for a sum of an arthmetic series and immediately has a deep sensation that they doomed to spend eternity as a dumb little guy who is just rolling in the mud by comparison.
+
+Piecemeal solutions make me feel as though I am just memorising a bunch of facts rather than learning how they work, and I simply don't care about anything enough to suffer through that. I don't like them for the same reason I cannot spell and I don't read the news (why is it different all the time? just have like 5 axioms of human behaviour or something and call it a day). The main way you interact with news and spelling is just learning every individual piece and then you just... what? Memorise all this random garbage?? Absolutely not. Just kill me. I would rather die.
+
+Me standing in the PhD room, saying (angrily yelling is more accurate) to Jayani "Oh can I just make this in ggplot, if I make this in ggplot and give it a name, is it my plot now?? I own this plot??? BRB everyone I'm going to go copyright the NUMBER 64345" was a frequent enough occurence that I may have acutally caused a bit of detrimental impact on her PhD (sorry Jayani).
+
+Like, lets look at one particular case. Visualisation distributions, especially when done with a sample, requires you to fix overplotting. - Pixel map - Hops plot
+
+Main components 
+- What does the current uncertainty visualisation - all variations on the same plot - statistic taken from the distribution - If in the same layer then - position adjustment due to overplotting from second statistic - HOPS and pixel map are the same, except the position adjustment is different - If in a different layer then - geom used to map distribution statistic - We argued that uncertainty needs to be integrated
+
+## Uncertainty in the grammar of Graphics
+
+*The Grammar of Graphics* is the fundamental building blocks of the information in a graphic, and it allows a plot to be considered a statistic [@Vanderplas2020]. The process for summarising the information in a plot using *The Grammar of Graphics* is depicted in \_\_\_\_\_(drawing) [@Leland2005]. Unfortunately, *The Grammar of Graphics* is not perfectly suited to summarise the information in an uncertainty visualisation since it assumes that we start from a finite data set. Very often uncertainty is expressed using a distribution or a resampling method that does not have an upper limit on the "sample size". Additionally many uncertainty visualisation experiments notice an interaction between sample size and graphic effectiveness [@Kale2018; @Newburger2022; @Hofmann2012], an effect that is likely caused by a difference in human perception of mass versus sample.
+
+Additionally, *The Grammar of Graphics* behaves strangely when the sample size is adjusted and it the distance between two graphics becomes less consistent. \_\_\_\_\_(drawing) shows how three graphics defined by *The Grammar of Graphics* can change as n approaches infinity. The two graphics that are very similar according to the *The Grammar of Graphics* diverge into different graphics, and two graphics that are very different, converge into the same graphic. This means the statistics visualised in the plot as well as the *The Grammar of Graphics* may not be an adequate to summarise the information in a plot that is being used for uncertainty visualisation. Some authors have noticed difficulties with visualising distributions using `ggplot2` and created extensions that make showing distributions more intuitive [@Pu2020; @Kay2023], however these extensions do not address the core discrepancies with uncertainty visualisation and *The Grammar of Graphics*. This does not mean *The Grammar of Graphics* should be abandoned when we attempt to summaise the information in an uncertainty visualisation, very often visations use the same sample to generate all their plots, so this issue is not always present, however these limitations should be kept in mind when analysing uncertainty visualisations using *The Grammar of Graphics*.
+
+### Probability and ggdist
+
+Ggdist vs ggdibbler - For graphics with an identity stat, the ggdibbler version is obvious. Replace the individual item with a stat and move on. It is graphics - If you use geom_density you will get a distribution of density functions. If you use geom dist in ggdist you will get a collection of distributions. They are both signal suppression for a different ggplot. The ggdist plot is a signal suppression on the original point. Ggdist has defined its own Geoms that offer novel Geoms to present distributions. Ggdibbler specifically keeps the code and Geom identical to the original ggplot code, to make it obvious what the original plot should have been. - ggdists visualisation of the line plot actually is signal suppression of a line plot. It is actually the odd one out in the package - the two packages could theoretically be combined as a single uncertainty visualisation package, but the grouping defaults would need to be consistent across all geoms
+
+## An overview of `ggdibbler`
+
+### Uncertainty visualisation as a function of a plot
+
+Gather around children, let me tell you the view of uncertainty visualisation that led to my excellent package. The long version of the approach (I actually think it is a good read) is written up in the paper that was the first chapter of my PhD thesis, you can read it [here](https://arxiv.org/abs/2411.10482). A shorter version of it was given as a talk at UseR!. A slightly longer but less professional version is given here.
+
+Exactly "what" uncertainty visualisation is, seems to be hard to pin down. There are two competing philosophies of uncertainty visualisation. They are: (1) Uncertainty visualisation is any visualisation of an uncertainty statistic. This can be a variance, error, density function, probability, standard error, etc. (2) Uncertainty visualisations are a function of an existing graphic, where uncertainty is integrated into the plot in such a way that it prevents us from taking away false or misleading signals. Now, given the history of statistical graphics, (1) feels obviously wrong to me. Nowhere else do we define a plot by its underlying statistics. Otherwise, we should have central tendancy and exteme value plots. We do not, because we do not, and never have, defined plots this way. This leaves (2) which I think is a far more interesting question.
+
+This philosophy means that uncertainty visualisation are functions of plots, rather than an innate quality a plot can have in a vaccume. Plots can only be "uncertainty" visualisations in relation to a plot that was somehow absent uncertainty. I ended up calling this goal (and the function that creates an uncertainty visualisation) "signal supression" in reference to one of the few papers that seemed to consistently apply the "uncertainty visualisation as a function" philosophy, [Value Supressing Uncertainty Palettes](https://dl.acm.org/doi/10.1145/3173574.3174216). The only reason we didn't call it value supression, is because we are not specifically supressing individual values, we are trying to supress the "plot level" take away.
+
+For an uncertainty visualisation to successfully perform signal supression, visual patterns should be easily recognised when the uncertainty is low, and hard to see when the uncertainty is high. The statistical validity should translate to perceptual ease.
+
+-   we will not be mapping uncertainty to different layers
+-   ggdibbler is an implementation of signal suppression philosophy.
+-   it is NOT a visualisation of uncertain data (although it does also end up being that)
+-   every signal suppression plot is a visualisation of uncertain data, every visualisation of uncertain data is NOT signal suppression
+-   signal suppression is not limited to a specific plot
+-   every single signal suppression plot should have a "deterministic" counterpart, every single
+-   the process of signal suppression can be applied recursively (hypothetically) but that doesn't mean it should
+    -   uncertainty itself is recursive
+-   there is no plot that does or does not belong to signal suppression. It is not defined by the plots that use it.
+-   Signal suppression does not exist in a vaccume. Under this philosophy, you can only have an uncertainty visualisation of a specific plot, nothing is an uncertainty visualisation in a vaccume. There is no uncertainty visualisation without a deterministic counterpart.
+-   if you cannot see a trend in the plots signal supressed counterpart, it does not exist.
+-   Benefits of sample
+    -   intuitive and can be used on original plot with little changes - plot using original geom
+    -   can be USED BEYOND SPATATIAL MAPS
+
+Uncertainty vis as a function - signal suppression is the function, an uncertainy vis is the output - makes sense as uncertainty itself can be applied recursively - e.g. climate change has two layers of uncertainty - 1) start with just a point forecast of error - 2) plot 3 line for three different scenarios (uncertainty level 1) - 3) those uncertainty lines actually also have uncertainty in their estimates, so you add error bands on those lines. - e.g. of another uncertainty you can add in - model uncertainty. You can just make a bunch of different models and then plot all of them. - so your uncertainty is kind of a distribution of distributions. All uncertainty is a Russian doll of uncertainty. We include as many or as few as we want. - this makes visualisation an incredibly powerful tool for quantifying uncertainty. Quantifying all these different levels of uncertainty would be a daunting task for an statistician. In a visualisation, the problem becomes so simple it is borderline trivial. Need to include scenario uncertainty? Just show the range of scenarios. What about estimate uncertainty? Yup, you can throw those in there too. - how would you plot this in ggdibbler? I would probably need an example? Maybe some kind of nested distribution structure?
+
+The difference in not consistent within researchers bodies of work. It's not even consistent within papers. As an aside, what I think is the most interesting thing about Matt's work is that the data type suggests the signal suppression approach, but then the graphics made by `ggdist` suggest the "uncertainty is a function of a distribution" approach. His papers jump between the two philosophies. I actually think he does both of them well ([This paper with a title too long to type out](https://osf.io/preprints/osf/6xcnw_v1) is genuinely one of my favourites) but obviously I am partial to the signal-suppression papers. I genuinely cannot work out his internal definition of an uncertainty visualisation. Based on a conversation with him, it seems to be a kind of holistic decision making thing that is depends largely on the task the plot is used for (which is quite a typical belief in computer science). Similarly to Mitch's mega-datastructure-magnum-opus, I do not understand and I am choosing to not think about it that much.
+
+### Describing Uncertainty plots in the grammar of graphics
+- Where does uncertainty diverge?
+-   We can look at all uncertainty visualisation this way
+
+1) Statistic
+  - What statistic do you use to represent the distribution?
+  - I think using a single value like variance prevents you from integrating over the same distiribution as the original plot
+  - Same as if you use error bars or plot it in a different layer or something
+  - ggdibbler allows this to be a sample or a quantile
+  - Must be data (cannot be anything else) so it can pass through the same functions as data typically passes through
+  - Cannot be a sinlge value (e.g. a mean or a median)
+  
+
+2) Position adjustment
+  - Uncertainty visualisation typically results in a lot of extra data
+  - Typically we need to resolve this with a position adjustment
+  - I would argue dodge is a subdivision, but I am not about to argue with ggplot, I will lose.
+  - We have included subdivide, but you could consider it a doubledodge. I considered calling it that
+  - ended up deciding not to, as people might use it in place of a dodge
+  
+What is important is that these elements are a SUB element of an existing plot, as the existing plot already has a statistic and a position adjustment (according to the grammar, it must for it to exist), even if that position adjustment is an identity.
+- the distribution element can have an identity for the positon element, but it cannot have "identity" for the stat element
+- what IS the identity representation of a distribution?
+
+e.g.
+postition_base_dist
+position_stack_identity
+position_stack_dodge
+
+e.g.
+stat_base_dist
+stat_count_sample
+stat_sum_sample
+
+This naming structure is natrual as the position and sample elements are performed within the original statistic and position.
+
+### Misc??
+
+-   Not immediately clear where uncertainty should fit in the grammar of graphics
+
+## Overview of `ggdibbler`
+
+You can pass random variables to ggplot now. Any geom, any aesthetic (except groups and facets), they all accept random variables. I make no judgements on your plot, I am not your king. Whatever your plot is, `ggdibbler` will allow you to pass a random variable to it. You can read the documentation [here](https://harriet-mason.github.io/ggdibbler/). I know, you are amazed and impressed, and for that you are all WELCOME. And I will answer the one question you are dying to hear the answer to, I DO accept cash gifts sent directly to my bank account, thanks.
+
+### Distributional
+
+This "uncertainty visualisation as a function" approach also means there should be an uncertainty version of data. The obvious answer is that the uncertainty version of data is just random variables. But, you cant store random variables in a tibble, which you would need to do to be able to feed them to ggplot. So I'm thinking, oh god do I have to make some kind of random variable vector object thing? And thankfully, the answer was no.
+
+Praise be unto the gods of open source software, someone else already did it. From what I can gather, it seems that Mitch and Rob wanted distribution vectors for forecast outputs (and Mitch's graph, distribution, time, space magnum opus he is working on that I think is related to Cynthia's work as well? but do not understand and I am not going to pretend I do, I am just over here making plots please don't make me think about data types) and Matthew Kay and Alex Hayes also wanted a distribution object for THEIR uncertainty visualisation work (the distribution objects are also utilised by `ggdist`). So, Mitch, Rob, Matt and Alex have my utmost appreciation for making an object I desperately needed, about 5 years before I needed it.
 
 
-### Existing packages 
-Ggdist vs ggdibbler 
-- For graphics with an identity stat, the ggdibbler version is obvious. Replace the individual item with a stat and move on. It is graphics
-- If you use geom_density you will get a distribution of density functions. If you use geom dist in ggdist you will get a collection of distributions. They are both signal suppression for a different ggplot. The ggdist plot is a signal suppression on the original point. Ggdist has defined its own Geoms that offer novel Geoms to present distributions. Ggdibbler specifically keeps the code and Geom identical to the original ggplot code, to make it obvious what the original plot should have been. 
-- ggdists visualisation of the line plot actually is signal suppression of a line plot. It is actually the odd one out in the package
-- the two packages could theoretically be combined as a single uncertainty visualisation package, but the grouping defaults would need to be consistent across all geoms
-
-## The Benefits of Signal Suppression
-### Quantifying uncertainty 
-- speiglehatter comment about how hard it is to quantify uncertainty to the last layer 
-- this is a potential solution for that
-- you can combine a bunch of uncertain values and take inference from signal suppression 
-- we use visual statistics to implicitly calculate values that are difficult to calculate theoretically
-- kind of EDA tool part of the distribution that was particularly unstable wobbled a lot
-- - different levels of uncertainty can be hard to quantify, especially in a final statistic
-- visualisations allow us to communicate complicated statistics 
-- by sampling each value at n, we can do visual interence to see the impact on the final plot
 
 
-### Bias/Variance trade off in Graphical Statistics
-- Technically having a lower resolution graphic in a plot is bias
-    - the plot doesn't have enough detail for you to be able to read the underlying statistic
-- Zooming in so much that your positions are 
-- sometimes you have data to different levels of resolution 
-- truncated/significant figures, while randomness are often both considered uncertainty and they are.
-- Xiao Li Meng paper where he talks about variance as a resolution problem 
-    - we can think of uncertainty as a literal resolution problem 
-- physics response to uneven bias is to only use the lowesr resolution piece of data. 
-   - I e. If you have several pieces of data at different resolution levels, having the axis set to the smallest resolution means your truncated values have an implied level of certainty that is not justified by the graphic
-   - in that case those values should technically be randomly permuted 
-- I should probably look at other cases of bias/variance and see how they are handled in plotting
+## The properties of uncertainty visualisations
+### Easily quantify uncertainty at the final stages
 
-### Signal suppression is the view that an uncertainty visualisation is a FUNCTION of a plot
-- ggdibbler is an implementation of signal suppression philosophy.
-- it is NOT a visualisation of uncertain data (although it does also end up being that)
-- every signal suppression plot is a visualisation of uncertain data, every visualisation of uncertain data is NOT signal suppression 
-- signal suppression is not limited to a specific plot 
-- every single signal suppression plot should have a "deterministic" counterpart, every single
-- the process of signal suppression can be applied recursively (hypothetically) but that doesn't mean it should
-    - uncertainty itself is recursive 
-- there is no plot that does or does not belong to signal suppression. It is not defined by the plots that use it. 
-- Signal suppression does not exist in a vaccume. Under this philosophy, you can only have an uncertainty visualisation of a specific plot, nothing is an uncertainty visualisation in a vaccume. There is no uncertainty visualisation without a deterministic counterpart.
-- if you cannot see a trend in the plots signal supressed counterpart, it does not exist.
-- Benefits of sample
-    - intuitive and can be used on original plot with little changes - plot using original geom
-    - can be USED BEYOND SPATATIAL MAPS 
+-   speiglehatter comment about how hard it is to quantify uncertainty to the last layer
+-   this is a potential solution for that
+-   you can combine a bunch of uncertain values and take inference from signal suppression
+-   we use visual statistics to implicitly calculate values that are difficult to calculate theoretically
+-   kind of EDA tool part of the distribution that was particularly unstable wobbled a lot
+-   
+    -   different levels of uncertainty can be hard to quantify, especially in a final statistic
+-   visualisations allow us to communicate complicated statistics
+-   by sampling each value at n, we can do visual interence to see the impact on the final plot
+
+### All quanitified uncertainty is a distribution
+
+-   go though types of uncertainties expressed in several taxonomies and show they can be expressed using a distribution
+
+### Limiting properties of uncertainty visualisations
+
+The limiting property of plots (as N -\> infinity) - ideally, as n approaches Infinity, and our variance decreases, just as the statistic approaches - Bayesians might disagree but their version would just be variance going to zero - would like position changes to be done to plot so that at its limit, the plot looks the same as it's deterministic counterpart - standard error version is - mean (point estimate) -\> distribution of point estimate - as n approaches infinity, -\> distribution narrows until it lands on a point again
+
+## Bias/Variance trade off in Graphical Statistics
+-   Technically having a lower resolution graphic in a plot is bias
+    -   the plot doesn't have enough detail for you to be able to read the underlying statistic
+-   Zooming in so much that your positions are
+-   sometimes you have data to different levels of resolution
+-   truncated/significant figures, while randomness are often both considered uncertainty and they are.
+-   Xiao Li Meng paper where he talks about variance as a resolution problem
+    -   we can think of uncertainty as a literal resolution problem
+-   physics response to uneven bias is to only use the lowesr resolution piece of data.
+    -   I e. If you have several pieces of data at different resolution levels, having the axis set to the smallest resolution means your truncated values have an implied level of certainty that is not justified by the graphic
+    -   in that case those values should technically be randomly permuted
+-   I should probably look at other cases of bias/variance and see how they are handled in plotting
+
+### Implied conditional distributions
+WHY SAMPLE PRODUCT PLOTS
+- point out thing about product plots
+- reason you can nest infinitely is because you are doing addition
+- proper integration requires another axis
+- to avoid that, we never do integration, rather, we allow (or hope) that the viewer will do the integration themselves without us explicitly doing it
+- this allows us to embed uncertainty in any aesthetic we want
+
+CONDITIONAL, WHAT ARE WE INTEGRATING OVER??
+-   grouping and faceting are fundamentally a conditional variable
+-   we will calculate a statistics within the group
+-   we calculate the density conditional on the main density
+-   I KNOW there is a math equivalent for this process
+-   Written up some of the idea in my notes. Is kind of like
+-   P(X=y) means you dont need to integrate out over k, so P(X=y) = but if Y is a random variable, then P(X=Y)=sum from k=0 to k=infinity ( P(X=Y\|Y=k)P(Y=k) )
+-   In the ggdist one and the ggdibbler one, I think the same information is present, I think that one of them is being integrated out first. Like there are two random variable, and one is integrated out computationally, and the other you need to integrate out visually. This doesn't fully explain why mine works in every case though.
+-   https://en.wikipedia.org/wiki/Likelihood_function
+-   https://en.wikipedia.org/wiki/Bayes%27_theorem#Applications
+-   https://en.wikipedia.org/wiki/Law_of_total_expectation
+-   https://en.wikipedia.org/wiki/Law_of_total_probability
+-   Maybe it has to do with the difficulty of weighting the different distributions
 
 ## `ggdibbler` Technicalities
+
 ### Aesthetic Element
-- signal suppression can always be applied because it is a theoretical adjustment to the aesthetics
-- X/y position 
-   - sample on the X/y position
-   - makes it hard to read a specific individual position in the plot
-- colour/fill 
-   - dot plot effect
-   - from far away the plot looks like a signal supressed colour
-   - fill - subdivide polygon and fill individually
-   - colour - just colour and jitter (?)
-- text/shale
-    - ideally we would try layering them on top of each other with some alpha value as the aesthetic adjustment, rather than the size adjustment 
-- alpha -idek how we would do this.
-- if there is also a position adjustment, we can skip the over plotting issue adjustments 
+
+-   signal suppression can always be applied because it is a theoretical adjustment to the aesthetics
+-   X/y position
+    -   sample on the X/y position
+    -   makes it hard to read a specific individual position in the plot
+-   colour/fill
+    -   dot plot effect
+    -   from far away the plot looks like a signal supressed colour
+    -   fill - subdivide polygon and fill individually
+    -   colour - just colour and jitter (?)
+-   text/shale
+    -   ideally we would try layering them on top of each other with some alpha value as the aesthetic adjustment, rather than the size adjustment
+-   alpha -idek how we would do this.
+-   if there is also a position adjustment, we can skip the over plotting issue adjustments
 
 ### Aesthetic default changes (to solve over plotting issue)
-- don't want to change aesthetics too much because we want the plot to be as close to the original ggplot code as possible 
-- will change them just to make plots easier to read
-- if colour/text is only selection add a small jitter to make plots readable
-- change size/width of lines and points relative to n to make them more readable
-- make line width in SF geom 0 
-     + layer another geom on top (?) (might make it difficult to do the aesthetic changes) - would need to work out which aesthetics are sent to each level
+
+-   don't want to change aesthetics too much because we want the plot to be as close to the original ggplot code as possible
+-   will change them just to make plots easier to read
+-   if colour/text is only selection add a small jitter to make plots readable
+-   change size/width of lines and points relative to n to make them more readable
+-   make line width in SF geom 0
+    -   layer another geom on top (?) (might make it difficult to do the aesthetic changes) - would need to work out which aesthetics are sent to each level
 
 # Worked examples
-- Forecast example with ditribuitonal output
-- ALA rounded values
-- Wombat guy - uncertain in location which led to uncertainty in the estimate
-- Elliot model example - assumption cases as well as parameter uncertainty
-- a conditional distribution example
-  - show that you can have a standard uncertainty distribution that allows for spatial correlation
+
+-   Forecast example with ditribuitonal output
+-   ALA rounded values
+-   Wombat guy - uncertain in location which led to uncertainty in the estimate
+-   Elliot model example - assumption cases as well as parameter uncertainty
+-   a conditional distribution example
+    -   show that you can have a standard uncertainty distribution that allows for spatial correlation
