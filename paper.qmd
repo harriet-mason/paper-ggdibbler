@@ -132,7 +132,9 @@ The difference in not consistent within researchers bodies of work. It's not eve
   - Same as if you use error bars or plot it in a different layer or something
   - ggdibbler allows this to be a sample or a quantile
   - Must be data (cannot be anything else) so it can pass through the same functions as data typically passes through
-  - Cannot be a sinlge value (e.g. a mean or a median)
+  - Must be on the same scale as the original data and behave the same way that the original data would.
+  - Cannot be a sinlge value (e.g. a mean or a median) as we want the stat to genuinely represent the distribution as a random variable, rather than summarise it down to a single value.
+  - The joy of having a sample instead of a summary statistic is that it punishes you for using a single value. Unlike a summary statistic, if you generate only one sample from the ggdibbler functions, a part of you will wonder if the plot that was generated was only due to random chance. Technically you should have this concern for any single value used to display a distribution, it is just more salient when the single value is a random sample.
   
 
 2) Position adjustment
@@ -161,6 +163,13 @@ stat_count_quantile
 
 
 This naming structure is natrual as the position and sample elements are performed within the original statistic and position.
+
+We also needed to implement a sub_scale, specifically
+scale_continuous_distribution, and
+scale_discrete_distributions 
+This is completely unceccessary from a theoretical standpoint, as we never map to the "distributions" as mathematical objects, we only map to the outcomes from the distributions. The only reason they are required is because *unlike* the theoretical grammar of graphics, `ggplot2` trains the scale before it applies the statistics (aparently so that position adjustments can be made). This was a huge annoyance for implementing ggdibbler, as it is impossible to train the scales without transforming the random variables into numbers, which we wanted to leave to the statistic.
+
+For this reason, the scale functions in `ggdibbler` are quite unusual, in the sense that they basiclaly just lie to `ggplot2` and train the scales on data that does not exist (I did not elect Hadley Wickham as king, I don't need to obey his farcical rules). Since the scales retrain a second time after the statistic, this doesn't really impact the plot very much, but it impacted me, as a developer, so I reserve the right to complain about it here.
 
 ### Misc??
 
