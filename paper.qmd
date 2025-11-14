@@ -52,7 +52,7 @@ format:
 fig-valign: bottom
 cap-location: bottom
 editor_options: 
-  chunk_output_type: console
+  chunk_output_type: inline
 ---
 
 ## Introduction
@@ -171,9 +171,56 @@ This is completely unceccessary from a theoretical standpoint, as we never map t
 
 For this reason, the scale functions in `ggdibbler` are quite unusual, in the sense that they basiclaly just lie to `ggplot2` and train the scales on data that does not exist (I did not elect Hadley Wickham as king, I don't need to obey his farcical rules). Since the scales retrain a second time after the statistic, this doesn't really impact the plot very much, but it impacted me, as a developer, so I reserve the right to complain about it here.
 
-### Misc??
+### Aesthetics as emerging properties
+Several months ago I was speaking to a fellow PhD stuent about making a visualisation of a network diagram. They explained to me that they wanted to map uncertainty to the thickness of the edges, so that the more uncertain the values are, the thicker the lines are. I could imediately sense that this solution wouldn't align with signal supression (thicker lines would be more visible) but exactly *why* the approach disagreed with signal supression was more difficult to articulate.
 
--   Not immediately clear where uncertainty should fit in the grammar of graphics
+The reason is that `ggdibbler` and the approaches of signal supression never directy control aesthetics. This is not to say there is no blur, transparency, thickness, or lightness in the plots, but rather, that elements can't even be directly controlled by the user. These elements can't even be controlled by me. Rather, these elements are controlled by the interaction of the position adjustments. The reason setting variance according to line thickness felt wrong, was because there was no combination of position adjustments that would implicitly result in variance being mapped to line thickness. Let us look at the three graph visualisations I ended up showing him to understand why.
+
+```{r}
+library(patchwork)
+library(tidygraph)
+library(ggraph)
+library(tidyverse)
+library(ggdibbler)
+library(distributional)
+set.seed(10)
+# made data with uncertain edges
+uncertain_edges <- tibble::tibble(from = sample(5, 20, TRUE),
+                    to = sample(5, 20, TRUE),
+                    weight = runif(20)) |>
+  dplyr::group_by(from, to) |>
+  dplyr::mutate(to = distributional::dist_sample(list(sample(seq(from=max(1,to-1), 
+                                                 to = min(to+1, 5)), 
+                                      replace = TRUE)))) |>
+  ungroup()
+
+# convert to graph data
+graph_sample <- uncertain_edges |>
+  sample_expand(times=50) |>
+  as_tbl_graph()
+
+# make visualisations
+jitter = position_jitter(width=0.01, height=0.01)
+
+p1 <- ggraph(graph_sample, weights = weight) + 
+  geom_edge_link(aes(group=drawID), alpha=0.005,
+                 linewidth=2) + 
+  geom_node_point()
+p2 <- ggraph(graph_sample, weights = weight) + 
+  geom_edge_parallel0(aes(group=drawID),
+                      sep = unit(0.03, "mm"), linewidth=0.1) + 
+  geom_node_point(size=10)
+p3 <- ggraph(graph_sample, weights = weight) + 
+  geom_edge_link(aes(group=drawID), position=jitter, alpha=0.1, 
+                 linewidth=0.05) + 
+  geom_node_point(size=5)
+
+p1 + p2 + p3
+```
+
+All graphs are made with the same `data = sample_expand()` and `group = drawID` computational approach that defines `ggdibbler`. The primary difference between them is how the overplotting is handled. The first plot managed overplotting using transparency. Therefore, edges that are less probable, and therefore sampled less often, are fainter and harder to see. Low probability edges have implicitly been mapped to transparency by setting a constant low transparency across all draws of the graph. The second network managed the overplotting with a dodge (or as `ggraph` calls it, a parallel edge). This places overlapping lines side by side, which appears as a the thickness of an individual line when we reduce the gap between the edges down to zero. This causes the low probability edges to be thinner due to infrequent outcomes, and high probability edges to be thicker due to frequent outcomes. The third plot does both. It is important to note that this thickness and transparency also implicitly perform signal suppression. More transparent and thinner lines are harder to see. What if we combine both of these approaches? We can apply both transparency *and* a jitter to the lines, which will multiply both effects. The more probable an edge is, the more outcomes it gets. The more outcomes it gets, the darker and (more likely) it is to be thicker. The darker and thicker the line is, the easier it is to see.
+
+This is the core of the `ggdibbler` approach. By viewing uncertainty as an aestheitc that should be an emerging property, rather than an aestheitc that needs to be mapped directly, we often accidentally end up performing signal supression without consciously setting any signal supressing aesthetics. This flexibility in the philosophy is what allows `ggdibbler` to be used as an exploratory data analysis technique. We do not view uncertainty as something that should be added in post, something annoying that requires plot tinkering and adjustment. It is an implicit property of our data, so it is something we should visualise implicitly. This allows us to explore our uncertain data, learn new things about it, and most importantly, be surprised by the insights we never anticipated to see, and didn't even know were there. 
 
 ## Overview of `ggdibbler`
 
