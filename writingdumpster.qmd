@@ -4,5 +4,84 @@ author: "Harriet Mason"
 format: html
 ---
 
-# This is where I dump stuff I should cut from the paper without deleting it completely.
+# FINER DETAILS OF PLOT INCREMENTS CONCEPT
+- I cannot go into this level of depth for the emergent aesthetic concepts
+- I wonder if primary aesthetics are completely visually independent
 
+If the emergent aesthetics approach is correct, then we could theoretically split all aesthetics into primary aesthetics and emergent aesthetics, where primary aesthetics can only be created through direct mapping and emergent (or secondary) aesthetics can be created through these combinations of other aesthetics. While does pose an interesting thread to tug at, it is far beyond the scope of this paper and will not be discussed here.
+
+If we return to the graph example, we can see this in practice. If we set all layers to have the same level of transparency, plotting layers over and over allows the number of draws to map to transparency. A similar relationship exists with size and position. The dodging method described in our graph example from earlier can also be thought of as a new line incremented by position, repeatedly incrementing over the course of many draws, ends up mapping edge thickness to probability. The translation to fuzziness, however, is where things get particularly interesting.
+
+Let us consider a random variable where we have uncertainty in the number of draws. The number of
+
+If we dodge our the position to avoid overlapping points (thus mapping a constant increment in position) then size becomes an emergent property of position. Layering the graphics becomes a process similar to counting where we define an increment, and allow the data to organise the plot
+
+The process is reminicent of statistics themselves, and might suggest how visualisations aggregate and convey large volumes of information in a way that is not unlike statistics. This process of emergent aesthetics allows visualisaitions to literally be greater than the sum of their parts. 
+
+If we suppose that uncertainty in a graphic should appear through emergent aesthetics, then this introduces a clear problem with mapping these . The This means there are primary aesthetics that we should directly control, and then there are emergent aesthetics that arrise from the combination of these primary aesthetics. This is not to say that nobody can ever map anything to an emerging aestheitc or their body will be hanged from the rafters, but it will likely cause problems in perception.
+
+By breaking these aesthetics down into their building blocks, we can better understand the *types* of uncertainty that arise in a graphic. We are able to view the sources of uncertainty. Fuzziness makes sense as an uncertainty aesthetic, not because it communicates inherrent uncertainty in of itself, but because it
+
+```{r}
+# constant variable
+constant_data <- tibble(x = c(1,2,3))
+
+ggplot(data = constant_data) +
+  geom_bar(aes(x)) +
+  theme(aspect.ratio = 1/3)
+
+# random variable
+random_data <- tibble(
+  x = dist_sample(list(c(1,2,2,3,3,3)))
+  )
+
+# X = Transparency (random)
+ggplot(data = random_data) +
+  geom_bar_sample(aes(x), times = 100, alpha=0.05, position="identity") +
+  theme(aspect.ratio = 1/3)
+
+# X = Position (random)
+ggplot(data = random_data) +
+  geom_bar_sample(aes(x), times = 100, position="stack") +
+  theme(aspect.ratio = 1/3)
+
+
+ggplot(data = random_data) +
+  geom_bar_sample(aes(x), times = 100, , alpha=1, position = position_dodge(preserve = "single")) +
+  theme(aspect.ratio = 1/3)
+
+
+
+# X = BOTH
+ggplot(data = random_data) +
+  geom_bar_sample(aes(x=x, fill=x), times = 100, , alpha=0.5, position="dodge") +
+  theme(aspect.ratio = 1/3)
+
+
+
+
+# uniformly fills in the space
+ggplot(data = position_data) +
+  geom_point_sample(aes(x=1, y=position), size=5, times=1000) +
+  theme(aspect.ratio = 3)
+
+
+# transparency and uniform
+both_data <- tibble(
+  transp = dist_sample(list(c(1,2,2,3,3,3))),
+  position = dist_sample(list(c(rep(1, 10),
+                              seq(1.8, 2.2, length.out=20),
+                              seq(2.5, 3.5, length.out=30))))
+  )
+
+# uniformly fills in the space
+ggplot(data = both_data) +
+  geom_point_sample(aes(transp, position), alpha=0.1, size=5, times=100) +
+  theme(aspect.ratio = 1)
+
+# uniformly fills in the space
+ggplot(data = transparency_data) +
+  geom_point_sample(aes(transp, 1), alpha=0.1, size=5, times=100,
+                    position=position_jitter(width=0.3, height=0.3)) +
+  theme(aspect.ratio = 1/3)
+```
