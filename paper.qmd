@@ -298,6 +298,78 @@ The limiting property of plots (as N -\> infinity) - ideally, as n approaches In
     -   in that case those values should technically be randomly permuted
 -   I should probably look at other cases of bias/variance and see how they are handled in plotting
 
+### Position Nesting
+```{r}
+library(ggplot2)
+library(ggdibbler)
+library(patchwork)
+# ggplot IDENTITY
+p1 <- ggplot(mpg, aes(class)) + 
+  geom_bar_sample(aes(fill = drv), 
+                  position = "identity", alpha=0.7)+
+  theme(legend.position="none")
+# ggdibbler identity
+p2 <- ggplot(uncertain_mpg, aes(class)) + 
+  geom_bar_sample(aes(fill = drv), alpha=0.1,
+                  position = "identity_identity")+
+  theme(legend.position="none")
+
+p3 <- ggplot(uncertain_mpg, aes(class)) + 
+  geom_bar_sample(aes(fill = drv), alpha=0.7,
+                  position = "identity_dodge")+
+  theme(legend.position="none")
+
+p4 <- ggplot(uncertain_mpg, aes(class)) + 
+  geom_bar_sample(aes(fill = drv), alpha=0.7,
+                  position = "identity_stack")+
+  theme(legend.position="none")
+
+# ggplot dodge
+p5 <- ggplot(mpg, aes(class)) + 
+  geom_bar_sample(aes(fill = drv), 
+                  position = position_dodge(preserve="single"))+
+  theme(legend.position="none")
+
+p6 <- ggplot(uncertain_mpg, aes(class)) + 
+  geom_bar_sample(aes(fill = drv), alpha=0.1,
+                  position = "dodge_identity")+
+  theme(legend.position="none")
+
+p7 <- ggplot(uncertain_mpg, aes(class)) + 
+  geom_bar_sample(aes(fill = drv), 
+                  position = "dodge_dodge")+
+  theme(legend.position="none")
+
+p8 <- ggplot(uncertain_mpg, aes(class)) + 
+  geom_bar_sample(aes(fill = drv),
+                  position = position_nest("dodge_stack"))+
+  theme(legend.position="none")
+
+# ggplot stack
+p9 <- ggplot(mpg, aes(class)) + 
+  geom_bar_sample(aes(fill = drv), 
+                  position = "stack")+
+  theme(legend.position="none")
+
+
+p10 <- ggplot(uncertain_mpg, aes(class)) + 
+  geom_bar_sample(aes(fill = drv), alpha=0.1,
+                  position = "stack_identity")+
+  theme(legend.position="none")
+
+p11 <- ggplot(uncertain_mpg, aes(class)) + 
+  geom_bar_sample(aes(fill = drv),
+                  position = "stack_dodge")+
+  theme(legend.position="none")
+
+p12 <- ggplot(uncertain_mpg, aes(class)) + 
+  geom_bar_sample(aes(fill = drv), alpha=0.7,
+                  position = position_nest("stack_stack")) +
+  theme(legend.position="none")
+
+(p1 | p2 | p3 | p4) / (p5 | p6 | p7 | p8) / (p9 | p10 | p11 | p12)
+```
+
 ### Implied conditional distributions
 WHY SAMPLE PRODUCT PLOTS
 - point out thing about product plots
