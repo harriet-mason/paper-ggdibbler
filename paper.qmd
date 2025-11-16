@@ -172,6 +172,8 @@ This is completely unceccessary from a theoretical standpoint, as we never map t
 For this reason, the scale functions in `ggdibbler` are quite unusual, in the sense that they basiclaly just lie to `ggplot2` and train the scales on data that does not exist (I did not elect Hadley Wickham as king, I don't need to obey his farcical rules). Since the scales retrain a second time after the statistic, this doesn't really impact the plot very much, but it impacted me, as a developer, so I reserve the right to complain about it here.
 
 ### Emergent Aesthetics
+Don't we visualise data for the *explicit* reason of wanting to *see* the relationships? Isn't the point to avoid summary statistics? Calculating a summary statistic and plotting it will never give you the power of exploratory data analysis because it goes against the philosophy of the method. I do not calculate the mean and then map it to a variable, I plot my data and let the graphic *show* me the mean. A similar argument can be made about variance. I do not want to summarise variance and throw it in, I want to *see* it in the same way I see the mean in a normal graphic.
+
 Several months ago I was speaking to a fellow PhD stuent about making a visualisation of a network diagram. They explained to me that they wanted to map uncertainty to the thickness of the edges, so that the more uncertain the values are, the thicker the lines are. I could imediately sense that this solution wouldn't align with signal supression (thicker lines would be more visible) but exactly *why* the approach disagreed with signal supression was more difficult to articulate.
 
 The reason is that `ggdibbler` and the approaches of signal supression never directy control aesthetics. This is not to say there is no blur, transparency, thickness, or lightness in the plots, but rather, that elements can't even be directly controlled by the user. These elements can't even be controlled by me. Rather, these elements are controlled by the interaction of the position adjustments. The reason setting variance according to line thickness felt wrong, was because there was no combination of position adjustments that would implicitly result in variance being mapped to line thickness. Let us look at the three graph visualisations I ended up showing him to understand why.
@@ -256,10 +258,21 @@ This is the core of the `ggdibbler` approach. By viewing uncertainty as an aesth
 You can pass random variables to ggplot now. Any geom, any aesthetic (except groups and facets), they all accept random variables. I make no judgements on your plot, I am not your king. Whatever your plot is, `ggdibbler` will allow you to pass a random variable to it. You can read the documentation [here](https://harriet-mason.github.io/ggdibbler/). I know, you are amazed and impressed, and for that you are all WELCOME. And I will answer the one question you are dying to hear the answer to, I DO accept cash gifts sent directly to my bank account, thanks.
 
 ### Distributional
-
 This "uncertainty visualisation as a function" approach also means there should be an uncertainty version of data. The obvious answer is that the uncertainty version of data is just random variables. But, you cant store random variables in a tibble, which you would need to do to be able to feed them to ggplot. So I'm thinking, oh god do I have to make some kind of random variable vector object thing? And thankfully, the answer was no.
 
 Praise be unto the gods of open source software, someone else already did it. From what I can gather, it seems that Mitch and Rob wanted distribution vectors for forecast outputs (and Mitch's graph, distribution, time, space magnum opus he is working on that I think is related to Cynthia's work as well? but do not understand and I am not going to pretend I do, I am just over here making plots please don't make me think about data types) and Matthew Kay and Alex Hayes also wanted a distribution object for THEIR uncertainty visualisation work (the distribution objects are also utilised by `ggdist`). So, Mitch, Rob, Matt and Alex have my utmost appreciation for making an object I desperately needed, about 5 years before I needed it.
+
+#### All quantified uncertainty is a distribution
+
+#### No, I will not let you pass an estimate and standard error
+A lot of uncertainty visualisation methods simply plot an estimate and a standard deviation, while `ggdibbler` forces you to make a distribution. At during the 2024 EBS end of year BBQ party, I asked Mitch if he would add a estimate/standard error option to distributional. He looked at me with a kind of "???" face (completely valid response) and said something along the lines of "an estimate and a sample are not sufficient to define a distribution. What would you even do with an estimate and it's standard error?". While I agreed with him, I didn't properly acknowledge how good of a point it was (and in hindsight, how much suffering he saved me). So I decided that `ggdibbler` would only accept empirical or theoretical distributions.
+
+This may feel like a restrictive choice, but it is actually far more freeing than it's alternatives (and what you might appreciate at first glance). Every single time you make a plot in ggdibbler, you must draw samples *some* distribution. I don't care what that distribution is, but it *must* be a distribution. If I removed the requirement for you to pass a distribution, I would still need to *sample* from a distribution, so what exactly am I supposed to sample from? Do you want me to run around my neighborhood asking passer-bys to shout numbers at me that "feel about this close" to your estimate? I hate to say something that makes me sound like a Bayesian (I am fully convinced Bayesian statisticians are in a cult) but being *ignorant* to the distribution you are drawing information from does not mean you *aren't* drawing from a distribution. 
+
+If you do not make a distribution choice, I *must* make a distribution choice for you under the hood. You can say "just default to a normal distribution" but it is arguably more annoying (and more confusing) to pass `aes(colour= c(estimate = mu, st_error = sigma))` instead of `aes(dist_normal(mu, sigma))`. If you suggest this code should just default to a normal distribution, I ask why don't *you* default to a normal distribution. The estimate and standard error option is more conceptually convoluted, harder to read, less transparent in what it is doing, gives you less control, *and* it takes longer to type. The reality is, if you read this and would still prefer a standard error and an estimate over a distribution, you are looking to obfuscate your analysis from yourself, and I don't think good software assist you in doing that. If you want to live in delusion, fine, but don't drag me and my perfect little `ggplot2` extension into it.
+
+
+
 
 
 
@@ -286,6 +299,37 @@ Praise be unto the gods of open source software, someone else already did it. Fr
 The limiting property of plots (as N -\> infinity) - ideally, as n approaches Infinity, and our variance decreases, just as the statistic approaches - Bayesians might disagree but their version would just be variance going to zero - would like position changes to be done to plot so that at its limit, the plot looks the same as it's deterministic counterpart - standard error version is - mean (point estimate) -\> distribution of point estimate - as n approaches infinity, -\> distribution narrows until it lands on a point again
 
 ## Bias/Variance trade off in Graphical Statistics
+
+### Internal statistics
+- we can pick binwidth to look for micro or macro trends
+- however, just as lower binwidth makes us
+```{r}
+library(ggplot2)
+library(patchwork)
+# ggplot2
+v <- ggplot(faithfuld, aes(waiting, eruptions, z = density))
+v + geom_contour()
+
+# very low noise
+u0 <- ggplot(uncertain_faithfuld, aes(waiting, eruptions, z = density0))
+# moderate noise
+u1 <- ggplot(uncertain_faithfuld, aes(waiting, eruptions, z = density))
+# high noise
+u2 <- ggplot(uncertain_faithfuld, aes(waiting, eruptions, z = density2))
+
+# binwidth example
+v + geom_contour(binwidth = 0.01)
+# ggdibbler
+u0 + geom_contour_sample(binwidth = 0.01, alpha=0.1) # low se
+u1 + geom_contour_sample(binwidth = 0.01, alpha=0.1) # med se
+u2 + geom_contour_sample(binwidth = 0.01, alpha=0.1) # high se
+
+v + geom_contour(binwidth = 0.001)
+u0 + geom_contour_sample(binwidth = 0.001, alpha=0.1) # low se
+u1 + geom_contour_sample(binwidth = 0.001, alpha=0.1) # med se
+u2 + geom_contour_sample(binwidth = 0.001, alpha=0.1) # high se
+
+```
 -   Technically having a lower resolution graphic in a plot is bias
     -   the plot doesn't have enough detail for you to be able to read the underlying statistic
 -   Zooming in so much that your positions are
