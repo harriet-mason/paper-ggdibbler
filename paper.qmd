@@ -52,7 +52,7 @@ format:
 fig-valign: bottom
 cap-location: bottom
 editor_options: 
-  chunk_output_type: inline
+  chunk_output_type: console
 ---
 
 ## Introduction
@@ -121,6 +121,21 @@ For an uncertainty visualisation to successfully perform signal supression, visu
 Uncertainty vis as a function - signal suppression is the function, an uncertainy vis is the output - makes sense as uncertainty itself can be applied recursively - e.g. climate change has two layers of uncertainty - 1) start with just a point forecast of error - 2) plot 3 line for three different scenarios (uncertainty level 1) - 3) those uncertainty lines actually also have uncertainty in their estimates, so you add error bands on those lines. - e.g. of another uncertainty you can add in - model uncertainty. You can just make a bunch of different models and then plot all of them. - so your uncertainty is kind of a distribution of distributions. All uncertainty is a Russian doll of uncertainty. We include as many or as few as we want. - this makes visualisation an incredibly powerful tool for quantifying uncertainty. Quantifying all these different levels of uncertainty would be a daunting task for an statistician. In a visualisation, the problem becomes so simple it is borderline trivial. Need to include scenario uncertainty? Just show the range of scenarios. What about estimate uncertainty? Yup, you can throw those in there too. - how would you plot this in ggdibbler? I would probably need an example? Maybe some kind of nested distribution structure?
 
 The difference in not consistent within researchers bodies of work. It's not even consistent within papers. As an aside, what I think is the most interesting thing about Matt's work is that the data type suggests the signal suppression approach, but then the graphics made by `ggdist` suggest the "uncertainty is a function of a distribution" approach. His papers jump between the two philosophies. I actually think he does both of them well ([This paper with a title too long to type out](https://osf.io/preprints/osf/6xcnw_v1) is genuinely one of my favourites) but obviously I am partial to the signal-suppression papers. I genuinely cannot work out his internal definition of an uncertainty visualisation. Based on a conversation with him, it seems to be a kind of holistic decision making thing that is depends largely on the task the plot is used for (which is quite a typical belief in computer science). Similarly to Mitch's mega-datastructure-magnum-opus, I do not understand and I am choosing to not think about it that much.
+
+### Delayed evaluation of random variables
+- Think this goes be
+- Mention vctrs and mitches vec vec package
+- current system involves evaluating uncertainty at the end point
+- why are we taught to simplify equations 
+- Would need a statistical framework that allows you to infinestly nest different object types
+  - time series inside sf, inside distibution and vice versa
+  - distribution inside distribution
+  - I think vec vec is part of the way there, but the final version of this logic is that we hold onto distribution information, define all the steps, and then only actually evaluate right at the very end
+- It is far easier to hold onto uncertainty at every step than to try and reintroduce it at the very end
+- theoretically could (and often do) have a babushka doll of distributions
+- concepts like nested positions natrually flow on from this nested object type problem
+  - this is actually a good lead in to the nested (or chainned) grammar of graphics
+
 
 ### Describing Uncertainty plots in the grammar of graphics
 - Where does uncertainty diverge?
@@ -351,65 +366,77 @@ library(patchwork)
 p1 <- ggplot(mpg, aes(class)) + 
   geom_bar_sample(aes(fill = drv), 
                   position = "identity", alpha=0.7)+
-  theme(legend.position="none")
+  theme(legend.position="none") +
+  ggtitle("identity")
 # ggdibbler identity
 p2 <- ggplot(uncertain_mpg, aes(class)) + 
   geom_bar_sample(aes(fill = drv), alpha=0.1,
                   position = "identity_identity")+
-  theme(legend.position="none")
+  theme(legend.position="none")+
+  ggtitle("identity_identity")
 
 p3 <- ggplot(uncertain_mpg, aes(class)) + 
   geom_bar_sample(aes(fill = drv), alpha=0.7,
                   position = "identity_dodge")+
-  theme(legend.position="none")
+  theme(legend.position="none")+
+  ggtitle("identity_dodge")
 
 p4 <- ggplot(uncertain_mpg, aes(class)) + 
   geom_bar_sample(aes(fill = drv), alpha=0.7,
                   position = "identity_stack")+
-  theme(legend.position="none")
+  theme(legend.position="none")+
+  ggtitle("identity_stack")
 
 # ggplot dodge
 p5 <- ggplot(mpg, aes(class)) + 
   geom_bar_sample(aes(fill = drv), 
                   position = position_dodge(preserve="single"))+
-  theme(legend.position="none")
+  theme(legend.position="none")+
+  ggtitle("ggplot: dodge")
 
 p6 <- ggplot(uncertain_mpg, aes(class)) + 
   geom_bar_sample(aes(fill = drv), alpha=0.1,
                   position = "dodge_identity")+
-  theme(legend.position="none")
+  theme(legend.position="none")+
+  ggtitle("dodge_identity")
 
 p7 <- ggplot(uncertain_mpg, aes(class)) + 
   geom_bar_sample(aes(fill = drv), 
                   position = "dodge_dodge")+
-  theme(legend.position="none")
+  theme(legend.position="none")+
+  ggtitle("dodge_dodge")
 
 p8 <- ggplot(uncertain_mpg, aes(class)) + 
   geom_bar_sample(aes(fill = drv),
                   position = position_nest("dodge_stack"))+
-  theme(legend.position="none")
+  theme(legend.position="none")+
+  ggtitle("dodge_stack")
 
 # ggplot stack
 p9 <- ggplot(mpg, aes(class)) + 
   geom_bar_sample(aes(fill = drv), 
                   position = "stack")+
-  theme(legend.position="none")
+  theme(legend.position="none")+
+  ggtitle("stack")
 
 
 p10 <- ggplot(uncertain_mpg, aes(class)) + 
   geom_bar_sample(aes(fill = drv), alpha=0.1,
                   position = "stack_identity")+
-  theme(legend.position="none")
+  theme(legend.position="none")+
+  ggtitle("stack_identity")
 
 p11 <- ggplot(uncertain_mpg, aes(class)) + 
   geom_bar_sample(aes(fill = drv),
                   position = "stack_dodge")+
-  theme(legend.position="none")
+  theme(legend.position="none")+
+  ggtitle("stack_dodge")
 
 p12 <- ggplot(uncertain_mpg, aes(class)) + 
   geom_bar_sample(aes(fill = drv), alpha=0.7,
                   position = position_nest("stack_stack")) +
-  theme(legend.position="none")
+  theme(legend.position="none")+
+  ggtitle("stack_stack")
 
 (p1 | p2 | p3 | p4) / (p5 | p6 | p7 | p8) / (p9 | p10 | p11 | p12)
 ```
