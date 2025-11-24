@@ -300,7 +300,8 @@ If you do not make a distribution choice, I *must* make a distribution choice fo
 -   you can combine a bunch of uncertain values and take inference from signal suppression
 -   we use visual statistics to implicitly calculate values that are difficult to calculate theoretically
 -   kind of EDA tool part of the distribution that was particularly unstable wobbled a lot
--   
+- performance theory? (e.g. play - is the meaning in the text or the performance? meaning is created when you observe it) - feels realted to EDA but I cannot articulate it right now.
+
     -   different levels of uncertainty can be hard to quantify, especially in a final statistic
 -   visualisations allow us to communicate complicated statistics
 -   by sampling each value at n, we can do visual interence to see the impact on the final plot
