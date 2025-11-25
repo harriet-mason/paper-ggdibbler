@@ -295,6 +295,23 @@ ggplot(big_uncertain_diamonds, aes(carat)) +
   geom_density_sample(bounds = c(1, Inf), color = 'blue')
 ```
 
+```{r}
+p <- ggplot(mtcars, aes(wt, mpg))
+p + geom_point()
+
+  # ggdibbler - set the sample size with times
+q <- ggplot(uncertain_mtcars, aes(wt, mpg))
+q + geom_point_sample(times=50) 
+
+# Add aesthetic mappings
+
+ # ggplot
+p + geom_point(aes(colour = factor(cyl)))
+  # ggdibbler - a
+q + geom_point_sample(aes(colour = dist_transformed(cyl, factor, as.numeric))) +
+labs(colour = "factor(cyl)")
+```
+
 #### All quantified uncertainty is a distribution
 
 #### No, I will not let you pass an estimate and standard error
