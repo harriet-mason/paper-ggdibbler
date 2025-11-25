@@ -277,6 +277,24 @@ This "uncertainty visualisation as a function" approach also means there should 
 
 Praise be unto the gods of open source software, someone else already did it. From what I can gather, it seems that Mitch and Rob wanted distribution vectors for forecast outputs (and Mitch's graph, distribution, time, space magnum opus he is working on that I think is related to Cynthia's work as well? but do not understand and I am not going to pretend I do, I am just over here making plots please don't make me think about data types) and Matthew Kay and Alex Hayes also wanted a distribution object for THEIR uncertainty visualisation work (the distribution objects are also utilised by `ggdist`). So, Mitch, Rob, Matt and Alex have my utmost appreciation for making an object I desperately needed, about 5 years before I needed it.
 
+#### Data manipulation notes
+```{r}
+# Use `bounds` to adjust computation for known data limits
+# values
+big_diamonds <- smaller_diamonds[smaller_diamonds$carat >= 1, ]
+# distribution version
+big_uncertain_diamonds <- smaller_uncertain_diamonds
+big_uncertain_diamonds$carat <- dist_truncated(big_uncertain_diamonds$carat, lower = 1)
+# ggplot
+ggplot(big_diamonds, aes(carat)) +
+  geom_density(color = 'red') +
+  geom_density(bounds = c(1, Inf), color = 'blue')
+# ggplot
+ggplot(big_uncertain_diamonds, aes(carat)) +
+  geom_density_sample(color = 'red') +
+  geom_density_sample(bounds = c(1, Inf), color = 'blue')
+```
+
 #### All quantified uncertainty is a distribution
 
 #### No, I will not let you pass an estimate and standard error
