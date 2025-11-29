@@ -74,6 +74,57 @@ Like, lets look at one particular case. Visualisation distributions, especially 
 Main components 
 - What does the current uncertainty visualisation - all variations on the same plot - statistic taken from the distribution - If in the same layer then - position adjustment due to overplotting from second statistic - HOPS and pixel map are the same, except the position adjustment is different - If in a different layer then - geom used to map distribution statistic - We argued that uncertainty needs to be integrated
 
+## The nested grammar
+
+Whenever I tell someone how `ggdibbler` works, they are often shocked by the simplicity. There are no new variables, no aesthetic changes, nothing. Just good ol' fashioned grammar of graphics through and through. Despite the lack of belief, I hope that in playing around with `ggdibbler`, you see the same thing I do when discussing examples with people. Every *sensible* (I will get to this) uncertainty visualisations is a subset of those that could be implemented with a nested grammar of graphics. Specifically, they can be described by three components:
+
+1. Data representation: What is the quantified representation of your distribution (e.g. samples, quantiles, etc)?
+2. Grouping structure: Are you grouping by the distributions or by the draws? 
+3. Position: How are you making all the values values from the distribution visible (e.g. layering and setting `alpha < 1`, using `position_dodge`, etc)? 
+
+You might read this list and and immediately think "oh this system doesn't include MY pet plot", but actually yes, yes it does. 
+
+
+While you technically could represent your distribution as a mean, we have circled all the way back around to point estimate visualisations and we are not doing uncertainty visualisation.
+
+While designing `ggdibbler` I found that 
+
+Let me tell you, `ggdibbler` has zero unique features that were not available already in ggplot. The entire package is made by nesting the already existing grammar. There is exactly *one* new feature we implemented that is not a variation of what was already in `ggplot` and that is the `position_subdivide` based on the Vizumap's pixel map, and the only reason we had to implement that was because `position_dodge` doesn't work on SF objects or polygons (although I think they should).
+
+
+
+The order of the nesting depends on which pat
+1. The statistic you use to represent your distribution is nested inside the statistic you want to calculate
+2. The scale you want to use for your distribution is nested inside the 
+3. The position 
+
+You nest the statistical representation of your distribution inside the statistic of the base plot, you nest the position of the distribution inside the position of the base plot, you nest the 
+
+The scales for each class are nested inside the distribution scales, the statistic you take from the distribution is nested inside the statistic you
+
+
+
+Keep in mind, `ggdibbler` does not implement this full nested grammar of graphics. The package would be greatly expanded by a full nested positioning system and having a quantile variation of all the `stat_*_sample` functions, but these features will take time
+
+
+
+was all "STOP GIVING ALL YOUR PLOTS BESPOKE NAMES". So what does everyone do? Continue to give all their plots bespoke names and then demand I use it. I feel like I live in a crazy town where there are thousands of visualisation researchers who write ggplot extensions and not a single one has ever cracked open the Grammar of Graphics textbook. Leeland is out here on the first page begging you to stop using graph names. Not only do named graphs go against the grammar of graphics philosophy, but they also lead to peacemeal solutions and do not encourage any deeper search for uncerstanding of what we are trying to visualise.
+
+I find piecemeal solutions incredibly annoying. Solutions should be *elegant* and give me a new-found appreciation for the theory of a field. I should get a shiver down my spine as I think "wow I never would have thought of this in a million years". Like how every Maths student hears the story about Guass coming up with the formula for a sum of an arthmetic series and immediately has a deep sensation that they doomed to spend eternity as a dumb little guy who is just rolling in the mud by comparison. 
+
+Piecemeal solutions make me feel as though I am just memorising a bunch of facts rather than learning how they work, and I simply don't care about anything enough to suffer through that. I don't like them for the same reason I cannot spell and I don't read the news (why is it different all the time? just have like 5 axioms of human behaviour or something and call it a day). The main way you interact with news and spelling is just learning every individual piece and then you just... what? Memorise all this random garbage?? Absolutely not. Just kill me. I would rather die. 
+
+
+Me standing in the PhD room, saying (angrily yelling is more accurate) to Jayani "Oh can I just make this in ggplot, if I make this in ggplot and give it a name, is it my plot now?? I own this plot??? BRB everyone I'm going to go copyright the NUMBER 64345" was a frequent enough occurence that I may have acutally caused a bit of detrimental impact on her PhD (sorry Jayani).
+
+Like, lets look at one particular case. Visualisation distributions, especially when done with a sample, requires you to fix overplotting. 
+- Pixel map
+- Hops plot
+
+Integration over a different variable
+- ggdibbler vs ggdist
+
+
 ## Uncertainty in the grammar of Graphics
 
 *The Grammar of Graphics* is the fundamental building blocks of the information in a graphic, and it allows a plot to be considered a statistic [@Vanderplas2020]. The process for summarising the information in a plot using *The Grammar of Graphics* is depicted in \_\_\_\_\_(drawing) [@Leland2005]. Unfortunately, *The Grammar of Graphics* is not perfectly suited to summarise the information in an uncertainty visualisation since it assumes that we start from a finite data set. Very often uncertainty is expressed using a distribution or a resampling method that does not have an upper limit on the "sample size". Additionally many uncertainty visualisation experiments notice an interaction between sample size and graphic effectiveness [@Kale2018; @Newburger2022; @Hofmann2012], an effect that is likely caused by a difference in human perception of mass versus sample.
@@ -135,6 +186,12 @@ The difference in not consistent within researchers bodies of work. It's not eve
 - theoretically could (and often do) have a babushka doll of distributions
 - concepts like nested positions natrually flow on from this nested object type problem
   - this is actually a good lead in to the nested (or chainned) grammar of graphics
+
+## Continuous mapping theorem for visualisations
+We can establish statistical properties that we want our visualisations to have to see how well they follow it. One property that we would like is a visual version of the continuous mapping theorem. That is to say. we would like our visualisation of the random variables to approach the visualisation of the point estimate as the random variables approach the point estimate. 
+
+
+So, where is this "adding uncertainty back in" framework coming from? I think it comes from looking at limiting properties in the wrong direction, specifically looking at the continuous mapping theorem. What does continuous mapping theorem look like for a visualisation? Well, Let ${X_n}, X$ be a series of random variables, and let $x$ be a constant value such that $\lim_{n \to \infty} X_n = x$ (we are going to ignore convergence type because this is a PACKAGE VIGNETTE and you could only expect that if you were absolutely off your rocker). Additionally let $V$ be a function that converts the random variables to a visualisation. Then our visualisation approach obeys continuous mapping theorem if $\lim_{n \to \infty} V(X_n) = V(x)$. The standard uncertainty visualisation approach starts at $V(x)$ and tries to work backwards to $V(X)$. 
 
 
 ### Describing Uncertainty plots in the grammar of graphics
@@ -271,6 +328,60 @@ The emerging variables approach avoids some of these pitfalls. While we are not 
 This is the core of the `ggdibbler` approach. By viewing uncertainty as an aestheitc that should be an emerging property, rather than an aestheitc that needs to be mapped directly, we often accidentally end up performing signal supression without consciously setting any signal supressing aesthetics. This flexibility in the philosophy is what allows `ggdibbler` to be used as an exploratory data analysis technique. We do not view uncertainty as something that should be added in post, something annoying that requires plot tinkering and adjustment. It is an implicit property of our data, so it is something we should visualise implicitly. This allows us to explore our uncertain data, learn new things about it, and most importantly, be surprised by the insights we never anticipated to see, and didn't even know were there. 
 
 You can pass random variables to ggplot now. Any geom, any aesthetic (except groups and facets), they all accept random variables. I make no judgements on your plot, I am not your king. Whatever your plot is, `ggdibbler` will allow you to pass a random variable to it. You can read the documentation [here](https://harriet-mason.github.io/ggdibbler/). I know, you are amazed and impressed, and for that you are all WELCOME. And I will answer the one question you are dying to hear the answer to, I DO accept cash gifts sent directly to my bank account, thanks.
+
+## The nested grammar
+
+Whenever I tell someone how `ggdibbler` works, they are often shocked by the simplicity. There are no new variables, no aesthetic changes, nothing. Just good ol' fashioned grammar of graphics through and through. Despite the lack of belief, I hope that in playing around with `ggdibbler`, you see the same thing I do when discussing examples with people. Every *sensible* (I will get to this) uncertainty visualisations is a subset of those that could be implemented with a nested grammar of graphics. Specifically, they can be described by three components:
+
+1. Data representation: What is the quantified representation of your distribution (e.g. samples, quantiles, etc)?
+2. Grouping structure: Are you grouping by the distributions or by the draws? 
+3. Position: How are you making all the values values from the distribution visible (e.g. layering and setting `alpha < 1`, using `position_dodge`, etc)? 
+
+You might read this list and and immediately think "oh this system doesn't include MY pet plot", but actually yes, yes it does. 
+
+
+While you technically could represent your distribution as a mean, we have circled all the way back around to point estimate visualisations and we are not doing uncertainty visualisation.
+
+While designing `ggdibbler` I found that 
+
+Let me tell you, `ggdibbler` has zero unique features that were not available already in ggplot. The entire package is made by nesting the already existing grammar. There is exactly *one* new feature we implemented that is not a variation of what was already in `ggplot` and that is the `position_subdivide` based on the Vizumap's pixel map, and the only reason we had to implement that was because `position_dodge` doesn't work on SF objects or polygons (although I think they should).
+
+
+
+The order of the nesting depends on which pat
+1. The statistic you use to represent your distribution is nested inside the statistic you want to calculate
+2. The scale you want to use for your distribution is nested inside the 
+3. The position 
+
+You nest the statistical representation of your distribution inside the statistic of the base plot, you nest the position of the distribution inside the position of the base plot, you nest the 
+
+The scales for each class are nested inside the distribution scales, the statistic you take from the distribution is nested inside the statistic you
+
+
+
+Keep in mind, `ggdibbler` does not implement this full nested grammar of graphics. The package would be greatly expanded by a full nested positioning system and having a quantile variation of all the `stat_*_sample` functions, but these features will take time
+
+
+
+was all "STOP GIVING ALL YOUR PLOTS BESPOKE NAMES". So what does everyone do? Continue to give all their plots bespoke names and then demand I use it. I feel like I live in a crazy town where there are thousands of visualisation researchers who write ggplot extensions and not a single one has ever cracked open the Grammar of Graphics textbook. Leeland is out here on the first page begging you to stop using graph names. Not only do named graphs go against the grammar of graphics philosophy, but they also lead to peacemeal solutions and do not encourage any deeper search for uncerstanding of what we are trying to visualise.
+
+I find piecemeal solutions incredibly annoying. Solutions should be *elegant* and give me a new-found appreciation for the theory of a field. I should get a shiver down my spine as I think "wow I never would have thought of this in a million years". Like how every Maths student hears the story about Guass coming up with the formula for a sum of an arthmetic series and immediately has a deep sensation that they doomed to spend eternity as a dumb little guy who is just rolling in the mud by comparison. 
+
+Piecemeal solutions make me feel as though I am just memorising a bunch of facts rather than learning how they work, and I simply don't care about anything enough to suffer through that. I don't like them for the same reason I cannot spell and I don't read the news (why is it different all the time? just have like 5 axioms of human behaviour or something and call it a day). The main way you interact with news and spelling is just learning every individual piece and then you just... what? Memorise all this random garbage?? Absolutely not. Just kill me. I would rather die. 
+
+
+Me standing in the PhD room, saying (angrily yelling is more accurate) to Jayani "Oh can I just make this in ggplot, if I make this in ggplot and give it a name, is it my plot now?? I own this plot??? BRB everyone I'm going to go copyright the NUMBER 64345" was a frequent enough occurence that I may have acutally caused a bit of detrimental impact on her PhD (sorry Jayani).
+
+Like, lets look at one particular case. Visualisation distributions, especially when done with a sample, requires you to fix overplotting. 
+- Pixel map
+- Hops plot
+
+Integration over a different variable
+- ggdibbler vs ggdist
+- 
+
+This is a side note that will make sense to nobody but a group of about 10 people, but @Hadley part of the reason I got coffee at that JSM lunch (obvously despite the fact that Deb, Heike and Susan were really a delight to talk to) was because I knew it would keep us there an extra 30 mins, and it was pretty obvious you wanted to break off and get coffee with them alone. I *will* claw back the time I spent on this ggplot2 extension, chump.
+
 
 ### Distributional
 This "uncertainty visualisation as a function" approach also means there should be an uncertainty version of data. The obvious answer is that the uncertainty version of data is just random variables. But, you cant store random variables in a tibble, which you would need to do to be able to feed them to ggplot. So I'm thinking, oh god do I have to make some kind of random variable vector object thing? And thankfully, the answer was no.
@@ -534,3 +645,31 @@ CONDITIONAL, WHAT ARE WE INTEGRATING OVER??
 -   Elliot model example - assumption cases as well as parameter uncertainty
 -   a conditional distribution example
     -   show that you can have a standard uncertainty distribution that allows for spatial correlation
+    
+    
+
+### ggdist vs ggdibbler
+
+As an aside, what I think is the most interesting thing about Matt's work is that the data type suggests the signal suppression approach, but then the graphics made by `ggdist` suggest the "uncertainty is a function of a distribution" approach. His papers jump between the two philosophies. I actually think he does both of them well ([This paper with a title too long to type out](https://osf.io/preprints/osf/6xcnw_v1) is genuinely one of my favourites) but obviously I am partial to the signal-suppression papers. I genuinely cannot work out his internal definition of an uncertainty visualisation. Based on a conversation with him, it seems to be a kind of holistic decision making thing that is depends largely on the task the plot is used for (which is quite a typical belief in computer science). Similarly to Mitch's mega-datastructure-magnum-opus, I do not understand and I am choosing to not think about it that much.
+As a final note, I want to comment on the difference between ggdist and ggdibbler.
+
+
+This distinction is an implicit distinction between the way `ggdibbler` and `ggdist` treat random variables. For example, the plots are density plots made using the default settings `ggdibbler` and `ggdist` where the input dataset is contains 15 normal distributions. 
+
+```{r}
+set.seed(1)
+density_data <- data.frame(xmean = rnorm(15),
+                           xse = rexp(15,3)) |>
+  mutate(xdist = distributional::dist_normal(xmean, xse))
+
+ggplot(data = density_data) +
+  stat_slab(aes(xdist = xdist))
+
+ggplot(data = density_data) + 
+  geom_density_sample(aes(x=xdist)) 
+```
+
+I want to make it clear that `ggdist` and `ggdibbler` are not in competition with one another, they are two sides of the same coin. In other sections I discuss that `ggdibbler` can make an uncertainty visualisation of *any* graphic excluding those made by `ggdist`. As far as I am concerned, this is a feature, not a bug and it keeps the distinction between the use of the two packages clear. If you want to investigate your random variables as signal, use `ggdist`, if you want to visualise your random variables as noise, use `ggdibbler`. Occasionally, `ggdist` does implement some signal suppression elements, but the supression is always manually mapped using another variable, rather than using the emergent aesthetic approach developed for ggdibbler.
+
+This doesn't mean the packages will never make the same visualisation, but those cases are the exception, not the norm. 
+
