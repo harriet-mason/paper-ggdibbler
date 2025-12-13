@@ -461,6 +461,71 @@ If you do not make a distribution choice, I *must* make a distribution choice fo
 The limiting property of plots (as N -\> infinity) - ideally, as n approaches Infinity, and our variance decreases, just as the statistic approaches - Bayesians might disagree but their version would just be variance going to zero - would like position changes to be done to plot so that at its limit, the plot looks the same as it's deterministic counterpart - standard error version is - mean (point estimate) -\> distribution of point estimate - as n approaches infinity, -\> distribution narrows until it lands on a point again
 
 ## Bias/Variance trade off in Graphical Statistics
+At its core, variance is the noise created by zooming in too close, while bias is the error caused by a system made to be indiscriminant by zooming out too far. As random plots are functions of random variables, they also have statistical properties such as bias and variance. We can just talk about them here for a bit, idk. I have thoughts though. I am bored of writing this paragraph, you get what I mean.
+
+
+### Histogram binwidth & density smoothing
+```{r}
+library(ggplot2)
+library(ggdibbler)
+library(distributional)
+
+# Histograms
+# blur
+ggplot(smaller_uncertain_diamonds, aes(carat)) +
+  geom_histogram_sample(bins = 10, alpha = 0.1,
+                        position = "identity_identity") 
+ggplot(smaller_uncertain_diamonds, aes(carat)) +
+  geom_histogram_sample(bins = 25, alpha = 0.1,
+                        position = "identity_identity") 
+ggplot(smaller_uncertain_diamonds, aes(carat)) +
+  geom_histogram_sample(bins = 50, alpha = 0.1,
+                        position = "identity_identity") 
+
+# try dodge with bars marked
+ggplot(smaller_uncertain_diamonds) +
+  geom_histogram_sample(aes(carat), bins = 50) +
+  geom_histogram(aes(mean(carat)), bins = 50, 
+                 fill = NA, colour = "black")
+
+ggplot(smaller_uncertain_diamonds) +
+  geom_histogram_sample(aes(carat), bins = 10) +
+  geom_histogram(aes(mean(carat)), bins = 10, 
+                 fill = NA, colour = "black")
+
+# Density
+# GGDIBBLER
+ggplot(smaller_uncertain_diamonds, aes(carat)) + 
+  geom_density_sample(alpha=0.5, adjust = 1/20)
+ggplot(smaller_uncertain_diamonds, aes(carat)) + 
+  geom_density_sample(alpha=0.5, adjust = 1/5)
+ggplot(smaller_uncertain_diamonds, aes(carat)) + 
+  geom_density_sample(alpha=0.5, adjust = 1)
+
+```
+
+Plots have several concepts of bias and variance. First is just the bias and variance from aggregation, such as histogram bin widths. More bins (or smaller bin widths) give us more variation and increase the variance of our plot, in the random plots, this can be seen more literally as the variability in the bars increases. When we only have 10 bins there is relatively litettle variability, 
+
+### Zooming in and out in scale
+```{r}
+library(tidyverse)
+library(ggdibbler)
+library(distributional)
+
+point_df <- tibble(
+  x = dist_normal(1:5, 0.1),
+  y = dist_normal(1:5, 0.1)
+)
+
+# original data
+ggplot() +
+  geom_point(aes(x = 1:5, y = 1:5))
+
+ggplot(point_df) +
+  geom_point_sample(aes(x,y), times=1000) +
+  scale_x_continuous_distribution(limits = c(-10, 10)) +
+  scale_y_continuous_distribution(limits = c(-10, 10))
+```
 
 ### Internal statistics
 - we can pick binwidth to look for micro or macro trends
