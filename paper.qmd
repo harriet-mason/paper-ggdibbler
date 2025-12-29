@@ -382,6 +382,45 @@ Integration over a different variable
 
 This is a side note that will make sense to nobody but a group of about 10 people, but @Hadley part of the reason I got coffee at that JSM lunch (obvously despite the fact that Deb, Heike and Susan were really a delight to talk to) was because I knew it would keep us there an extra 30 mins, and it was pretty obvious you wanted to break off and get coffee with them alone. I *will* claw back the time I spent on this ggplot2 extension, chump.
 
+## This framework covers 100% of uncertainty visualisations 
+
+### All quanitified uncertainty is a distribution
+-   go though types of uncertainties expressed in several taxonomies and show they can be expressed using a distributiona
+
+### All uncertainty visualisations depict quantified uncertainty as an ordered or random sample
+- An ordered sample is a quantile, a random sample is what we commonly think of as a sample
+```{r}
+# try and see if I can replicate ggdist plots on main page
+library(ggdibbler)
+library(ggplot2)
+library(distributional)
+# discrete and continuous distribution
+# dist_bernouli(10,0.5)
+# dist_normal(5 , sqrt(0.25))
+
+ggplot() + 
+  geom_point_sample(aes(x = dist_normal(5 , sqrt(0.25))), 
+                    y = 0, times=100)
+
+# gradient continuous
+ggplot() + 
+  geom_rect_sample(aes(x = dist_normal(5 , sqrt(0.25))), height = 1,
+                   width = 0.2, y = 0, times=500, alpha=1/500) +
+  theme_void()
+
+# gradient discrete
+ggplot() + 
+  geom_rect_sample(aes(x = dist_binomial(10,0.5)), height = 1,
+                   width = 1, y = 0, times=500, alpha=1/500) +
+  theme_void()
+
+# histogram
+ggplot() + 
+  geom_bar_sample(aes(x = dist_binomial(10,0.5)), width = 1,
+                    y = 0, times=1000, position = "stack")+
+  theme_void()
+
+```
 
 ### Distributional
 This "uncertainty visualisation as a function" approach also means there should be an uncertainty version of data. The obvious answer is that the uncertainty version of data is just random variables. But, you cant store random variables in a tibble, which you would need to do to be able to feed them to ggplot. So I'm thinking, oh god do I have to make some kind of random variable vector object thing? And thankfully, the answer was no.
@@ -452,9 +491,6 @@ If you do not make a distribution choice, I *must* make a distribution choice fo
 -   visualisations allow us to communicate complicated statistics
 -   by sampling each value at n, we can do visual interence to see the impact on the final plot
 
-### All quanitified uncertainty is a distribution
-
--   go though types of uncertainties expressed in several taxonomies and show they can be expressed using a distribution
 
 ### Limiting properties of uncertainty visualisations
 
