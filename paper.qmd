@@ -382,13 +382,21 @@ Integration over a different variable
 
 This is a side note that will make sense to nobody but a group of about 10 people, but @Hadley part of the reason I got coffee at that JSM lunch (obvously despite the fact that Deb, Heike and Susan were really a delight to talk to) was because I knew it would keep us there an extra 30 mins, and it was pretty obvious you wanted to break off and get coffee with them alone. I *will* claw back the time I spent on this ggplot2 extension, chump.
 
-## This framework covers 100% of uncertainty visualisations 
+## This framework covers 100% of uncertainty visualisations that are able to perform signal suppression
+- Technically, as covered earlier, we can make literally anything, map a variance to it, and call it an uncertainty visualisation. Therefore, we cannot say that this approach covers literally 100% of visualisations that have been *called* uncertainty visualisations. They do cover 100% of sensible uncertainty visualisations including all those created by ggdist
 
 ### All quanitified uncertainty is a distribution
 -   go though types of uncertainties expressed in several taxonomies and show they can be expressed using a distributiona
 
 ### All uncertainty visualisations depict quantified uncertainty as an ordered or random sample
 - An ordered sample is a quantile, a random sample is what we commonly think of as a sample
+- Matthew Kay's approach in ggdist actually does cover almost all uncertainty visalisations (even if he doesn't seem to realise it himself)
+- We actually didn't design this system to include the distributions covered by ggdist, and intended for the two systems to have distinct but important purposes but only realised after the fact that it did. Despite this, we still beleive ggdist is far more user friendly for creating the visualisations of univariate distributions, as you are about to see, making the ggdist visualisations requires a somewhat indepth understanding of how ggdibbler works, which is completely unreasonable someone who is just looking to make a raincloud plot with a distributional input.
+- Chained distributions can make a lot, but we can actually make all these plots with even less featues than he realises.
+- If you take all samples 
+- Main problem is continuous distributions. The approach works well for PMFs as the height directly trasnaltes to probabilit, but since the probability of any two outcomes  from a PDF being equal is zero, the apporach no longer works for
+- If you really want to make a density, you still can, you just need to use a binned scale where the number of bins is equal to the number of observations, as `times` approaches infinity, you will still get a density distribution.
+
 ```{r}
 # try and see if I can replicate ggdist plots on main page
 library(ggdibbler)
@@ -421,6 +429,8 @@ ggplot() +
   theme_void()
 
 ```
+
+- I will need to think about how
 
 ### Distributional
 This "uncertainty visualisation as a function" approach also means there should be an uncertainty version of data. The obvious answer is that the uncertainty version of data is just random variables. But, you cant store random variables in a tibble, which you would need to do to be able to feed them to ggplot. So I'm thinking, oh god do I have to make some kind of random variable vector object thing? And thankfully, the answer was no.
