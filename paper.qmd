@@ -55,6 +55,54 @@ editor_options:
   chunk_output_type: console
 ---
 
+# Paper structure 
+Title.
+- Uncertainty Visualisation for EDA
+- Visualising uncertainty with a nested grammar of graphics 
+
+Introduction 
+- an introduction to uncertainty visualisation 
+- a brief overview of the grammar of graphics 
+-  the return of the named plots 
+- uncertainty has been in the grammar of graphics all along
+(note: every uncertainty visualisation in this paper has been made using ggdibbler)
+
+Using distributions to describe uncertainty 
+- every type of uncertainty can be described with a distribution  (bias is not uncertainty)
+- bias and variance trade off in graphics
+- limiting properties of visualisations
+
+Signal suppression in the grammar of graphics
+- the nested stats and positions
+- the group swap: conditional distributions, integration, and the gestalt principals 
+- nested scales are unnecessary but ggplot made me have them 
+- unusual behaviour caused by random graphs
+
+Short case studies
+- Spatial example
+- Eliot's model example 
+
+Conclusion 
+
+# Graphics to make?
+1) 2 different Geoms that show limiting properties as distribution variance goes to 0
+
+2) 2 different Geoms that show bias/variance trade off in graphics
+    (a) point prediction with zero uncertainty
+    (b) plot with medium times
+    (c) overwhelmed plot with HIGH times 
+    (d) zoom out version of 3 to show that it looks the same as the point prediction but with a different scale 
+
+3) Position illustration to show how the interaction between the distribution position and the base position 
+- I currently have position nested the opposite way in comparison to position 
+
+4) Stat illustration to show the interaction between the distribution stat and the base stat.
+
+5) By the time you get to scale, the data is the same as any data passed through the graphic BUT 
+
+6) maybe make a visualisation where I colour the values by the group so you can see how it's been changed
+
+
 ## Introduction
 
 ## The Return of the Named Plot
@@ -172,6 +220,7 @@ For an uncertainty visualisation to successfully perform signal supression, visu
 Uncertainty vis as a function - signal suppression is the function, an uncertainy vis is the output - makes sense as uncertainty itself can be applied recursively - e.g. climate change has two layers of uncertainty - 1) start with just a point forecast of error - 2) plot 3 line for three different scenarios (uncertainty level 1) - 3) those uncertainty lines actually also have uncertainty in their estimates, so you add error bands on those lines. - e.g. of another uncertainty you can add in - model uncertainty. You can just make a bunch of different models and then plot all of them. - so your uncertainty is kind of a distribution of distributions. All uncertainty is a Russian doll of uncertainty. We include as many or as few as we want. - this makes visualisation an incredibly powerful tool for quantifying uncertainty. Quantifying all these different levels of uncertainty would be a daunting task for an statistician. In a visualisation, the problem becomes so simple it is borderline trivial. Need to include scenario uncertainty? Just show the range of scenarios. What about estimate uncertainty? Yup, you can throw those in there too. - how would you plot this in ggdibbler? I would probably need an example? Maybe some kind of nested distribution structure?
 
 The difference in not consistent within researchers bodies of work. It's not even consistent within papers. As an aside, what I think is the most interesting thing about Matt's work is that the data type suggests the signal suppression approach, but then the graphics made by `ggdist` suggest the "uncertainty is a function of a distribution" approach. His papers jump between the two philosophies. I actually think he does both of them well ([This paper with a title too long to type out](https://osf.io/preprints/osf/6xcnw_v1) is genuinely one of my favourites) but obviously I am partial to the signal-suppression papers. I genuinely cannot work out his internal definition of an uncertainty visualisation. Based on a conversation with him, it seems to be a kind of holistic decision making thing that is depends largely on the task the plot is used for (which is quite a typical belief in computer science). Similarly to Mitch's mega-datastructure-magnum-opus, I do not understand and I am choosing to not think about it that much.
+
 
 ### Delayed evaluation of random variables
 - Think this goes be
@@ -384,6 +433,12 @@ This is a side note that will make sense to nobody but a group of about 10 peopl
 
 ## This framework covers 100% of uncertainty visualisations that are able to perform signal suppression
 - Technically, as covered earlier, we can make literally anything, map a variance to it, and call it an uncertainty visualisation. Therefore, we cannot say that this approach covers literally 100% of visualisations that have been *called* uncertainty visualisations. They do cover 100% of sensible uncertainty visualisations including all those created by ggdist
+
+### You cannot visualise uncertainty without random variable input
+- If you have uncertainty without a random variable, it is actually still a random variable, it is just transofrmed to a random variable at the statistics part
+- might have a case where you have no random variables and you want to visualise an uncertainty visualisation, these plots actually do have random variables, they are just under the hood
+- e.g. bootstrapped boxplot
+
 
 ### All quanitified uncertainty is a distribution
 -   go though types of uncertainties expressed in several taxonomies and show they can be expressed using a distributiona
@@ -699,6 +754,19 @@ p12 <- ggplot(uncertain_mpg, aes(class)) +
 (p1 | p2 | p3 | p4) / (p5 | p6 | p7 | p8) / (p9 | p10 | p11 | p12)
 ```
 
+Position adjustments 
+- plots are abstract concepts however they still must exist in physical space for us to be able to see them
+- Physical space has 3 dimension, x, y, and z, and we also have the additional option of time. We can apply a position adjustment in each of them to adjust over plotting.
+- x is position dodge. Y is position stack. Position nudge is x or y, while position jitter can be x or y/ x and y.
+-  Even though the plots are on a computer so they cannot stack in the z position, using position identity with an alpha adjustment mimics the z position adjustment. Time is utilized by animating the plots and showing them in different frames.
+-  you cannot dodge on the axis that contains your response variable (e.g. *_stack on bar charts). Try and find another example of this. 
+-  z axis is captured when we plot geometries on top of one another
+- Random vs deterministic position 
+    - Z, Y, X, T (time) position adjustment options and what they look like
+    - deterministic position adjustment = stack, dodge, alpha (and transition in gganimate)
+    - random position adjustment = jitter (these still require a second position adjustment, such as alpha, to completely avoid over plotting)
+    
+    
 ### Implied conditional distributions
 WHY SAMPLE PRODUCT PLOTS
 - point out thing about product plots
@@ -757,7 +825,7 @@ CONDITIONAL, WHAT ARE WE INTEGRATING OVER??
 -   a conditional distribution example
     -   show that you can have a standard uncertainty distribution that allows for spatial correlation
     
-    
+  
 
 ### ggdist vs ggdibbler
 
@@ -784,3 +852,15 @@ I want to make it clear that `ggdist` and `ggdibbler` are not in competition wit
 
 This doesn't mean the packages will never make the same visualisation, but those cases are the exception, not the norm. 
 
+
+## Future research questions 
+Unfortunately this paper opens up far more questions than it answers.
+- which position adjustment (x, y, z, time) are best for "interesting out" the noise for signal extraction (i.e. which approach allows our perception to most closely match reality)
+- related statisticl concepts such as sufficient statistics. Proof for the information contained within a graphic.
+- teasing out primary vs secondary aesthetics and aligning them to mathematical principles 
+- some plots are fed different data but create visually identical limiting plots (e.g. ggdist vs ggdibbler). Do all plots with the same limiting statistics have something in common?
+- why is it the position adjustment? What is its mathematical equivalent that allows this?
+- same with grouping variables. I think it probably has something to do with conditional variance, but 
+- on a deeper level there should be some changes to the grammar of graphics. Elements of the grammar bump up against each other in ways that are not as elegant as a true solution would be
+- there seem to be some overlap, e.g. position adjustments and subscales seem to have similar roles in ggdibbler and ggdist. 
+- do all elements
