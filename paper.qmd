@@ -144,7 +144,7 @@ This doesn't mean the packages will never make the same visualisation, but those
 
 ### That bayesian package
 
-# Uncertainty Visualisation for Signal Supression
+# What is uncertainty visualisation?
 
 ### All quanitified uncertainty is a distribution
 -  Go though types of uncertainties expressed in several taxonomies and show they can be expressed using a distributiona
@@ -253,12 +253,17 @@ You might argue that you can "just default to a normal distribution" but it is a
 
 The reality is, the estimate and standard error option is more conceptually convoluted, harder to read, less transparent in what it is doing, gives you less control, *and* it takes longer to type. If you read this and would still prefer a standard error and an estimate over a distribution, I suspect you are looking to obfuscate your analysis from yourself, and I don't think good software will assist you in that. If you want to live in delusion, fine, but `ggdibbler` won't help you do it.
 
-# Uncertainty in the Grammar of Graphics
+# Integrating Uncertainty into the Grammar of Graphics
+While the grammar of graphics provides a set of layers that define a visualisation, each element of the framework is not as distinct as we would like it to be, and in practice often bump up against each other. For this reason, it is not always obvious where in the grammar a new concept should be implemented. Lets look a this problem with a simple concept, we want to allow for random variable inputs that will be visualised as a sample of outcomes. How should this fit into the grammar of graphics? Here are a few different approaches
 
--   There are two places we can fit uncertainty in the grammar of graphics, depending on how we think about it
+1) We consider a distribution to be a type of data that is managed in the data layer and take the sample before feeding through the rest of the grammar.
+2) Instead of generating the sample at the data level, we consider our "object" to be distributions, and part of our "scaling" function from the distribution domain to the mapped range includes taking a sample from the
+3)  Instead of generating the same at the scale stage, we scale each random variable by its data domain (to get the mapping) and instead generate our sample at the statistic stage. We consider a sample to be a representative "statistic" of a distribution, separate from the statistic of the plot, so we chain our "distribution" statistic and our "plot" statistic together to make the statistic for our distributional output.
+    - Convolition then sample?
 
-1)  Data section
-2)  Nesting
+By the statistic stage, we need to have a represetnation of the sample, as we cannot
+
+Similar overlaps occur between the stat, scale and coordinate steps when applying a concept such as a log scale. All applying the log scale at all three locations produce a similar plot, so it is difficult to work out where such a transformation should be applied.
 
 *The Grammar of Graphics* is the fundamental building blocks of the information in a graphic, and it allows a plot to be considered a statistic [@Vanderplas2020]. The process for summarising the information in a plot using *The Grammar of Graphics* is depicted in \_\_\_\_\_(drawing) [@Leland2005]. Unfortunately, *The Grammar of Graphics* is a neat framework, but it is often unclear how it should manage distributional inputs.
 
