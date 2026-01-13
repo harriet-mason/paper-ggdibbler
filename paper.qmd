@@ -87,7 +87,7 @@ This may feel like a restrictive choice, but it is actually far more freeing tha
 
 If you do not make a distribution choice, I *must* make a distribution choice for you under the hood. You can say "just default to a normal distribution" but it is arguably more annoying (and more confusing) to pass `aes(colour= c(estimate = mu, st_error = sigma))` instead of `aes(dist_normal(mu, sigma))`. If you suggest this code should just default to a normal distribution, I ask why don't *you* default to a normal distribution. The estimate and standard error option is more conceptually convoluted, harder to read, less transparent in what it is doing, gives you less control, *and* it takes longer to type. The reality is, if you read this and would still prefer a standard error and an estimate over a distribution, you are looking to obfuscate your analysis from yourself, and I don't think good software assist you in doing that. If you want to live in delusion, fine, but don't drag me and my perfect little `ggplot2` extension into it.
 
-
+- Inherent ordering due to underlying object ordering (mention ordinal scale in factors vs characters)
 
 ### All uncertainty visualisations are visualisations of random variables
 Exactly "what" uncertainty visualisation is, seems to be hard to pin down. There are two competing philosophies of uncertainty visualisation.
@@ -187,6 +187,7 @@ ggplot() +
 
 ```
 
+- Note: Swapping between individual ditributions and resamples of data sets is the same as the grouping swap between ggdist and ggdibbler. Resamples of data is frequentist and the other is bayesian, which makes me think there is a weird connection there.
 
 ## Other packages that do similar stuff 
 - Bayesian packages with visualisation functions
@@ -500,6 +501,9 @@ ggplot(point_df) +
 
 ## Ensuring these properties
 ### Maintaining flexibility (i.e. why samples)
+- make thing with bar chart to polar coordinate and use the different position dodges to see what happens
+    - Example of additive property of ggplot2, want to maintain this property with uncertainty visualisation
+
 -   What statistic do you use to represent the distribution?
 -   I think using a single value like variance prevents you from integrating over the same distiribution as the original plot
 -   Same as if you use error bars or plot it in a different layer or something
@@ -549,6 +553,10 @@ What is important is that these elements are a SUB element of an existing plot, 
 
 
 # Implications of the nested grammar of graphics
+## Resolved issues
+- list of issues discussed in uncertainty visualisation literature that are resolved by the approach/software
+  - e.g. prediction vs estimate uncertainty in line plot
+
 ## Carrying uncertainty through multiple layers
 -   note what can/cant be nested
     -   e.g. climate change scenario and forecast uncertainty
