@@ -66,6 +66,8 @@ editor_options:
 # Introduction
 Uncertainty plays an unusual role in statistics that can make it difficult to work with. It can act as both a signal when we want to perform inference on the spread or risk of a measure, and a noise as a variable that is supposed to hedge our conclusions on other statistics. This dual role of uncertainty often gets caught up in the weeds. The difference in not consistent within researchers bodies of work. It's not even consistent within papers. The difficulties with this duality is felt particularly strongly in uncertainty visualisation.
 
+- Mention desire for EDA based uncertainty visualisation
+
 # What is an uncertainty visualisation
 ## The Return of the Named Plot
 
@@ -76,6 +78,8 @@ Uncertainty plays an unusual role in statistics that can make it difficult to wo
 - Technically, as covered earlier, we can make literally anything, map a variance to it, and call it an uncertainty visualisation. Therefore, we cannot say that this approach covers literally 100% of visualisations that have been *called* uncertainty visualisations. They do cover 100% of sensible uncertainty visualisations including all those created by ggdist
 - We are going to create barriers to uncertainty visualisation as the current use of the term has very little consistency that would allow us to create a system that performs it
 - Make a map of all uncertainty visualisations and show focus of ggdist vs focus of ggdibbler
+- Comment on how uncertainty visualisations are bespoke for plot scenario and "type" of uncertainty, even if it is applying the exact same techniques
+    - A field plagued by distinction without meaningful difference (just because we can draw a distinction between two "types" of uncertainty, doesn't mean we should)
 
 ### All quanitified uncertainty is a distribution
 -  Go though types of uncertainties expressed in several taxonomies and show they can be expressed using a distribution
@@ -90,6 +94,10 @@ If you do not make a distribution choice, I *must* make a distribution choice fo
 - Inherent ordering due to underlying object ordering (mention ordinal scale in factors vs characters)
 
 ### All uncertainty visualisations are visualisations of random variables
+- Uncertainty must come from *somehwere*
+- Often discussions about uncertainty act as though it comes from a void, a common theme in this paper will be that a lack of specificity is not freeing, it is inhibiting to the field
+- If uncertainty comes from inference, there is no uncertainty in EDA. The only possible source of uncertainty is in the observations themselves. Therefore, uncertainty visualisation for EDA must essentially be EDA of random variables.
+
 Exactly "what" uncertainty visualisation is, seems to be hard to pin down. There are two competing philosophies of uncertainty visualisation.
 
 (1) Uncertainty visualisation is any visualisation of an uncertainty statistic. This can be a variance, error, density function, probability, standard error, etc.
@@ -200,9 +208,11 @@ While the grammar of graphics provides a set of layers that define a visualisati
 1) We consider a distribution to be a type of data that is managed in the data layer and take the sample before feeding through the rest of the grammar.
 2) Instead of generating the sample at the data level, we consider our "object" to be distributions, and part of our "scaling" function from the distribution domain to the mapped range includes taking a sample from the
 3)  Instead of generating the same at the scale stage, we scale each random variable by its data domain (to get the mapping) and instead generate our sample at the statistic stage. We consider a sample to be a representative "statistic" of a distribution, separate from the statistic of the plot, so we chain our "distribution" statistic and our "plot" statistic together to make the statistic for our distributional output.
-    - Convolition then sample?
+    - Convolution then sample?
 
 By the statistic stage, we need to have a represetnation of the sample, as we cannot
+
+- Not a problem special to uncertainty. ggplot2 paper mentions scale, stat, and coord could all theoretically house a log transformation
 
 Similar overlaps occur between the stat, scale and coordinate steps when applying a concept such as a log scale. All applying the log scale at all three locations produce a similar plot, so it is difficult to work out where such a transformation should be applied.
 
@@ -526,7 +536,8 @@ Also why sample?
 
 ### Enforcing continuous mapping theorem (i.e. why position)
 Position adjustments
--   Uncertainty visualisation typically results in a lot of extra data
+- Differentiate between within plot position adjustments vs between plot position adjustments (e.g. fact)
+- Uncertainty visualisation typically results in a lot of extra data
 -   Typically we need to resolve this with a position adjustment
 -   I would argue dodge is a subdivision, but I am not about to argue with ggplot, I will lose.
 -   We have included subdivide, but you could consider it a doubledodge. I considered calling it that
@@ -556,6 +567,7 @@ What is important is that these elements are a SUB element of an existing plot, 
 ## Resolved issues
 - list of issues discussed in uncertainty visualisation literature that are resolved by the approach/software
   - e.g. prediction vs estimate uncertainty in line plot
+  - Within bar bias is not real
 
 ## Carrying uncertainty through multiple layers
 -   note what can/cant be nested
