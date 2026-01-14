@@ -62,7 +62,23 @@ editor_options:
 - Eliot model example - assumption cases as well as parameter uncertainty
     - a conditional distribution example
     - show that you can have a standard uncertainty distribution that allows for spatial correlation
-    
+  
+```{r setup, message=FALSE, warning=FALSE}
+library(ggdibbler)
+library(tidyverse)
+library(sf)
+library(distributional)
+library(patchwork)
+library(tidygraph)
+library(ggraph)
+library(ggthemes)
+library(fable)
+library(gganimate)
+library(ggridges)
+library(feasts)
+library(urca)
+```
+
 # Introduction
 Uncertainty plays an unusual role in statistics that can make it difficult to work with. It can act as both a signal when we want to perform inference on the spread or risk of a measure, and a noise as a variable that is supposed to hedge our conclusions on other statistics. This dual role of uncertainty often gets caught up in the weeds. The difference in not consistent within researchers bodies of work. It's not even consistent within papers. The difficulties with this duality is felt particularly strongly in uncertainty visualisation.
 
@@ -92,6 +108,8 @@ This may feel like a restrictive choice, but it is actually far more freeing tha
 If you do not make a distribution choice, I *must* make a distribution choice for you under the hood. You can say "just default to a normal distribution" but it is arguably more annoying (and more confusing) to pass `aes(colour= c(estimate = mu, st_error = sigma))` instead of `aes(dist_normal(mu, sigma))`. If you suggest this code should just default to a normal distribution, I ask why don't *you* default to a normal distribution. The estimate and standard error option is more conceptually convoluted, harder to read, less transparent in what it is doing, gives you less control, *and* it takes longer to type. The reality is, if you read this and would still prefer a standard error and an estimate over a distribution, you are looking to obfuscate your analysis from yourself, and I don't think good software assist you in doing that. If you want to live in delusion, fine, but don't drag me and my perfect little `ggplot2` extension into it.
 
 - Inherent ordering due to underlying object ordering (mention ordinal scale in factors vs characters)
+
+- Have cases of weird uncertainty objects, such as distributions of distributions or distributions of SF objects to show the versatility.
 
 ### All uncertainty visualisations are visualisations of random variables
 - Uncertainty must come from *somehwere*
@@ -219,6 +237,16 @@ Similar overlaps occur between the stat, scale and coordinate steps when applyin
 *The Grammar of Graphics* is the fundamental building blocks of the information in a graphic, and it allows a plot to be considered a statistic [@Vanderplas2020]. The process for summarising the information in a plot using *The Grammar of Graphics* is depicted in (drawing) [@Leland2005]. Unfortunately, *The Grammar of Graphics* is a neat framework, but it is often unclear how it should manage distributional inputs.
 
 - Maybe discuss how existing visualisations can all be described using Kays frameowork
+
+- show broad applicability of the package
+- include bar chart to pie chart conversion
+- having notiation that relates back to the original grammar
+- more you can do it, better recieved
+- Read jcgs
+  - earo paper - tsibble
+  - sherry paper - indexes & optimisation & scagnostics
+  - patrick paper - visual inference one
+  - plotscaper
 
 ## A nested grammar
 
@@ -533,6 +561,44 @@ Also why sample?
 - proper integration requires another axis 
 - to avoid that, we never do integration, rather, we allow (or hope) that the viewer will do the integration themselves without us explicitly doing it 
 - this allows us to embed uncertainty in any aesthetic we want
+
+At first blush we might think that quantiles would be just as versatile as samples. After all, they are also expressed in terms of our original data and, as the number of resamples approaches infinity the quantiles will take on the appearance of our full distribution. However, quantiles fall apart the second we move away from univariate distributions. With multiple random variables, so long as you have a joint distribution, an outcome of that distribution is well defined, however quantiles need some sense of ordering, which quickly disappears when we have multiple dimensions, or are translating our results to the abstract representation of plots. This is clearly visible in @fig-circle-line, which shows three different cases of uniform random variables passed to the slope or intercept of a `geom_abline`. In the case of plot (a), where the the the only random variable is the intercept, the quantiles would be well defined as the x intercept is ordered, however, it is usually the case that we have a random intercept *and* our slope. This is hardly an unusual scenario as it appears as early as a simple linear regression in a statistics edcation. As we can see in plot (b), where our intercept and slope have uniform distributions, any concept of ordering quickly goes out the window. Even if we tried to define our quantile by number of pixel or simulated plot, we wouldn't be able to draw the boundaries using an `abline`, which is one of the key requirements of our apporach. We don't even need multiple random variables for the quantile approach to fall apart. Plot (c) depicts an abline made using an epirical distribution where the sample has values ranging from -ininity to + infinity. While the numeric values of the slope have a meaning (i.e. $-\infty<x<\infty$) the graphic depicting these slopes loses its intuitive ordering as lines cross and uniformly cover the plane.
+
+
+```{r, circle-line}
+#| label: fig-circle-line
+#| fig-cap: "Thee ablines with different random variables"
+#| fig-subcap:
+#|   - "(a) Random intercept"
+#|   - "(b) Random intercept and slope"
+#|   - "(c) Random slope"
+
+# Random intercept
+p1 <- ggplot() + 
+  geom_abline_sample(intercept = dist_uniform(-1, 1), slope = 1, 
+                     times=100, alpha=0.3) +
+  scale_x_continuous_distribution(limits = c(-2,2)) +
+  scale_y_continuous_distribution(limits = c(-2,2))
+
+# Random slope and incercept
+p2 <- ggplot() + 
+  geom_abline_sample(intercept = dist_uniform(-1, 1), slope = dist_uniform(-1, 1), 
+                     times=100, alpha=0.3) +
+  scale_x_continuous_distribution(limits = c(-1,1)) +
+  scale_y_continuous_distribution(limits = c(-1,1))
+
+sample_vals <- c(unlist(generate(log(dist_uniform(0, 1)), 1000)), 
+                 unlist(generate(exp(dist_uniform(-10, 10)), 1000)))
+p3 <- ggplot() + 
+  geom_abline_sample(intercept = 0, slope = dist_sample(list(sample_vals)), 
+                     times=1000, alpha=0.1) +
+  scale_x_continuous_distribution(limits = c(-1,1)) +
+  scale_y_continuous_distribution(limits = c(-1,1))
+
+p1
+p2
+p3
+```
 
 ### Enforcing continuous mapping theorem (i.e. why position)
 Position adjustments
