@@ -238,15 +238,68 @@ Similar overlaps occur between the stat, scale and coordinate steps when applyin
 
 - Maybe discuss how existing visualisations can all be described using Kays frameowork
 
-- show broad applicability of the package
-- include bar chart to pie chart conversion
-- having notiation that relates back to the original grammar
-- more you can do it, better recieved
-- Read jcgs
-  - earo paper - tsibble
-  - sherry paper - indexes & optimisation & scagnostics
-  - patrick paper - visual inference one
-  - plotscaper
+
+When introducing `ggplot2` and discussing the surprising number of plots that can be generated within the ggplot2 system, @ hadley showed that a pie chart is simply a bar chart with a polar co-ordinate transformation. Properly integrating uncertainty into the grammar of graphics means we do not need to sacrifice the flexibility that comes from this formalisation. @fig-pie-bar shows the original pie, bullseye, bar, and Coxcomb plot with a dodge or a transparency position adjustment for the re-sampling. We can see that `ggdibbler` builds upon the flexible layered grammar of graphics implemented in `ggplot2` by allowing uncertainty to be mapped to any variable regardless of the transformations in scale or coordinate system. Zero limitations are placed the existing framework.
+  
+```{r}
+#| label: fig-pie-bar
+#| fig-cap: "The polar co-ordinate transformation from the Layered Grammar of Graphics paper, with either a dodge or transparency position adjustment."
+
+# Tile Plot
+# Normal
+pa <- ggplot(smaller_diamonds, aes(x = "", fill=clarity)) + 
+  geom_bar(width = 1)
+# Uncertain - dodge
+pb <- ggplot(smaller_uncertain_diamonds ,aes(x = "", fill = clarity)) + 
+  geom_bar_sample(width = 1, times = 100) +
+  scale_fill_viridis_d()
+# Uncertain - alpha
+pc <- ggplot(smaller_uncertain_diamonds ,aes(x = "", fill = clarity)) + 
+  geom_bar_sample(width = 1, alpha=0.05,
+                  times = 100, position = "stack_identity") +
+  scale_fill_viridis_d()
+
+# Pie Chart
+# Normal
+p1 <- pa + coord_polar (theta="y")
+# Uncertain - dodge
+p2 <- pb + coord_polar (theta="y")
+# Uncertain - alpha
+p3 <- pc + coord_polar (theta="y")
+
+# Bullseye plot
+# Normal
+p4 <- pa + coord_polar (theta="x")
+# Uncertain - dodge
+p5 <- pb + coord_polar (theta="x")
+# Uncertain - alpha
+p6 <- pc + coord_polar (theta="x")
+
+# Bar chart
+# Tile Plot
+# Normal
+p7 <- ggplot(smaller_diamonds, aes(x = clarity, fill=clarity)) + 
+  geom_bar(width = 1)
+# Uncertain - dodge
+p8 <- ggplot(smaller_uncertain_diamonds, aes(x = clarity)) + 
+  geom_bar_sample(aes(fill= after_stat(x)), times = 100, width = 1) +
+  scale_fill_viridis_c()
+# Uncertain - alpha
+p9 <- ggplot(smaller_uncertain_diamonds, aes(x = clarity)) + 
+  geom_bar_sample(aes(fill= after_stat(x)), alpha=0.05, width = 1,
+                  times = 100, position = "stack_identity") +
+  scale_fill_viridis_c()
+
+# Coxcomb plot
+# Normal
+p10 <- p7 + coord_polar (theta="x")
+# Uncertain - dodge
+p11 <- p8 + coord_polar (theta="x")
+# Uncertain - alpha
+p12 <- p9 + coord_polar (theta="x")
+
+(p1 | p4 | p7 | p10) / (p2 | p5 | p8 | p11) / (p3 | p6 | p9 | p12)
+```
 
 ## A nested grammar
 
@@ -796,7 +849,7 @@ The height of the bar represents the total number of values predicted as that cl
 
 
 
-## Future research questions
+# Future research questions
 Unfortunately this paper opens up far more questions than it answers. 
 - which position adjustment (x, y, z, time) are best for "interesting out" the noise for signal extraction (i.e. which approach allows our perception to most closely match reality) 
 - Also, which aesthetics work well with each position adjustment? Trying to read text/shapes work well with the alpha adjustment, but then position dodging is good for colour.
