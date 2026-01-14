@@ -56,7 +56,7 @@ editor_options:
 ---
 
 # Worked examples throughout paper?
-- Forecast example with ditribuitonal output
+- Forecast example with distributional output
 - ALA rounded values
 - Wombat guy - uncertain in location which led to uncertainty in the estimate
 - Eliot model example - assumption cases as well as parameter uncertainty
@@ -109,7 +109,43 @@ If you do not make a distribution choice, I *must* make a distribution choice fo
 
 - Inherent ordering due to underlying object ordering (mention ordinal scale in factors vs characters)
 
-- Have cases of weird uncertainty objects, such as distributions of distributions or distributions of SF objects to show the versatility.
+- Have cases of weird uncertainty objects
+  - SF objects
+  - distributions of distributions 
+
+
+Forcing a distributional input is nowhere near as limiting as people may think. Especially because `distributional` allows empirical distributions. This means we can have a random variable made up of *any* object type that exists in R. When working with geospatial data often requires us to work with SF objects which can frequently have uncertainty in their position, attribute measurement, etc. Unfortunately, we cannot have a distribution object nested inside an SF object (this would be something that SF would need to set up the infastructure for) but we *can* have an sf object inside a distribution object. 
+
+```{r}
+#| label: fig-sf-example
+#| fig-cap: "Three examples that show the object versatility of the distributional input. We plot an SF object with (a) uncertainty in position, (b) uncertainty in attribute measurement, and (c) uncertainty in both position and attribute measurement."
+
+# Make Data
+# Make deterministic SF object with attribute
+nrows <- 10
+geometry = st_sfc(lapply(1:nrows, function(x) st_geometrycollection()))
+df <- st_sf(id = 1:nrows, geometry = geometry)
+g = st_sfc(st_point(1:2), st_point(3:4))
+s = st_sf(a=3:4, g)
+
+# Mutate random SF object with random attribute
+
+
+
+
+# Plot
+# Randomness in SF object
+
+
+# Randomness in Measurement
+
+
+# Randomness in Both
+## Plot Separately
+
+## Plot Together
+
+```
 
 ### All uncertainty visualisations are visualisations of random variables
 - Uncertainty must come from *somehwere*
@@ -300,6 +336,7 @@ p12 <- p9 + coord_polar (theta="x")
 
 (p1 | p4 | p7 | p10) / (p2 | p5 | p8 | p11) / (p3 | p6 | p9 | p12)
 ```
+
 
 ## A nested grammar
 
