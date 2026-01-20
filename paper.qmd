@@ -37,7 +37,7 @@ author:
       department: Statistics Department
       city:  Lincoln
       country: United States
-bibliography: paper.bib
+bibliography: ggdibbler-paper.bib
 abstract: Something something ggdibbler.
 date: last-modified
 toc: false
