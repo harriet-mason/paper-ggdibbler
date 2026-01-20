@@ -55,6 +55,9 @@ editor_options:
   chunk_output_type: console
 ---
 
+# Notes Placeholder (before sorting)
+
+
 # Worked examples throughout paper?
 - Forecast example with distributional output
 - ALA rounded values
@@ -82,7 +85,13 @@ library(urca)
 # Introduction
 Uncertainty plays an unusual role in statistics that can make it difficult to work with. It can act as both a signal when we want to perform inference on the spread or risk of a measure, and a noise as a variable that is supposed to hedge our conclusions on other statistics. This dual role of uncertainty often gets caught up in the weeds. The difference in not consistent within researchers bodies of work. It's not even consistent within papers. The difficulties with this duality is felt particularly strongly in uncertainty visualisation.
 
-- Mention desire for EDA based uncertainty visualisation
+#### EDA and need for versatility
+- [@unwinhdr] Exploratory graphics are used to find new information and should direct attention to information. 
+- [@deepuncert] Express needing tools for both exploratory and explanatory visualisaion
+- [@deepuncert] Give scatter plots, transit maps, contour plots, and parallel coordinate plots as examples of the visualisation they use and need to have uncertainty used with.
+- @[intervaldata] Propse two visualisation methods, segment and dandelion plots that offer more information than the existing methods as a new way to conduct EDA with interval variables (“propose two new plots for EDIA”). They specify it's need as you can only see "correlation in center" and not "correlation in range". Seems like a signal vs noise problem. Variance (in this case range) is a different variable in this case. Unclear why you wouldn't just do a scatter plot of the ranges.
+- @[geointerviews] Visualisation systems should be designed with the “maleability“ of uncertainty in science in mind. Visualisations should promote user agency in flexibility defining, processing, and characteristing the uncertainty. 
+- @[geointerviews] Geoscience is made up of many complex factors. Has multiple sources of uncertainty (e.g. position, chemical composition, age, etc) are combined differently depending on the variable data, the experts goals, and the larger ecosystem of the analysis.
 
 # What is an uncertainty visualisation
 ## The Return of the Named Plot
@@ -98,6 +107,17 @@ Uncertainty plays an unusual role in statistics that can make it difficult to wo
     - A field plagued by distinction without meaningful difference (just because we can draw a distinction between two "types" of uncertainty, doesn't mean we should)
 
 ### All quanitified uncertainty is a distribution
+#### Why separate visual and distribution parts
+- @[visualmirage] Have several elements that they consider to cause "visual mirages", from improper imputation of missing values, to summary functions obfuscating the variabiliy of the data. It seems to be a bizzare mismatch of different types of information that are grouped together with "visual mirage".
+- @[ggplot2] Separating data manipulations from visualisation allows you to check the data, and the same restructuring can be used in multiple plots.
+
+#### Quantification as a distribution
+- [@deepuncert] Say that uncertainty can’t be quantified by a probability distribution because experts do not agree and call it “deep uncertainty“
+- @[geointerviews] Discuss non-quantitative forms of uncertainty (e.g. Some work has used icons to represent redefined categorical uncertainty), although acknowledges creating such categories may be artificial
+- @[geointerviews] In interviews with geologists expressed they had to “work with other sources of uncertainty that were more abstract and less easy to pinpoint or measure”
+- @[geointerviews] Uncertainty metrics are not systematically published along tephra studies (from geologist interview)
+- Quantification is orthogonal to certainty. You do not need to be certain about something to quantify it. I can estimate the height of my child as U(0,1000cm). If quantifying uncertainty within the range of all known possible heights makes you uncomfortable, maybe a career in data analysis isn't for you. The nature of random variables mean that that doing it correctly means sometimes getting it wrong. 
+- Even a complete lack of knowledge can be represented as a distribution as an "uninformative prior" (although how "uninformative" a prior can be is up for debate)
 -  Go though types of uncertainties expressed in several taxonomies and show they can be expressed using a distribution
 - Do bias/variance break down of them all?
 
@@ -148,6 +168,11 @@ s = st_sf(a=3:4, g)
 ```
 
 ### All uncertainty visualisations are visualisations of random variables
+#### Visualisations to replicate
+- @[intervaldata] rectangle plot, cross plot, segment and dandelion plots for interval data 
+- @[visualmirage] One of their techniques to identify "visual mirages" involves bootstraping the data that generates the plot to create 100 new bar charts, overlaying each bar chart at low opacity to show large “fuzzy“ bands that show the chart values are not robust to resampling. 
+
+#### Theory
 - Uncertainty must come from *somehwere*
 - Often discussions about uncertainty act as though it comes from a void, a common theme in this paper will be that a lack of specificity is not freeing, it is inhibiting to the field
 - If uncertainty comes from inference, there is no uncertainty in EDA. The only possible source of uncertainty is in the observations themselves. Therefore, uncertainty visualisation for EDA must essentially be EDA of random variables.
@@ -181,6 +206,7 @@ This signal suppression philosophy implies three things about uncertainty visual
 -   there is no plot that does or does not belong to signal suppression. It is not defined by the plots that use it.
 
 # Existing software
+- @[Tierney2023] wrote software to facilitate missing data exploration, visualisation, and assessment of imputations
 
 ## ggdist
 
@@ -257,6 +283,15 @@ ggplot() +
 - Uncertainty approaches in ggplot
 
 # Integrating Uncertainty into the Grammar of Graphics
+- @[ggplot2] Grammar not strong when describing product plots. They can be constructed with the grammar, but it gives no insight into their underlying structure, or how we can create new, useful. variations. It may be fruitful to describe “subgrammars“ for particular families of plots
+- @[ggplot2] Building on the grammar of graphics, ggplot2 is an open source implementation of the grammar of graphics, for R.
+- @[ggplot2] Proposes an alternative polymerization of building up a graphic from multiple layers of data
+- @[ggplot2] Differs from Wilkinsons in its arrangeent of the components, development of higherarch of defaults, also embeded in another programming language.
+- (why we decided to do samples as early as possible) @[ggplot2] Many statistical operations have not been derived for non-carteisian coordinates and so we use cartesian coordinates for calculations, which, while not strictly correct will normally be a fairly close approximation.
+- @[ggplot2] By relying on other tools in R, ggplot2 does not need three elements of Wilkinson’s grammar: Data, Trans, and the algebra. Data is no longer needed because data are stored as R data frames, they do not need to be described as part of the graphic.
+- @[ggplot2] (similar to problem of how to express sample). Three ways to transform values in ggplot2, transforming the data, transforming the scales, or transforming the coordinate system
+
+
 While the grammar of graphics provides a set of layers that define a visualisation, each element of the framework is not as distinct as we would like it to be, and in practice often bump up against each other. For this reason, it is not always obvious where in the grammar a new concept should be implemented. Lets look a this problem with a simple concept, we want to allow for random variable inputs that will be visualised as a sample of outcomes. How should this fit into the grammar of graphics? Here are a few different approaches
 
 1) We consider a distribution to be a type of data that is managed in the data layer and take the sample before feeding through the rest of the grammar.
@@ -357,9 +392,15 @@ Choosing to nest the scale, stat, and position might seem like an odd choice, bu
 The order of the nesting depends on which pat 1. The statistic you use to represent your distribution is nested inside the statistic you want to calculate 2. The scale you want to use for your distribution is nested inside the 3. The position
 
 # Desirable Statistical Properties of Uncertainty Visualisations
+- @[arbigdata] “Once we have made a plot we cannot put the pattern back in the bag and draw it again and learn about the probability of it occuring”
+- [@cookhdr] Call to formalise data visualisation in statistical theoretical frameworks, whether it is bayesian frequentist, or non-parametric 
+- @[ieeetrust]  Suggest that the visualisation itself can create uncertainty due to resolution and clutter. Resolution, yes, but that is the bias and variance trade off. Clutter is just bad plot design. 
+- (related to grouping as conditional variable) @[ggplot2] Faceting is a more general case of condiitoning/trellising/latticing. Produces small multiples showing different subsets of the data.
+
 If the input of an uncertainty plot is a random variable, then as a function of a random variable, uncertainty visualisations are also random variables. This means they also have statistical properties.
 
 ## Continuous Mapping Theorem
+- @[arbigdata] (related to visualising uncertainty as a function) “Many of the conventional and useful methods of plotting data need a little renovation for working with big data”
 
 The limiting property of plots (as N -\> infinity) - ideally, as n approaches Infinity, and our variance decreases, just as the statistic approaches - Bayesians might disagree but their version would just be variance going to zero - would like position changes to be done to plot so that at its limit, the plot looks the same as it's deterministic counterpart - standard error version is - mean (point estimate) -\> distribution of point estimate - as n approaches infinity, -\> distribution narrows until it lands on a point again
 
@@ -691,6 +732,11 @@ p3
 ```
 
 ### Enforcing continuous mapping theorem (i.e. why position)
+- @[ggplot2] Position adjustments: Sometimes we need to tweak the position of the geometric elements on the plot when otherwise they would obscure each other. Wilkinson called these collision modifiers.
+- @[arbigdata] Big data mitigation techniques include: binning (hexbin) and transparency
+- [@compsci_lineup] (for positing inside vs outside, this vs lineup) Try to evaluate the statistical significance of a plot using a null generation method similar to a lineup but with the null generated inside the plot using Guassian priors. Compare values to hypothesis test equivalent
+
+
 Position adjustments
 - Differentiate between within plot position adjustments vs between plot position adjustments (e.g. fact)
 - Uncertainty visualisation typically results in a lot of extra data
@@ -742,6 +788,9 @@ What is important is that these elements are a SUB element of an existing plot, 
 -   by sampling each value at n, we can do visual interence to see the impact on the final plot
 
 ## Emergent aesthetics
+- @[geointerviews] After numerous design iterations, ended up displaying uncertainty measure using a simple size encoding.
+- @[Kay2019] Expresses that "what data values get the maximum amount of value suppression is unclear".  Values or function applied or anything is unclear and up to the visualisation designer. Top down approaches leave you confused as to how they should be applied.
+- @[ggplot2] Polar coordinates generate pie charts from bar charts (emergent aesthetic vibes)
 
 Don't we visualise data for the *explicit* reason of wanting to *see* the relationships? Isn't the point to avoid summary statistics? Calculating a summary statistic and plotting it will never give you the power of exploratory data analysis because it goes against the philosophy of the method. I do not calculate the mean and then map it to a variable, I plot my data and let the graphic *show* me the mean. A similar argument can be made about variance. I do not want to summarise variance and throw it in, I want to *see* it in the same way I see the mean in a normal graphic.
 
