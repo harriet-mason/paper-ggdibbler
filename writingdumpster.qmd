@@ -10,7 +10,7 @@ format: html
 
 # Bits to move to annual reviews
 ## Introduction
-
+Uncertainty plays an unusual role in statistics that can make it difficult to work with. It can act as both a signal when we want to perform inference on a specific variance or probability, and a noise as a variable that is supposed to hedge our conclusions on other statistics. This dual role of uncertainty often causes researchers to get caught up in the weeds. The difficulties with this duality is felt particularly strongly in uncertainty visualisation.
 
 
 # Misc removed sections
