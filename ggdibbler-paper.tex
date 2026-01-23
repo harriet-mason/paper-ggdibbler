@@ -1,0 +1,1808 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\PassOptionsToPackage{dvipsnames,svgnames,x11names}{xcolor}
+%
+\documentclass[
+  12pt]{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math}
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else  
+    % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{xcolor}
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\setcounter{secnumdepth}{5}
+% Make \paragraph and \subparagraph free-standing
+\makeatletter
+\ifx\paragraph\undefined\else
+  \let\oldparagraph\paragraph
+  \renewcommand{\paragraph}{
+    \@ifstar
+      \xxxParagraphStar
+      \xxxParagraphNoStar
+  }
+  \newcommand{\xxxParagraphStar}[1]{\oldparagraph*{#1}\mbox{}}
+  \newcommand{\xxxParagraphNoStar}[1]{\oldparagraph{#1}\mbox{}}
+\fi
+\ifx\subparagraph\undefined\else
+  \let\oldsubparagraph\subparagraph
+  \renewcommand{\subparagraph}{
+    \@ifstar
+      \xxxSubParagraphStar
+      \xxxSubParagraphNoStar
+  }
+  \newcommand{\xxxSubParagraphStar}[1]{\oldsubparagraph*{#1}\mbox{}}
+  \newcommand{\xxxSubParagraphNoStar}[1]{\oldsubparagraph{#1}\mbox{}}
+\fi
+\makeatother
+
+
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}\usepackage{longtable,booktabs,array}
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\def\maxwidth{\ifdim\Gin@nat@width>\linewidth\linewidth\else\Gin@nat@width\fi}
+\def\maxheight{\ifdim\Gin@nat@height>\textheight\textheight\else\Gin@nat@height\fi}
+\makeatother
+% Scale images if necessary, so that they will not overflow the page
+% margins by default, and it is still possible to overwrite the defaults
+% using explicit options in \includegraphics[width, height, ...]{}
+\setkeys{Gin}{width=\maxwidth,height=\maxheight,keepaspectratio}
+% Set default figure placement to htbp
+\makeatletter
+\def\fps@figure{htbp}
+\makeatother
+
+\addtolength{\oddsidemargin}{-.5in}%
+\addtolength{\evensidemargin}{-1in}%
+\addtolength{\textwidth}{1in}%
+\addtolength{\textheight}{1.7in}%
+\addtolength{\topmargin}{-1in}%
+\makeatletter
+\@ifpackageloaded{caption}{}{\usepackage{caption}}
+\AtBeginDocument{%
+\ifdefined\contentsname
+  \renewcommand*\contentsname{Table of contents}
+\else
+  \newcommand\contentsname{Table of contents}
+\fi
+\ifdefined\listfigurename
+  \renewcommand*\listfigurename{List of Figures}
+\else
+  \newcommand\listfigurename{List of Figures}
+\fi
+\ifdefined\listtablename
+  \renewcommand*\listtablename{List of Tables}
+\else
+  \newcommand\listtablename{List of Tables}
+\fi
+\ifdefined\figurename
+  \renewcommand*\figurename{Figure}
+\else
+  \newcommand\figurename{Figure}
+\fi
+\ifdefined\tablename
+  \renewcommand*\tablename{Table}
+\else
+  \newcommand\tablename{Table}
+\fi
+}
+\@ifpackageloaded{float}{}{\usepackage{float}}
+\floatstyle{ruled}
+\@ifundefined{c@chapter}{\newfloat{codelisting}{h}{lop}}{\newfloat{codelisting}{h}{lop}[chapter]}
+\floatname{codelisting}{Listing}
+\newcommand*\listoflistings{\listof{codelisting}{List of Listings}}
+\makeatother
+\makeatletter
+\makeatother
+\makeatletter
+\@ifpackageloaded{caption}{}{\usepackage{caption}}
+\@ifpackageloaded{subcaption}{}{\usepackage{subcaption}}
+\makeatother
+
+\ifLuaTeX
+  \usepackage{selnolig}  % disable illegal ligatures
+\fi
+\usepackage[]{natbib}
+\bibliographystyle{agsm}
+\usepackage{bookmark}
+
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same} % disable monospaced font for URLs
+\hypersetup{
+  pdftitle={Visualising uncertainty with a nested grammar of graphics},
+  pdfauthor={Harriet Mason; Dianne Cook; Sarah Goodwin; Susan VanderPlas},
+  colorlinks=true,
+  linkcolor={blue},
+  filecolor={Maroon},
+  citecolor={Blue},
+  urlcolor={Blue},
+  pdfcreator={LaTeX via pandoc}}
+
+
+
+\begin{document}
+
+
+\def\spacingset#1{\renewcommand{\baselinestretch}%
+{#1}\small\normalsize} \spacingset{1}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\date{January 23, 2026}
+\title{\bf Visualising uncertainty with a nested grammar of graphics}
+\author{
+Harriet Mason\\
+Department of Econometrics and Business Statistics, Monash University\\
+and\\Dianne Cook\\
+Department of Econometrics and Business Statistics, Monash University\\
+and\\Sarah Goodwin\\
+Department of Human Centred Computing, Monash University\\
+and\\Susan VanderPlas\\
+Statistics Department, University of Nebraska--Lincoln\\
+}
+\maketitle
+
+\bigskip
+\bigskip
+\begin{abstract}
+Something something ggdibbler.
+\end{abstract}
+
+
+\newpage
+\spacingset{1.9} % DON'T change the spacing!
+
+
+\section{Introduction}\label{introduction}
+
+\begin{quote}
+``Elegant design requires us to think about a theory of graphics, not
+charts'' \citet{Leland2005}
+\end{quote}
+
+Uncertainty plays an unusual role in statistics that can make it
+difficult to work with. It can act as both a signal when we want to
+perform inference on a specific variance or probability, and a noise as
+a variable that is supposed to hedge our conclusions on other
+statistics. This dual role of uncertainty often causes researchers to
+get caught up in the weeds. The difficulties with this duality is felt
+particularly strongly in uncertainty visualisation.
+
+Uncertainty visualisation has suffered from a significant lack of
+formalisation that has burdened the field. Standard statistical graphics
+have had a formalisation for decades in the grammar of graphics
+\citep{Leland2005} that has been iterated and improved upon
+\citep{ggplot2} but there has been little effort by uncertainty
+visualisation researchers to embed their work within existing
+structures. The best attempt to formalise uncertainty visualisation has
+been made by \citet{Kay2023} for his \texttt{ggdist} software although
+he admits the formalisation only works for univariate cases.
+
+This lack of structure appears in the literature as an overwhelming
+tsunami of named plots. While any field benefits from a balance of
+formalisations and naming conventions, uncertainty visualisation is
+completely lacking in formality, a problem extensively documented by
+\citet{Mason2024}. Visualisations of intervals can be called segment
+plots, rectangle plots, or dandilion plots \citep{Zhang2022}, for
+visualisations of densities we have histograms, dotplots, or density
+plots \citep{Kay2023}. If we want to visualise outcomes of a time
+series, its a spaghetti plot, but if those outcomes are in the spatial
+context and on a subdivided area, it is a pixel map \citep{Vizumap} ,
+unless you do not subdivide the area and instead animate it, then you
+actually have a hypothetical outcome plot (HOP) \citep{Hullman2015} .
+Don't get too comfortable thinking the change has to be in the way
+uncertainty is visualised through, even unrelated plot changes can
+change the same. If you want to visualise conditional distributions
+using categorical data, you have a product plot \citep{Wickham2011}
+unless that plot is layered over a map, then it's now a gridded glyph
+map \citep{Slingsby2023} . This is absurd and it turns navigating the
+field into following a long list of \emph{if} statements.
+
+This hyper specific naming convention extends to uncertainty
+visualisation software as well. Even just within the R ecosystem of
+\texttt{ggplot2} and it's extension packages, there is an overwhelming
+number of choices for uncertainty visualisation, where packages are
+constantly bumping up against each other. Just on the \texttt{ggplot2}
+extension gallery there is a significant number of extensions designed
+for visualising named uncertainty plots. \texttt{ggplot2}
+\citep{ggplot2} is plenty if you want to visualise histogram, boxplots,
+or densities of actual data. \texttt{ggbeeswarm} \citep{ggbeeswarm}
+offers a position adjustment that allow us to avoid over plotting and
+see the destiny of the data. \texttt{ggridges} \citep{ggridges}
+visualises ridgeline plots, which is a collection of density plots.
+\texttt{ggrain} \citep{ggrain} is for visualising raincloud plots
+\texttt{ggdist} \citep{ggdist} also allows you to made rain, ridgeline,
+and beeswarm charts, but that is because it is a generalisation of these
+univariate density visualisations. \texttt{ggpointdensity}
+\citep{ggpointdensity} is for visualising point density maps which are a
+mix between scatter plots and 2D density plots.
+\texttt{ggdensity}\citep{ggdensity} is for visualising density plots but
+specifically for high density regions in Bayesian statistics.
+\texttt{ggincerta} \citep{ggincerta} is a \texttt{ggplot2}
+implementation of \texttt{Vizumap} \citep{Vizumap} which lets you
+visualise spatial uncertainty, specifically pixel, glyph, bivariate and
+exceedance maps. This also doesn't even cover all the \texttt{ggplot2}
+extensions (most are most are not in the extension gallery);
+visualisation packages that are wrappers of \texttt{ggplot2} code;
+packages written independently of \texttt{ggplot2} entirely; modelling
+packages that have their own bespoke estimate visualisations; the wealth
+of software written for other programming languages; or the bespoke
+software created for a specific application in a specific field.
+
+The point here is not to say these packages are pointless. Each of these
+packages contribute \emph{something} of value to the R ecosystem, that
+is a fundamental requirement for a package to appear on CRAN, and many
+have thousands of downloads per week. Rather, we want to highlight the
+lack of cohesive structure and design. The complete anarchy that named
+plots bring into our software ecosystem.
+
+Software related chaos aside, we assume this wealth of choices is, at
+very least, meeting the needs of the users. This assumption would be
+false. Despite this wealth of choice, there is still a cry for
+flexibility among the users of uncertainty visualisation software users,
+especially within geoscience. \citet{Hadjimichael2024} discussed the use
+of exploratory tools in geospatial analysis, and the difficulties of
+integrating uncertainty into those workflows. \citet{geointerviews}
+interviewed several geologists working with uncertainty and established
+that an effective system should promote flexility and allow multiple
+sources of uncertainty from multiple data types and understand the goals
+of the user. \citet{MacEachren2005} listed exploratory analysis and
+representation methods for multiple kinds of uncertainty as necessary
+future areas of research for uncertainty visualisation.
+
+The missing element for an uncertainty visualisation system is not new
+plots or bespoke software, but flexibility and structure. The most
+flexible visualisation systems make no assumptions about our data's
+underlying structure, but rather offer an object orientated interface
+which is used for the initial mapping \citep{Leland2005}. Therefore,
+achieving flexibility centers on establishing the input object of an
+uncertainty visualisation, and defining how the system should react to
+this object. An object orientated approach to uncertainty visualisation
+has already been taken by \citet{Kay2023} in his development of the
+ggplot2 extension, \texttt{ggdist}. However, despite the newfound
+flexibility offered by the package, it is not a complete description of
+uncertainty visualisation. In discussing potential areas of future work,
+\citet{Kay2023} said:
+
+\begin{quote}
+``If one designed a new uncertainty visualisation grammar from the
+ground up to support all the visualisations in ggdist and PGOG, plus
+static based visualisations like spaghetti plots and animated sample
+based HOPS, what would it look like? Can a coherrent framework bring all
+of these ideas together and suggest new ideas too? I am hopeful it
+can''.
+\end{quote}
+
+This is the system that will be discussed in the rest of this paper. We
+will expand on the formalisation presented by \citet{Kay2023} by
+combining it with the signal/noise dichotomy presented by
+\citet{Mason2024} and establish a flexible uncertainty visualisation
+system that allows any type of uncertainty to be passed in any
+combination to any plot. The formalisation we developed is shockingly
+(almost embarassingly) simple, but it covers every single uncertainty
+visualisation that has ever been made. Maybe there is some truth to
+\citet{Leland2005} claim that bulk in programming and writing is inverse
+to clarity of thought. We will start by formalising this system within
+the Grammar of Graphics, and show that this system covers all cases of
+quantified uncertainty visualisation. We will then discuss the
+implementation of this approach in the \texttt{ggplot2} extension,
+\texttt{ggdibbler} illustrating that it allows allows random variables
+of any type to be fed into any aesthetic of any plot. We will finish off
+by illustrating some interesting additional properties of uncertainty
+visualisation that can be found through this approach, such as the
+statistical property of continuous mapping theorem, as well as the
+system of emergent aesthetics that the approach reveals.
+
+\section{Integrating Uncertainty into the Grammar of
+Graphics}\label{integrating-uncertainty-into-the-grammar-of-graphics}
+
+\begin{itemize}
+\tightlist
+\item
+  \citep{Kay2023} ggdist is kept in a well defined corener of largely
+  univariate distributions. Other abstractions such as spaghetti plots,
+  animated hypothetical outcome plots (HOPS) are not covered. ``If one
+  designed a new uncertainty visualisation grammar from the ground up to
+  support all the visualisations in ggdist and PGOG, plus static based
+  visualisations like spaghetti plots and animated sample based HOPS,
+  what would it look like? Can a coherrent framework bring all of these
+  ideas together and suggest new ideas too? I am hopeful it can''.
+\end{itemize}
+
+\subsection{Existing Theory}\label{existing-theory}
+
+\begin{itemize}
+\item
+  \citep{ggplot2} Grammar not strong when describing product plots. They
+  can be constructed with the grammar, but it gives no insight into
+  their underlying structure, or how we can create new, useful.
+  variations. It may be fruitful to describe ``subgrammars`` for
+  particular families of plots
+\item
+  \citep{ggplot2} Building on the grammar of graphics, ggplot2 is an
+  open source implementation of the grammar of graphics, for R.
+\item
+  \citep{ggplot2} Proposes an alternative polymerization of building up
+  a graphic from multiple layers of data
+\item
+  \citep{ggplot2} Differs from Wilkinsons in its arrangeent of the
+  components, development of higherarch of defaults, also embeded in
+  another programming language.
+\item
+  (why we decided to do samples as early as possible) \citep{ggplot2}
+  Many statistical operations have not been derived for non-carteisian
+  coordinates and so we use cartesian coordinates for calculations,
+  which, while not strictly correct will normally be a fairly close
+  approximation.
+\item
+  \citep{ggplot2} By relying on other tools in R, ggplot2 does not need
+  three elements of Wilkinson's grammar: Data, Trans, and the algebra.
+  Data is no longer needed because data are stored as R data frames,
+  they do not need to be described as part of the graphic.
+\item
+  \citep{ggplot2} (similar to problem of how to express sample). Three
+  ways to transform values in ggplot2, transforming the data,
+  transforming the scales, or transforming the coordinate system
+\item
+  Maybe think about where it would fit when ``all'' the distribution
+  grammar stuff is in (including Matt's stuff)
+\end{itemize}
+
+While the grammar of graphics provides a set of layers that define a
+visualisation, each element of the framework is not as distinct as we
+would like it to be, and in practice often bump up against each other.
+For this reason, it is not always obvious where in the grammar a new
+concept should be implemented. Lets look a this problem with a simple
+concept, we want to allow for random variable inputs that will be
+visualised as a sample of outcomes. How should this fit into the grammar
+of graphics? Here are a few different approaches
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi})}
+\tightlist
+\item
+  We consider a distribution to be a type of data that is managed in the
+  data layer and take the sample before feeding through the rest of the
+  grammar.
+\item
+  Instead of generating the sample at the data level, we consider our
+  ``object'' to be distributions, and part of our ``scaling'' function
+  from the distribution domain to the mapped range includes taking a
+  sample from the
+\item
+  Instead of generating the same at the scale stage, we scale each
+  random variable by its data domain (to get the mapping) and instead
+  generate our sample at the statistic stage. We consider a sample to be
+  a representative ``statistic'' of a distribution, separate from the
+  statistic of the plot, so we chain our ``distribution'' statistic and
+  our ``plot'' statistic together to make the statistic for our
+  distributional output.
+
+  \begin{itemize}
+  \tightlist
+  \item
+    Convolution then sample?
+  \end{itemize}
+\end{enumerate}
+
+By the statistic stage, we need to have a represetnation of the sample,
+as we cannot
+
+\begin{itemize}
+\tightlist
+\item
+  Not a problem special to uncertainty. ggplot2 paper mentions scale,
+  stat, and coord could all theoretically house a log transformation
+\end{itemize}
+
+Similar overlaps occur between the stat, scale and coordinate steps when
+applying a concept such as a log scale. All applying the log scale at
+all three locations produce a similar plot, so it is difficult to work
+out where such a transformation should be applied.
+
+\emph{The Grammar of Graphics} is the fundamental building blocks of the
+information in a graphic, and it allows a plot to be considered a
+statistic \citep{Vanderplas2020}. The process for summarising the
+information in a plot using \emph{The Grammar of Graphics} is depicted
+in (drawing) \citep{Leland2005}. Unfortunately, \emph{The Grammar of
+Graphics} is a neat framework, but it is often unclear how it should
+manage distributional inputs.
+
+\begin{itemize}
+\tightlist
+\item
+  Maybe discuss how existing visualisations can all be described using
+  Kays frameowork
+\end{itemize}
+
+\subsubsection{ggdist}\label{ggdist}
+
+\begin{itemize}
+\item
+  \citep{Kay2023} ``ggdist unifies a variety of uncertainty
+  visualisation types through the lense of distributional visualisation,
+  allowing functions of distributions to be mapped directly to visual
+  channels''. ggdist aims to be (1) a coherrent extension to the grammar
+  of graphics and (2) an implementation of a particular formalism for
+  describing uncertainty visualisations, mapping of functions of
+  distributions (e.g.~density, CDF, quantiles) onto aesthetics (height,
+  colour, opacity). Suggests instead to represent intervals as
+  properties of distributions allowing both simple and complex cases.
+  ``Imagine we represent an uncertain value generically as a
+  distribution or random variable. We then may be interested in other
+  functions of the distributions, including the CDF, the density, the
+  quantile functions, etc. Given these functions, we can generate a
+  variety of uncertainty representations, including but not limited to
+  density plots and intervals.'' ``Many useful uncertainty
+  visualisations can be created through the whole suite of
+  distributional functions''. (ggdibbler expands this idea to the
+  signal/noise paradime)
+\item
+  \citep{Kay2023} ``Also has the nice grammar-of-graphics-ish property
+  of mapping the mass onto the width of the line, instead of creating
+  two explicit, separate layers''. ``Most grammar of graphics
+  implementations support density plots, but these are typically
+  designed only for sample based representations: they calculate a
+  kernel density estimate from a sample and allow this to be
+  visualised''
+\item
+  Introduces concept of distributions as feed in objects for uncertainty
+  visualisation
+\item
+  The original motivation behind ggdist was largely about the
+  mathematical correctness of distribution displays in ggplot, (note
+  pgog paper) which is a part of a larger conversation on semantic
+  visualisation, (note ggtime).
+\item
+  Semantic visualisation, as discussed in ggtime, ensures that we hold
+  onto the mathematical qualities of our data and visualise them in a
+  way that conveys it. For example, time is displayed as a line due to
+  the underlying conditional distribution (or possibly the
+  inexchangeability) of the data.
+\item
+  While we are certainly interested in this broader discusison and think
+  our work in single suppression is related, ensuring mathematical
+  validity of data types is not the primary focus of ggdibbler.
+\item
+  Matthew Kay's approach in ggdist actually does cover almost all
+  uncertainty visalisations (even if he doesn't seem to realise it
+  himself)
+\item
+  Intend for the packages to have distinct but important purposes but
+  only realised after the fact that it did.
+\end{itemize}
+
+This distinction is an implicit distinction between the way
+\texttt{ggdibbler} and \texttt{ggdist} treat random variables. For
+example, the plots are density plots made using the default settings
+\texttt{ggdibbler} and \texttt{ggdist} where the input dataset is
+contains 15 normal distributions. To show you the difference between
+these two approaches, we created the plots below. Both plots ask the
+same question: If you pass a vector of 15 distributions into a
+geom\_density, what should it look like?. If you are interested in each
+distribution you are visualising uncertainty as signal and should use
+\texttt{ggdist}, if you only care about the impact on the vector
+density, you are visualising uncertainty as noise and should use
+\texttt{ggdibbler}. Technically the main difference between the two
+package is a difference in how they group the variables (and also
+obviously the wealth of geoms in \texttt{ggdist} but I digress). The two
+packages can produce similar plots with different data, but they
+shouldn't make the same plot with the \emph{same} data.
+
+I want to make it clear that \texttt{ggdist} and \texttt{ggdibbler} are
+not in competition with one another, they are two sides of the same
+coin. In other sections I discuss that \texttt{ggdibbler} can make an
+uncertainty visualisation of \emph{any} graphic excluding those made by
+\texttt{ggdist}. As far as I am concerned, this is a feature, not a bug
+and it keeps the distinction between the use of the two packages clear.
+If you want to investigate your random variables as signal, use
+\texttt{ggdist}, if you want to visualise your random variables as
+noise, use \texttt{ggdibbler}. Occasionally, \texttt{ggdist} does
+implement some signal suppression elements, but the supression is always
+manually mapped using another variable, rather than using the emergent
+aesthetic approach developed for ggdibbler.
+
+This doesn't mean the packages will never make the same visualisation,
+but those cases are the exception, not the norm.
+
+\begin{itemize}
+\tightlist
+\item
+  Look at which ggdist visualisation can/cannot be made in ggdibbler
+\item
+  Main problem is continuous distributions. The approach works well for
+  PMFs as the height directly trasnaltes to probabilit, but since the
+  probability of any two outcomes from a PDF being equal is zero, the
+  apporach no longer works for
+\item
+  If you really want to make a density, you still can, you just need to
+  use a binned scale where the number of bins is equal to the number of
+  observations, as \texttt{times} approaches infinity, you will still
+  get a density distribution.
+\end{itemize}
+
+\begin{itemize}
+\tightlist
+\item
+  Note: Swapping between individual ditributions and resamples of data
+  sets is the same as the grouping swap between ggdist and ggdibbler.
+  Resamples of data is frequentist and the other is bayesian, which
+  makes me think there is a weird connection there.
+\end{itemize}
+
+Other packages that do similar stuff - Bayesian packages with
+visualisation functions - Vizumap - Uncertainty approaches in ggplot
+
+When introducing \texttt{ggplot2} and discussing the surprising number
+of plots that can be generated within the ggplot2 system, @ hadley
+showed that a pie chart is simply a bar chart with a polar co-ordinate
+transformation. Properly integrating uncertainty into the grammar of
+graphics means we do not need to sacrifice the flexibility that comes
+from this formalisation. \textbf{?@fig-pie-bar} shows the original pie,
+bullseye, bar, and Coxcomb plot with a dodge or a transparency position
+adjustment for the re-sampling. We can see that \texttt{ggdibbler}
+builds upon the flexible layered grammar of graphics implemented in
+\texttt{ggplot2} by allowing uncertainty to be mapped to any variable
+regardless of the transformations in scale or coordinate system. Zero
+limitations are placed the existing framework.
+
+Every \emph{sensible} uncertainty visualisations is a subset of those
+that could be implemented with a nested grammar of graphics.
+Specifically, they can be described by three components:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Statistic nesting: What is the quantified representation of your
+  distribution (e.g.~samples, quantiles, etc.)?
+\item
+  Grouping structure: Do you want to visualise your uncertainty as
+  signal (group by the distribution) or as noise (group by the draws)
+\item
+  Position nesting: How are managing you managing the over plotting
+  created by replacing a single value with a large sample of values
+  (e.g.~layering and setting \texttt{alpha\ \textless{}\ 1}, using a
+  \texttt{position\_dodge}, etc.)? While you technically could represent
+  your distribution as a mean, we have circled all the way back around
+  to point estimate visualisations and we are not doing uncertainty
+  visualisation.
+\end{enumerate}
+
+The three parts of the grammar that need to be nested are:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  A nested scale that scales the domain of the distribution while
+  keeping it a random variable
+\item
+  A nested statistic that takes draws from your distribution to
+  represent it as visible data
+\item
+  The nested position adjustment that is used to separately control the
+  overplotting in the original plot and the over plotting in the from
+  the sample.
+\end{enumerate}
+
+Choosing to nest the scale, stat, and position might seem like an odd
+choice, but that seemed to be the minimum number of nestings to get an
+uncertainty visualisation system to work as intended.
+
+The order of the nesting depends on which pat 1. The statistic you use
+to represent your distribution is nested inside the statistic you want
+to calculate 2. The scale you want to use for your distribution is
+nested inside the 3. The position
+
+\subsection{\texorpdfstring{Infastructure of
+\texttt{ggdibbler}}{Infastructure of ggdibbler}}\label{infastructure-of-ggdibbler}
+
+\begin{quote}
+``Classification for its own sake is as unproductive in design as it is
+in science'' \citet{Leland2005}
+\end{quote}
+
+\begin{itemize}
+\tightlist
+\item
+  \citep{Kay2023} Slabs have a subscale for thickness (related to nested
+  positioning).
+\item
+  \citep{Kay2023} issue \#83 has a discussion about mapping to xdist or
+  x aesthetic. mention new distribution subtype of x and y scales. Says
+  distributions cannot easily be treated as subtypes of position scales
+  because distributions themselves have subtypes of continuous and
+  discrete. Ended up using xdist and ydist. Makes it easier to mix
+  distributional and non-distributional objects along the same
+  positional scale
+\end{itemize}
+
+\subsubsection{Distributions as a unit}\label{distributions-as-a-unit}
+
+The \emph{only} valid input for an uncertainty visualisation is a random
+variable. \citet{Mason2024} argued that uncertainty is a by product of
+inference, and drew a distinction between the inductive reasoning of EDA
+and the deductive reasoning of confirmatory analysis. By design EDA is
+the search for a hypothesis, and viewers may draw hypothesis from a plot
+that the designer never anticipated. Therefore, it is impossible to
+include quantified uncertainty on every possible conclusion that can be
+drawn from a graphic. However, that does not mean it is impossible to
+include uncertainty when doing EDA. Technically, if the data unit itself
+is a random variable, that is, inference has already been performed
+earlier in the analysis, then the problem boils down to figuing out how
+to visualise distributions as inputs. That is, uncertainty visualisation
+is fundamentally the visualisation of random variables.
+
+This is even true for a case as basic as measurement error. If we record
+our daily maximum temperature as 23 degrees celcius on a device with +-1
+degree of error, then we can represent the observation as a uniform
+\(U(22, 24)\) random variable \emph{assuming we want to represent the
+true temperature}. If we want to represent the recording itself, it is
+23 degrees celcius, no uncertainty needed. It is the act of inference
+that creates uncertainty.
+
+We will take that arguement even further that representing uncertainty
+as anything \emph{other} than a random variable is a fundamental
+misspecification. Of course, there is also uncertainty that comes from
+assumption violations, as discussed by \citet{Mason2024}, but those
+assumption violations are not quantified uncertainty, they are more like
+``potential uncertainty'' in the same way a ball held at the top of a
+hill has potential energy. The energy only materialises if the ball
+moves. Similarly, unquantified uncertainty can only become quantified
+when we perform inference. We do not include this unquantified
+uncertainty in our framework for two reasons: 1. Visualising
+unquantified uncertainty is not uncertainty visualisation, it is
+assumption checking, something that is well captured by other work such
+as the missing value visualisations developed by \citet{Tierney2023}. 2.
+If the elements of a graphic are quantified, the inclusion of
+unquantified elements can lead to miscommunication
+
+Point two can be seen across several perceptual experiments in the
+uncertainty visualisation literature, where researchers attempt to
+communicate the ``idea'' of uncertainty without quantifying it in any
+specific way. For example, \citet{Boukhelifa2012} tried to quantify the
+strength of the intuitive connection between a line attribute called
+``sketchiness'' and uncertainty. Participants were shown several
+different scenarios where part of the graphic was made ``sketchy'' and
+asked what they believed the squiggly line indicated. The two ``real''
+uncertainty cases, were network diagrams of a utility line and metro
+map, although the authors replaced one of the network edges with a
+squiggly line. This problem was aparent in the study, as participants
+either ignored the ``sketchiness'' entirely or assumed it represented
+something else, such as an alternative route option.
+
+Viewing the input to an uncertainty visualisation as a distribution is
+hardly new. \citet{Kay2023} originally suggested thinking about
+uncertainty visualisations with random variable inputs, albeit with
+slightly different motivations. He discussed the common alternative to
+distributions, i.e.~uncertainty as a mean and standard deviation, but
+claimed it was an issue because it assumed a Guassian distribution,
+which is not always appropriate. We would argue the issue is more
+fundamental than that. Representations of distributions are not
+distributions. If uncertainty in every case is fundamentally
+distributions, then the correct representation is something that
+completely specifies the distribution, anything less would require a
+loss of information.
+
+The conceptualisation of uncertainty as a mean and standard error causes
+fundamental problems with the way authors understand uncertainty that
+goes beyond assumptions of shape. For example, \citet{Hofman2020}
+compared interpretation of prediction intervals and confidence intervals
+around a mean, two intervals that represent fundamentally different
+random variables. While the authors argued the two visualisations were
+not equivalent (obviously) making this comparison at all only makes
+sense if you view uncertainty through the lens of ``estimate and
+error''. Since the two distributions share a central estimate (the mean)
+they are compared. This comparison would never be made using the
+distribution of a median because it is seen as different in some
+fundamental way, simply due to having a different estimate. This is
+sidestepped with the distribution framework, where the estimate interval
+and prediction interval are seen as completely different distributions
+with nothing in common. Representing uncertainty as distributions does
+not only make visualising uncertainty easier, it represents a necessary
+mental shift the in the field. This is also a problem frequently made by
+statisticians, as noted by the authors of \citet{distributional}, as
+computing the confidence interval or prediction interval often results
+in errors. This is why software such as \citet{fable} outputs the
+correct distribution directly instead of a point estimate, with the
+expection that users calculate the uncertainty themselves.
+
+Not only should uncertainty be expressed as a distribution, it should
+only be input by the user. As uncertainty is the by product of
+inference, the only visualisations that should have uncertainty are
+those that visualise inferred values. For example, \citet{McNutt2020}
+tries to design a framework that includes every possible piece of
+misleading information, from improper imputation of missing values, to
+summary functions obfuscating the variability of the data. Lumping
+several sources of error and uncertainty, many of which require
+guesswork at the viewers inferential statistic, creates a largely
+unhelpful list of potential mistakes with several contradicting pieces
+of advice. That is not to say this ``lumping together'' issue is only a
+problem in infomation visualisation, it extends to statistics as well as
+\citet{Leland2005} argued for the statistic and visualisation to be
+intimately linked. When it comes to quantifying uncertainty in an
+uncertainty visualisation, we are firmly aligned with the general data
+manipulation stance of \citet{ggplot2}. That is to say, the data
+manipulation should be kept as separate as possible, to ensure the user
+knows exactly what distribution they are inputting. The only source of
+uncer
+
+There is a common rhetoric that
+
+Uncertainty visualisation work often discusses uncertainty as though it
+is sometimes unquantifiable, even as a probability distribution.
+
+\begin{itemize}
+\tightlist
+\item
+  (problem with inference focused uncertainty, not seeing the
+  ``distribution'' as the unit, but rather seeing the mean +
+  uncertainty)
+\end{itemize}
+
+\citet{Padilla2021} found that high uncertainty in the model estimates
+and low forecaster confidence both caused participants to have decreased
+confidence in their results and suggested modelers express both if they
+are relevant.
+
+\citet{Kale2019} discusses the importance of communicating decisions
+made in the data analysis pipeline and being aware of the alternatives.
+
+\begin{itemize}
+\item
+  the only way for uncertainty to already exist in EDA is if we have
+  already performed inference. That is what measurement error is.
+\item
+  Climate scenario uncertainty example
+\end{itemize}
+
+Why separate visual and distribution parts
+
+\begin{itemize}
+\item
+  \citep{Thomson2005} Analysts are also concerned with abstract
+  uncertainty such as credibility of a source, and as uncertainty
+  becomes more abstract, it is more difficult to quantify, represent and
+  understand.
+\item
+  \citep{Thomson2005} Says that uncertainty itself might be a function
+  of time or location or the collection method (e.g.~temp sensor that is
+  only reliable for a certain period of time)- collecting, processing,
+  analysis, and dissemination of information can all add uncertainty to
+  the quality/accuracy
+\item
+  \citep{Thomson2005} Suggest that a visualisation maps each uncertainty
+  separately (separately in ``type'' such as accuracy, precision,
+  credibility, subjectivity, etc) and then have the analyst combine them
+  in their head while reading it I guess (and then check with some
+  system?)
+\item
+  \citep{Hadjimichael2024} Say that uncertainty can't be quantified by a
+  probability distribution because experts do not agree and call it
+  ``deep uncertainty``
+\item
+  \citep{geointerviews} Discuss non-quantitative forms of uncertainty
+  (e.g.~Some work has used icons to represent redefined categorical
+  uncertainty), although acknowledges creating such categories may be
+  artificial
+\item
+  \citep{geointerviews} In interviews with geologists expressed they had
+  to ``work with other sources of uncertainty that were more abstract
+  and less easy to pinpoint or measure''
+\item
+  \citep{geointerviews} Uncertainty metrics are not systematically
+  published along tephra studies (from geologist interview)
+\item
+  Quantification is orthogonal to certainty. You do not need to be
+  certain about something to quantify it. I can estimate the height of
+  my child as U(0,1000cm). If quantifying uncertainty within the range
+  of all known possible heights makes you uncomfortable, maybe a career
+  in data analysis isn't for you. The nature of random variables mean
+  that that doing it correctly means sometimes getting it wrong.
+\item
+  Even a complete lack of knowledge can be represented as a distribution
+  as an ``uninformative prior'' (although how ``uninformative'' a prior
+  can be is up for debate)
+\item
+  Go though types of uncertainties expressed in several taxonomies and
+  show they can be expressed using a distribution
+\item
+  Do bias/variance break down of them all?
+\end{itemize}
+
+A lot of uncertainty visualisation methods simply plot an estimate and a
+standard deviation, while \texttt{ggdibbler} forces you to make a
+distribution. At during the 2024 EBS end of year BBQ party, I asked
+Mitch if he would add a estimate/standard error option to
+distributional. He looked at me with a kind of ``???'' face (completely
+valid response) and said something along the lines of ``an estimate and
+a sample are not sufficient to define a distribution. What would you
+even do with an estimate and it's standard error?''. While I agreed with
+him, I didn't properly acknowledge how good of a point it was (and in
+hindsight, how much suffering he saved me). So I decided that
+\texttt{ggdibbler} would only accept empirical or theoretical
+distributions.
+
+This may feel like a restrictive choice, but it is actually far more
+freeing than it's alternatives (and what you might appreciate at first
+glance). Every single time you make a plot in ggdibbler, you must draw
+samples \emph{some} distribution. I don't care what that distribution
+is, but it \emph{must} be a distribution. If I removed the requirement
+for you to pass a distribution, I would still need to \emph{sample} from
+a distribution, so what exactly am I supposed to sample from? Do you
+want me to run around my neighborhood asking passer-bys to shout numbers
+at me that ``feel about this close'' to your estimate? I hate to say
+something that makes me sound like a Bayesian (I am fully convinced
+Bayesian statisticians are in a cult) but being \emph{ignorant} to the
+distribution you are drawing information from does not mean you
+\emph{aren't} drawing from a distribution.
+
+If you do not make a distribution choice, I \emph{must} make a
+distribution choice for you under the hood. You can say ``just default
+to a normal distribution'' but it is arguably more annoying (and more
+confusing) to pass
+\texttt{aes(colour=\ c(estimate\ =\ mu,\ st\_error\ =\ sigma))} instead
+of \texttt{aes(dist\_normal(mu,\ sigma))}. If you suggest this code
+should just default to a normal distribution, I ask why don't \emph{you}
+default to a normal distribution. The estimate and standard error option
+is more conceptually convoluted, harder to read, less transparent in
+what it is doing, gives you less control, \emph{and} it takes longer to
+type. The reality is, if you read this and would still prefer a standard
+error and an estimate over a distribution, you are looking to obfuscate
+your analysis from yourself, and I don't think good software assist you
+in doing that. If you want to live in delusion, fine, but don't drag me
+and my perfect little \texttt{ggplot2} extension into it.
+
+\begin{itemize}
+\item
+  Inherent ordering due to underlying object ordering (mention ordinal
+  scale in factors vs characters)
+\item
+  Have cases of weird uncertainty objects
+
+  \begin{itemize}
+  \tightlist
+  \item
+    SF objects
+  \item
+    distributions of distributions
+  \end{itemize}
+\end{itemize}
+
+Forcing a distributional input is nowhere near as limiting as people may
+think. Especially because \texttt{distributional} allows empirical
+distributions. This means we can have a random variable made up of
+\emph{any} object type that exists in R. When working with geospatial
+data often requires us to work with SF objects which can frequently have
+uncertainty in their position, attribute measurement, etc.
+Unfortunately, we cannot have a distribution object nested inside an SF
+object (this would be something that SF would need to set up the
+infastructure for) but we \emph{can} have an sf object inside a
+distribution object.
+
+Carrying uncertainty through multiple layers - note what can/cant be
+nested - e.g.~climate change scenario and forecast uncertainty - two
+unrelated estimates \emph{cannot} be nested (it doesn't make sense) -
+Nesting becomes unecessary with convolution, unless you want to hold
+onto the uncertainty. Technically, anything that is nested should also
+be able to be calculated through convolution.
+
+\begin{itemize}
+\tightlist
+\item
+  this makes visualisation an incredibly powerful tool for quantifying
+  uncertainty.
+\item
+  It is far easier to hold onto uncertainty at every step than to try
+  and reintroduce it at the very end
+\item
+  concepts like nested positions natrually flow on from this nested
+  object type problem
+\item
+  speiglehatter comment about how hard it is to quantify uncertainty to
+  the last layer
+\item
+  this is a potential solution for that
+\item
+  you can combine a bunch of uncertain values and take inference from
+  signal suppression
+\item
+  we use visual statistics to implicitly calculate values that are
+  difficult to calculate theoretically
+\item
+  different levels of uncertainty can be hard to quantify, especially in
+  a final statistic
+\item
+  by sampling each value at n, we can do visual interence to see the
+  impact on the final plot
+\end{itemize}
+
+\subsubsection{Samples (\& maintaining
+flexibility)}\label{samples-maintaining-flexibility}
+
+\begin{itemize}
+\item
+  make thing with bar chart to polar coordinate and use the different
+  position dodges to see what happens
+
+  \begin{itemize}
+  \tightlist
+  \item
+    Example of additive property of ggplot2, want to maintain this
+    property with uncertainty visualisation
+  \end{itemize}
+\item
+  What statistic do you use to represent the distribution?
+\item
+  I think using a single value like variance prevents you from
+  integrating over the same distiribution as the original plot
+\item
+  Same as if you use error bars or plot it in a different layer or
+  something
+\item
+  ggdibbler allows this to be a sample
+\item
+  Must be data (cannot be anything else) so it can pass through the same
+  functions as data typically passes through
+\item
+  Must be on the same scale as the original data and behave the same way
+  that the original data would.
+\item
+  Cannot be a sinlge value (e.g.~a mean or a median) as we want the stat
+  to genuinely represent the distribution as a random variable, rather
+  than summarise it down to a single value.
+\item
+  The joy of having a sample instead of a summary statistic is that it
+  punishes you for using a single value. Unlike a summary statistic, if
+  you generate only one sample from the ggdibbler functions, a part of
+  you will wonder if the plot that was generated was only due to random
+  chance. Technically you should have this concern for any single value
+  used to display a distribution, it is just more salient when the
+  single value is a random sample.
+\item
+  Many uncertainty visualisation experiments notice an interaction
+  between sample size and graphic effectiveness
+  \citep{Kale2018, Newburger2022, Hofmann2012}, an effect that is likely
+  caused by a difference in human perception of mass versus sample.
+\item
+  Quantiles dont work and are not defined for multiple random variables
+\end{itemize}
+
+Also why sample? - point out thing about product plots - reason you can
+nest infinitely is because you are doing addition - proper integration
+requires another axis - to avoid that, we never do integration, rather,
+we allow (or hope) that the viewer will do the integration themselves
+without us explicitly doing it - this allows us to embed uncertainty in
+any aesthetic we want
+
+At first blush we might think that quantiles would be just as versatile
+as samples. After all, they are also expressed in terms of our original
+data and, as the number of resamples approaches infinity the quantiles
+will take on the appearance of our full distribution. However, quantiles
+fall apart the second we move away from univariate distributions. With
+multiple random variables, so long as you have a joint distribution, an
+outcome of that distribution is well defined, however quantiles need
+some sense of ordering, which quickly disappears when we have multiple
+dimensions, or are translating our results to the abstract
+representation of plots. This is clearly visible in
+Figure~\ref{fig-circle-line}, which shows three different cases of
+uniform random variables passed to the slope or intercept of a
+\texttt{geom\_abline}. In the case of plot (a), where the the the only
+random variable is the intercept, the quantiles would be well defined as
+the x intercept is ordered, however, it is usually the case that we have
+a random intercept \emph{and} our slope. This is hardly an unusual
+scenario as it appears as early as a simple linear regression in a
+statistics edcation. As we can see in plot (b), where our intercept and
+slope have uniform distributions, any concept of ordering quickly goes
+out the window. Even if we tried to define our quantile by number of
+pixel or simulated plot, we wouldn't be able to draw the boundaries
+using an \texttt{abline}, which is one of the key requirements of our
+apporach. We don't even need multiple random variables for the quantile
+approach to fall apart. Plot (c) depicts an abline made using an
+epirical distribution where the sample has values ranging from -ininity
+to + infinity. While the numeric values of the slope have a meaning
+(i.e.~\(-\infty<x<\infty\)) the graphic depicting these slopes loses its
+intuitive ordering as lines cross and uniformly cover the plane.
+
+\begin{figure}
+
+\centering{
+
+Thee ablines with different random variables
+
+}
+
+\caption{\label{fig-circle-line}}
+
+\end{figure}%
+
+\subsubsection{Position}\label{position}
+
+\begin{itemize}
+\tightlist
+\item
+  \citet{Pu2020} discusses the scale issue in geom\_density, where the
+  statistic is calculated within each subgroup and then the position
+  assumes equal numbers. This is a problem when the values should add up
+  to the same scale, which creates problems in the ggplot2 scale.
+
+  \begin{itemize}
+  \tightlist
+  \item
+    For dibbling, this assumption of equality doesn't matter as every
+    draw \emph{should} be considered equal. Any desire for weighting
+    should be expressed in the probabilities themselves.
+  \end{itemize}
+\item
+  \citep{ggplot2} Position adjustments: Sometimes we need to tweak the
+  position of the geometric elements on the plot when otherwise they
+  would obscure each other. Wilkinson called these collision modifiers.
+\item
+  \citep{Cook2016} Big data mitigation techniques include: binning
+  (hexbin) and transparency
+\item
+  \citep{compsci_lineup} (for positing inside vs outside, this vs
+  lineup) Try to evaluate the statistical significance of a plot using a
+  null generation method similar to a lineup but with the null generated
+  inside the plot using Guassian priors. Compare values to hypothesis
+  test equivalent
+\end{itemize}
+
+Position adjustments - Differentiate between within plot position
+adjustments vs between plot position adjustments (e.g.~fact) -
+Uncertainty visualisation typically results in a lot of extra data -
+Typically we need to resolve this with a position adjustment - I would
+argue dodge is a subdivision, but I am not about to argue with ggplot, I
+will lose. - We have included subdivide, but you could consider it a
+doubledodge. I considered calling it that - ended up deciding not to, as
+people might use it in place of a dodge
+
+What is important is that these elements are a SUB element of an
+existing plot, as the existing plot already has a statistic and a
+position adjustment (according to the grammar, it must for it to exist),
+even if that position adjustment is an identity.
+
+\begin{itemize}
+\item
+  plots are abstract concepts however they still must exist in physical
+  space for us to be able to see them
+\item
+  Physical space has 3 dimension, x, y, and z, and we also have the
+  additional option of time. We can apply a position adjustment in each
+  of them to adjust over plotting.
+\item
+  x is position dodge. Y is position stack. Position nudge is x or y,
+  while position jitter can be x or y/ x and y.
+\item
+  Even though the plots are on a computer so they cannot stack in the z
+  position, using position identity with an alpha adjustment mimics the
+  z position adjustment. Time is utilized by animating the plots and
+  showing them in different frames. - you cannot dodge on the axis that
+  contains your response variable (e.g.~*\_stack on bar charts). Try and
+  find another example of this.
+\item
+  z axis is captured when we plot geometries on top of one another -
+  Random vs deterministic position
+\item
+  Z, Y, X, T (time) position adjustment options and what they look like
+  - deterministic position adjustment = stack, dodge, alpha (and
+  transition in gganimate) - random position adjustment = jitter (these
+  still require a second position adjustment, such as alpha, to
+  completely avoid over plotting)
+\item
+  the distribution element can have an identity for the positon element,
+  but it cannot have ``identity'' for the stat element
+\item
+  grouping and faceting are fundamentally a conditional variable
+\item
+  we will calculate a statistics within the group
+\item
+  we calculate the density conditional on the main density
+\item
+  I KNOW there is a math equivalent for this process
+\item
+  Written up some of the idea in my notes. Is kind of like
+\item
+  P(X=y) means you dont need to integrate out over k, so P(X=y) = but if
+  Y is a random variable, then P(X=Y)=sum from k=0 to k=infinity (
+  P(X=Y\textbar Y=k)P(Y=k) )
+\item
+  In the ggdist one and the ggdibbler one, I think the same information
+  is present, I think that one of them is being integrated out first.
+  Like there are two random variable, and one is integrated out
+  computationally, and the other you need to integrate out visually.
+\end{itemize}
+
+\subsubsection{Covered Visualisations \& dodged
+problems}\label{covered-visualisations-dodged-problems}
+
+Visualisations to replicate - \citep{Zhang2022} rectangle plot, cross
+plot, segment and dandelion plots for interval data - \citep{McNutt2020}
+One of their techniques to identify ``visual mirages'' involves
+bootstraping the data that generates the plot to create 100 new bar
+charts, overlaying each bar chart at low opacity to show large ``fuzzy``
+bands that show the chart values are not robust to resampling. -
+\citep{Kay2023} Goes through a bunch of density alternatives that
+ggdibbler would probably not be able to make (unless it was through
+great difficulty) - \citep{Kay2023} A non-linear scale transformation is
+applied, you will get incorrect densities. (I suspect this is a problem
+that is avoided with emergent aesthetics. It could also be a scale
+problem, work out what causes it and discuss in ggdibbler GOG section) -
+\citep{Kay2023} Issue \#19: automaticall detect discrete theoretical
+distributions and render them correctly as histograms. Implemented a
+feature where histograms of discrete theoretical distributions show a
+steped version of their probability mass function (ggdibble kind of
+automatically does this) - \citep{McNutt2020} makes similar
+visalisations with the bar charts - \citep{Hadjimichael2024} Give
+scatter plots, transit maps, contour plots, and parallel coordinate
+plots as examples of the visualisation they use and need to have
+uncertainty used with.
+
+\section{Statistical Properties of an uncertainty
+visualisation}\label{statistical-properties-of-an-uncertainty-visualisation}
+
+\begin{itemize}
+\tightlist
+\item
+  \citep{Cook2016} ``Once we have made a plot we cannot put the pattern
+  back in the bag and draw it again and learn about the probability of
+  it occuring''
+\item
+  \citep{cookhdr} Call to formalise data visualisation in statistical
+  theoretical frameworks, whether it is bayesian frequentist, or
+  non-parametric
+\item
+  \citep{Sacha2016} Suggest that the visualisation itself can create
+  uncertainty due to resolution and clutter. Resolution, yes, but that
+  is the bias and variance trade off. Clutter is just bad plot design.
+\item
+  (related to grouping as conditional variable) \citep{ggplot2} Faceting
+  is a more general case of condiitoning/trellising/latticing. Produces
+  small multiples showing different subsets of the data.
+\end{itemize}
+
+If the input of an uncertainty plot is a random variable, then as a
+function of a random variable, uncertainty visualisations are also
+random variables. This means they also have statistical properties.
+
+Theory - Uncertainty must come from \emph{somehwere} - Often discussions
+about uncertainty act as though it comes from a void, a common theme in
+this paper will be that a lack of specificity is not freeing, it is
+inhibiting to the field - If uncertainty comes from inference, there is
+no uncertainty in EDA. The only possible source of uncertainty is in the
+observations themselves. Therefore, uncertainty visualisation for EDA
+must essentially be EDA of random variables.
+
+Exactly ``what'' uncertainty visualisation is, seems to be hard to pin
+down. There are two competing philosophies of uncertainty visualisation.
+
+\begin{enumerate}
+\def\labelenumi{(\arabic{enumi})}
+\tightlist
+\item
+  Uncertainty visualisation is any visualisation of an uncertainty
+  statistic. This can be a variance, error, density function,
+  probability, standard error, etc.
+\item
+  Uncertainty visualisation is a function of an existing graphic, where
+  uncertainty is integrated into the plot in such a way that it prevents
+  us from taking away false or misleading signals.
+\end{enumerate}
+
+The difference between these philosophies is exactly what we are drawing
+inference on. If we are trying to understand something about the
+uncertainty or random variable itself, then the ``signal'' we are trying
+to extract from our graphic \emph{is} the uncertainty information, so
+should opt for approach (1). If we are trying to draw inference on a
+different statistic and we want to see how the uncertainty in our
+observations increase of decrease the legitimacy of that take away, then
+we want to visualise uncertainty as noise and should opt for approach
+(2).
+
+This distinction can be difficult to wrap your head around and often
+uncertainty visualisation researchers mix and match the two approaches
+without even realising it.
+
+\begin{itemize}
+\tightlist
+\item
+  If you have uncertainty without a random variable (e.g.~data) it is
+  actually still a random variable, it is just transformed to a random
+  variable under the hood (i.e.~at the statistics stage)
+
+  \begin{itemize}
+  \tightlist
+  \item
+    e.g.~bootstrapped boxplot
+  \item
+    Maybe mention include something about bayesian vs frequentist
+    perceptions of uncertainty and show that ggdibbler doesn't actually
+    care.
+  \end{itemize}
+\end{itemize}
+
+We are not particularly interested in visualising uncertainty as signal,
+it is already covered by \texttt{ggdist} and other packages so
+\texttt{ggdibbler} focuses on visualising uncertainty as noise.
+Visualising uncertainty as noise \emph{does} poses an interesting
+visualisation question. Specifically it asks ``how do we translate
+statistical validity into something we can see with our eyes''.
+Discussions around visualising uncertainty as noise often seem to
+believe that we should design visualisations such that signals with high
+certainty (i.e.~statistical validity) should be visible, while signals
+with low uncertainty should be invisible (or at least harder to see).
+That is, the statistical validity should translate to perceptual ease.
+
+We decided to call this goal ``signal suppression'' in reference to one
+of the few papers that seemed to consistently apply the ``visualising
+uncertainty as noise'' philosophy,
+\href{https://dl.acm.org/doi/10.1145/3173574.3174216}{Value Suppressing
+Uncertainty Palettes}. The only reason we didn't call it value
+suppression, is because we are not actually suppressing any individual
+values, but rather the ``plot level'' take away.
+
+This signal suppression philosophy implies three things about
+uncertainty visualisation. First, that the ``units'' of an uncertainty
+visualisation are distributions; second that uncertainty visualisations
+are random variables with limiting statistics; and finally that the
+integrations of the uncertainty should ``interfere'' with the signal we
+take from the plot. The rest of this section will investigate each of
+these ideas in more detail.
+
+\begin{itemize}
+\tightlist
+\item
+  every signal suppression plot is a visualisation of uncertain data,
+  every visualisation of uncertain data is NOT signal suppression
+\item
+  signal suppression is not limited to a specific plot
+\item
+  every single signal suppression plot should have a ``deterministic''
+  counterpart,
+\item
+  the process of signal suppression can be applied recursively
+  (hypothetically) but that doesn't mean it should
+
+  \begin{itemize}
+  \tightlist
+  \item
+    uncertainty itself is recursive
+  \item
+    e.g.~scenario uncertainty
+  \end{itemize}
+\item
+  there is no plot that does or does not belong to signal suppression.
+  It is not defined by the plots that use it.
+\end{itemize}
+
+\subsection{Continuous Mapping
+Theorem}\label{continuous-mapping-theorem}
+
+\begin{itemize}
+\tightlist
+\item
+  \citep{Cook2016} (related to visualising uncertainty as a function)
+  ``Many of the conventional and useful methods of plotting data need a
+  little renovation for working with big data''
+\end{itemize}
+
+The limiting property of plots (as N -\textgreater{} infinity) -
+ideally, as n approaches Infinity, and our variance decreases, just as
+the statistic approaches - Bayesians might disagree but their version
+would just be variance going to zero - would like position changes to be
+done to plot so that at its limit, the plot looks the same as it's
+deterministic counterpart - standard error version is - mean (point
+estimate) -\textgreater{} distribution of point estimate - as n
+approaches infinity, -\textgreater{} distribution narrows until it lands
+on a point again
+
+If we accept that the units of an uncertainty visualisation are random
+variables, then visualisation is a function of random variables, and
+therefore a random variable in of itself. If it is some kind of
+estimate, then that means it should have some statistical properties
+such as limiting distributions, bias/variance trade off, etc. This
+section is about how we achieve these properties.
+
+When discussing ``normal'' random variables, we often discuss the point
+prediction as the ``end result'', but the uncertainty visualisation
+conversation seems to occur in the opposite direction. We frame the
+uncertainty as something that needs to be added ``back in'' to the point
+prediction. If you understand uncertainty as a random variable, this
+framework is rather nonsensical. It would be equivalent to giving a
+statistician a point estimate and asked them to ``add the uncertainty
+back in''. The reality is, it isn't possible to do and you shouldn't
+have dropped the uncertainty in the first place.
+
+While you cannot ``add uncertainty'' back into a point estimate, it is
+true that every uncertainty visualisation has a point estimate
+counterpart. That visualisation is not the starting point, but the
+limiting statistic of an uncertainty visualisation. Basically, we are
+looking at the continuous mapping theorem for visual statistics, which
+would certainly be a useful property for our visualisations to have. As
+the variance in your random variable drops to zero and your distribution
+approaches some point estimate, the uncertainty visualisation should
+also approach the visualisation of said point estimate. This approach
+also works for convergence to another random variable, but this would
+require comparing \texttt{ggdibbler} to \texttt{ggdibbler}, which is not
+as useful of a framework for validating the uncertainty visualisations.
+
+To formalise this a bit more, lets say that \({X_n}, X\) is a series of
+random variables, and \(x\) is a constant such that
+\(\lim_{n \to \infty} X_n = x\). Additionally let \(V\) be the
+visualisation function that translates our data to a statistical graphic
+(be it random variable or not). Then our visualisation approach obeys
+continuous mapping theorem if \(\lim_{n \to \infty} V(X_n) = V(x)\).
+
+Now, we would argue that the purest way to check convergence in a
+visualisation is not actually a formal maths proof but\ldots um\ldots{}
+just looking at it? As that is the final level of computation, looking
+at it with your eyes. If you are unable to tell the difference between
+the two graphics, then I would argue that you have convergence in visual
+statistics.
+
+Achieving this continuous mapping property is also why we needed to
+implement the nested position system. The nested scale and statistic are
+required for us to pass in distributions and represent them as samples,
+but these two elements alone are not sufficient to achieve the
+continuous mapping property. You can see why in the example below, where
+he show that the standard \texttt{ggplot2} position is insufficient to
+capture the random variable's grouping structure.
+
+The continuous mapping property should always holds regardless of what
+random variable you are mapping, or how it is represented. This property
+is very consistent in \texttt{ggdibbler}. It should always work
+regardless of which aesthetic you map your variables to (if you make a
+plot where you believe it doesn't, please let us know in a Github
+issue). Below are two examples that illustrate this principle. The text
+plot consists of deterministic x and y values, but a random TRUE/FALSE
+value. When the variance is high we cannot tell the difference between
+true and false as they are literally a 50/50 coin flip, but as the
+variance of each random variable drops to 0, the visualisation gets
+easier to read and it approaches its \texttt{ggplot2} deterministic
+counterpart.
+
+In the second example, we use a \texttt{geom\_tile} and map the
+uncertain variable to colour. We notice the same trend of the
+visualisation approaching it's limiting statistic, the \texttt{ggplot2}
+counterpart.
+
+So, where is this ``adding uncertainty back in'' framework coming from?
+I think it comes from looking at limiting properties in the wrong
+direction, specifically looking at the continuous mapping theorem. What
+does continuous mapping theorem look like for a visualisation? Well, Let
+\({X_n}, X\) be a series of random variables, and let \(x\) be a
+constant value such that \(\lim_{n \to \infty} X_n = x\) (we are going
+to ignore convergence type because this is a PACKAGE VIGNETTE and you
+could only expect that if you were absolutely off your rocker).
+Additionally let \(V\) be a function that converts the random variables
+to a visualisation. Then our visualisation approach obeys continuous
+mapping theorem if \(\lim_{n \to \infty} V(X_n) = V(x)\). The standard
+uncertainty visualisation approach starts at \(V(x)\) and tries to work
+backwards to \(V(X)\).
+
+\subsection{Bias and Variance}\label{bias-and-variance}
+
+\begin{itemize}
+\tightlist
+\item
+  Concept of zooming from xiao li meng paper
+\end{itemize}
+
+At its core, variance is the noise created by zooming in too close,
+while bias is the error caused by a system made to be indiscriminant by
+zooming out too far. As random plots are functions of random variables,
+they also have statistical properties such as bias and variance. We can
+just talk about them here for a bit, idk. I have thoughts though. I am
+bored of writing this paragraph, you get what I mean.
+
+Histogram binwidth \& density smoothing
+
+Plots have several concepts of bias and variance. First is just the bias
+and variance from aggregation, such as histogram bin widths. More bins
+(or smaller bin widths) give us more variation and increase the variance
+of our plot, in the random plots, this can be seen more literally as the
+variability in the bars increases. When we only have 10 bins there is
+relatively litettle variability,
+
+Binwidth
+
+\begin{itemize}
+\tightlist
+\item
+  we can pick binwidth to look for micro or macro trends
+\item
+  however, just as lower binwidth makes us
+\end{itemize}
+
+\begin{itemize}
+\tightlist
+\item
+  Technically having a lower resolution graphic in a plot is bias
+
+  \begin{itemize}
+  \tightlist
+  \item
+    the plot doesn't have enough detail for you to be able to read the
+    underlying statistic
+  \end{itemize}
+\item
+  Zooming in so much that your positions are
+\item
+  sometimes you have data to different levels of resolution
+\item
+  truncated/significant figures, while randomness are often both
+  considered uncertainty and they are.
+\item
+  Xiao Li Meng paper where he talks about variance as a resolution
+  problem
+
+  \begin{itemize}
+  \tightlist
+  \item
+    we can think of uncertainty as a literal resolution problem
+  \end{itemize}
+\item
+  physics response to uneven bias is to only use the lowesr resolution
+  piece of data.
+
+  \begin{itemize}
+  \tightlist
+  \item
+    I e. If you have several pieces of data at different resolution
+    levels, having the axis set to the smallest resolution means your
+    truncated values have an implied level of certainty that is not
+    justified by the graphic
+  \item
+    in that case those values should technically be randomly permuted
+  \end{itemize}
+\item
+  I should probably look at other cases of bias/variance and see how
+  they are handled in plotting
+\end{itemize}
+
+Zooming in and out in scale
+
+\section{Emergent aesthetics}\label{emergent-aesthetics}
+
+\begin{quote}
+``In design, objects are only as useful as the system they support. And
+the test of a design is its ability to handle scenarios that include
+surprises, exceptions, and strategic reversals.'' \citet{Leland2005}
+\end{quote}
+
+\begin{itemize}
+\tightlist
+\item
+  \citep{MacEachren2005} ``Visualising uncertainty requires it to be
+  measured or otherwise assessed and encoded''
+\item
+  \citep{geointerviews} After numerous design iterations, ended up
+  displaying uncertainty measure using a simple size encoding.
+\item
+  \citep{MacEachren2005} ``To be useful, representations of uncertainty
+  must address this variety'' in the kinds of uncertainty faced
+\item
+  \citep{MacEachren2005} (related to the issues with vibe based
+  uncertainty) ``Most apporaches have treated uncertainty as a single
+  attribute of data, thus there is a mismatch between efforts to
+  conceptualise and represent uncertainty''
+\item
+  \citep{MacEachren2005} Describe a summary of the top down literature.
+  All the discussion of mapping uncertainty assumes implicitly that you
+  have some kind of variance that you are mapping to another aesthetic
+  such as colour, fuzziness, etc.
+\item
+  \citet{Amar2005} suggested a taxonomy for information visualisation
+  based on the types of tasks we use visualisations for and suggest 10
+  ``analytical primitives'' that we can then map to visualisations,
+  which could be a good starting point.
+\item
+  \citep{MacEachren2005}Describe a couple of taxonomies
+
+  \begin{itemize}
+  \tightlist
+  \item
+    e.g.1 Have three categories of data quality are: lineage, positional
+    accuracy, attribute accuracy, logical consistency, completeness
+  \item
+    e.g.~2Another part they list a different approach: Accuracy, error,
+    completeness, consistency, lineage, currency, credibility,
+    subjectivity, interrelatedness
+  \end{itemize}
+\item
+  \citep{Kay2019} Expresses that ``what data values get the maximum
+  amount of value suppression is unclear''. Values or function applied
+  or anything is unclear and up to the visualisation designer. Top down
+  approaches leave you confused as to how they should be applied.
+\item
+  \citep{ggplot2} Polar coordinates generate pie charts from bar charts
+  (emergent aesthetic vibes)
+\item
+  \citep{Kay2023} Applies transparency to a bar chart for a
+  ``fuzzygram'' and and says it has a ``compelling generative story``.
+  Mentions the potential for within bar bias and calls it a (not
+  inreasonable misinterpretation). Also For faded plots, use CDF and map
+  to alpha but doesn't call this a fuzzgram (even though they are
+  functionally almost the same plot). (personal note: I think this is
+  also related to the stacking of emergent aesthetics)
+\end{itemize}
+
+When showing sketchiness in networks to participants,
+\citet{Boukhelifa2012} concluded that sketchiness is not suitable for
+spatial contexts because changes in geometry tend to be perceived as
+related to the actual underlying spatial features. Interestingly, it is
+not ``spatial contexts'' that were the problem, but rather that
+following the principles of emergent aesthetics, sketchiness on a map
+can \emph{only} occur through uncertainty in the underlying spatial
+features. It seems that viewers of graphics have the consistent
+uncerlying belief that the aesthetics they are shown are visualisations
+of underlying data, and any deviation from these principles will result
+in miscommunication between the visualisations author and viewer.
+
+Don't we visualise data for the \emph{explicit} reason of wanting to
+\emph{see} the relationships? Isn't the point to avoid summary
+statistics? Calculating a summary statistic and plotting it will never
+give you the power of exploratory data analysis because it goes against
+the philosophy of the method. I do not calculate the mean and then map
+it to a variable, I plot my data and let the graphic \emph{show} me the
+mean. A similar argument can be made about variance. I do not want to
+summarise variance and throw it in, I want to \emph{see} it in the same
+way I see the mean in a normal graphic.
+
+Several months ago I was speaking to a fellow PhD stuent about making a
+visualisation of a network diagram. They explained to me that they
+wanted to map uncertainty to the thickness of the edges, so that the
+more uncertain the values are, the thicker the lines are. I could
+imediately sense that this solution wouldn't align with signal
+supression (thicker lines would be more visible) but exactly \emph{why}
+the approach disagreed with signal supression was more difficult to
+articulate.
+
+The reason is that \texttt{ggdibbler} and the approaches of signal
+supression never directy control aesthetics. This is not to say there is
+no blur, transparency, thickness, or lightness in the plots, but rather,
+that elements can't even be directly controlled by the user. These
+elements can't even be controlled by me. Rather, these elements are
+controlled by the interaction of the position adjustments. The reason
+setting variance according to line thickness felt wrong, was because
+there was no combination of position adjustments that would implicitly
+result in variance being mapped to line thickness. Let us look at the
+three graph visualisations I ended up showing him to understand why.
+
+All graphs are made with the same \texttt{data\ =\ sample\_expand()} and
+\texttt{group\ =\ drawID} computational approach that defines
+\texttt{ggdibbler}. The primary difference between them is how the
+overplotting is handled. The first plot managed overplotting using
+transparency. Therefore, edges that are less probable, and therefore
+sampled less often, are fainter and harder to see. Low probability edges
+have implicitly been mapped to transparency by setting a constant low
+transparency across all draws of the graph. The second network managed
+the overplotting with a dodge (or as \texttt{ggraph} calls it, a
+parallel edge). This places overlapping lines side by side, which
+appears as a the thickness of an individual line when we reduce the gap
+between the edges down to zero. This causes the low probability edges to
+be thinner due to infrequent outcomes, and high probability edges to be
+thicker due to frequent outcomes. The third plot does both. It is
+important to note that this thickness and transparency also implicitly
+perform signal suppression. More transparent and thinner lines are
+harder to see. What if we combine both of these approaches? We can apply
+both transparency \emph{and} a jitter to the lines, which will multiply
+both effects. This seems to create the aesthetic commonly refereed to as
+``fuzziness'' in the uncertainty visualisation literature where darkness
+and thickness are combined to make more unlikely objects harder to see.
+
+This implies that some aesthetics are ``emergent'' aesthetics, as they
+can be generated through the combination of other mappings, while some
+aesthetics are primary aesthetics and will only appear in our plot if
+directly mapped. Any general investigation into primary vs
+secondary/emergent aesthetics is beyond the scope of this paper (AKA
+academic speak for ``I have literally no idea and I don't have time to
+work it out before my deadline'') but we have noticed some interesting
+variations when making \texttt{ggdibbler}. For example, blur and
+fuzziness seem to have an unexpected distinction. It appears as though
+blur is the combination of transparency and a variation in position,
+while fuzziness is the combination of transparency and a variation in
+size. Below are two examples from the \texttt{ggdibbler} documentation
+that highlight this difference.
+
+The most facinating thing about this is that the emerging aesthetics
+properties is what allows \texttt{ggdibbler} to convey multiple sources
+of uncertainty at once in a way that links the visual uncertainty to its
+source. Blur makes it more difficult to read the position of the
+aesthetics and it is created by uncertainty in position. Fuzziness makes
+it difficult to see the size of the variable, and it is generated from
+uncertainty in the size. Blur does not seem to interfere with our
+ability to see the size, and fuzziness does not seem to interfere with
+our ability to read position. This could change if tested in a
+perceptual study, but it has remained somewhat consistent when
+generating examples for \texttt{ggdibler}. In \texttt{ggdibbler}
+uncertainty will not appear if there is no explicit \emph{source} of
+uncertainty. A vague plot level sense of ``uncertainty'', as discussed
+in other approaches, simply does not, and cannot, exist. This was not an
+explicit design choice we made, but rather an interesting by-product of
+the signal suppression approach.
+
+While these emergent aesthetics are certainly interesting in their own
+right, we bring them up for purposes beyond general intrigue. There are
+two significant reasons we should be aware of emergent aesthetics: 1)
+Unexpected interference, and 2) Accidentally mapping to a 1D variable to
+multi-dimensional space.
+
+Uncertainty visualisation research is littered with papers discussing
+the best aesthetics and approaches for uncertainty visualsiation
+mappings. These papers often involve perceptual experiments where
+participants are shown a graphic where uncertainty is mapped to an
+aesthetic such as colour hue, transparency, fuzziness, or size and then
+they need to extract information from the graphic {[}my boi macceach{]}.
+While this seems like a sensible approach, these emergent aesthetics
+pose throw a bit of a wrench into this approach. If we have three
+variables, and one is mapped to transparency, another to position, and a
+third to some blurring aesthetic, then the manually mapped blur will
+interefere with the emerging blur (and vice-versa). While we have
+expressed a desire for interference in uncertainty visualisation, we
+want to make it explicit that the interference should be coming from the
+uncertainty variable, not properly independent variables.
+
+The second issue is that mapping a single linear variable to a
+multi-dimensional non-linear space is a recipie for unexpected
+perceptual problems. The most common example of this issue is colour
+space, where mapping variables to colour often creates a bit of a
+headache, as it is not 1D (as we often map it as in \texttt{ggplot2})
+but rather controlled by a 3D space, often broken down into hue,
+lightness, and saturation. The problems associated with using colour as
+an aesthetic mapping include\ldots{} . How does this relate to emerging
+aesthetics? Well, if transparency . A similar problem was discussed by
+\textbf{Anna Sterzik paper}, where they identified the pattern textures
+of stippling and hatching to be 1D manifolds in 2D space. That is to
+say, adding more and more hatching texture to a plot will not
+necessarily move the perception of that area further and further away,
+as the aesthetics we seem to be interpreting is a combination of
+``contrast in use of space'' and ``light/darkness''. When we are able to
+separately control these primary perceptual aesthetics there is less
+risk of accidentally conveying the wrong information due to your
+perceptual space wrapping back around on itself, which is a risk when
+mapping a 1D variable to 2D space.
+
+The emerging variables approach avoids some of these pitfalls. While we
+are not saying there is no downside to taking this approach, so long as
+other variables are not explicitly mapped to the same aesthetics as the
+emerging variables (\texttt{ggdibbler} does not accept any unusual
+aesthetics either way).
+
+\begin{itemize}
+\tightlist
+\item
+  Additive Visual Statistics
+
+  \begin{itemize}
+  \tightlist
+  \item
+    Based on emergent aesthetics, you should be able to define graphical
+    primitives, and then each function has a visual equivalent that you
+    run it through
+  \item
+    Every single function, no matter how complicated, is simply a
+    composite function of addition and subtraction, which is in of
+    itself a composite function of an increment function.
+  \item
+    What are the visual building blocks? What is the visual equivalent
+    of addition and subtraction? If we knew, could we theoretically
+    build any plot as a composite function of these fundamental building
+    blocks?
+  \end{itemize}
+\end{itemize}
+
+Let's say we are looking at the \texttt{smaller\_diamonds} dataset
+(which is just the \texttt{diamonds} dataset from \texttt{ggplot2},
+but\ldots{} smaller) and we want to predict the cut using the other
+variables. We make our fancy shmancy model, and then get a predicted
+value for each class. Since our output is a prediction, we now have a
+\texttt{cut\_true} column, (our ground truth) and a \texttt{cut\_pred}
+which is our predicted distribution.
+
+You might want to know how many values end up in each group and how
+certain the model is in that prediction, so, you make the following bar
+chart:
+
+Looking at this plot, it is clear that the count value is uncertain, but
+that uncertainty is coming from the uncertainty in the cut\_prediction.
+The cut\_pred values don't look very ``uncertain'', because in this
+plot, they are not. This is the reality of visualising uncertainty for
+signal suppression. Since the \texttt{stat\_sample} that is used to get
+outcomes from the distribution is nested inside of ggplot's
+\texttt{stat\_count}, the uncertainty in the prediction is carried
+through to the variable the plot is designed to show, i.e.~the count in
+each category. If it makes you feel better, we can set the fill to be
+the outputs so you can 100\% see this is the case.
+
+Of course, you can also set the fill to be a second independent draw
+from the prediction distribution, but this would convey the wrong
+information. You would be implying far more uncertainty than is actually
+in the bar chart. Instead of drawing from one distribution, we are
+drawing from two independent distributions that technically represent
+the same variable.
+
+The reality is, distribution variables do not have a set value, so if
+their position on the x axis and their colour are not set by the
+\texttt{after\_stat} distribution outcomes \ldots. what are they set by?
+If you want the random variables anchored to a deterministic variable,
+YOU need to decide what to anchor them to. You need to decide what your
+random variables are conditional on. If you want them conditional on the
+\emph{deterministic} true value, you need to do that. Here is an example
+where they are anchored to the ground truth value and we colour by the
+prediction.
+
+The height of the bar represents the total number of values predicted as
+that class, and the proportion of the the bar that is filled in as that
+colour represents the probability that the observation is that class.
+You will notice that the y-axis now represents the count of a
+deterministic variable (so there is no random variation and it is easy
+to read) but the colour \emph{is} random, so it does have variation.
+
+\section{Future research questions}\label{future-research-questions}
+
+Unfortunately this paper opens up far more questions than it answers. -
+which position adjustment (x, y, z, time) are best for ``interesting
+out'' the noise for signal extraction (i.e.~which approach allows our
+perception to most closely match reality) - Also, which aesthetics work
+well with each position adjustment? Trying to read text/shapes work well
+with the alpha adjustment, but then position dodging is good for colour.
+- related statistical concepts such as sufficient statistics. Proof for
+the information contained within a graphic. - teasing out primary vs
+secondary aesthetics and aligning them to mathematical principles - some
+plots are fed different data but create visually identical limiting
+plots (e.g.~ggdist vs ggdibbler). Do all plots with the same limiting
+statistics have something in common? - why is it the position
+adjustment? What is its mathematical equivalent that allows this? - same
+with grouping variables. I think it probably has something to do with
+conditional variance, - on a deeper level there should be some changes
+to the grammar of graphics. Elements of the grammar bump up against each
+other - there seem to be some overlap, e.g.~position adjustments and
+subscales seem to have similar roles in ggdibbler and ggdist.
+
+
+  \bibliography{paper.bib}
+
+
+
+\end{document}
