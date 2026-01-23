@@ -4,6 +4,25 @@ author: "Harriet Mason"
 format: html
 ---
 
+# Unused Citation Notes
+- @[Zhang2022] Propse two visualisation methods, segment and dandelion plots that offer more information than the existing methods as a new way to conduct EDA with interval variables (“propose two new plots for EDIA”). They specify it's need as you can only see "correlation in center" and not "correlation in range". Seems like a signal vs noise problem. Variance (in this case range) is a different variable in this case. Unclear why you wouldn't just do a scatter plot of the ranges.
+- [@Unwin2020] Exploratory graphics are used to find new information and should direct attention to information. 
+
+# Bits to move to annual reviews
+## Introduction
+
+
+
+# Misc removed sections
+# Worked examples throughout paper?
+- Forecast example with distributional output
+- ALA rounded values
+- Wombat guy - uncertain in location which led to uncertainty in the estimate
+- Eliot model example - assumption cases as well as parameter uncertainty
+    - a conditional distribution example
+    - show that you can have a standard uncertainty distribution that allows for spatial correlation
+    
+    
 # FINER DETAILS OF PLOT INCREMENTS CONCEPT
 - I cannot go into this level of depth for the emergent aesthetic concepts
 - I wonder if primary aesthetics are completely visually independent

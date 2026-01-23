@@ -37,7 +37,7 @@ author:
       department: Statistics Department
       city:  Lincoln
       country: United States
-bibliography: ggdibbler-paper.bib
+bibliography: paper.bib
 abstract: Something something ggdibbler.
 date: last-modified
 toc: false
@@ -56,17 +56,8 @@ editor_options:
 ---
 
 # Notes Placeholder (before sorting)
-- @[MacEachren2005]Describe a couple of taxonomies
-  - e.g.1 Have three categories of data quality are: lineage, positional accuracy, attribute accuracy, logical consistency, completeness
-  - e.g. 2Another part they list a different approach: Accuracy, error, completeness, consistency, lineage, currency, credibility, subjectivity, interrelatedness
 
-# Worked examples throughout paper?
-- Forecast example with distributional output
-- ALA rounded values
-- Wombat guy - uncertain in location which led to uncertainty in the estimate
-- Eliot model example - assumption cases as well as parameter uncertainty
-    - a conditional distribution example
-    - show that you can have a standard uncertainty distribution that allows for spatial correlation
+
   
 ```{r setup, message=FALSE, warning=FALSE}
 library(ggdibbler)
@@ -85,28 +76,71 @@ library(urca)
 ```
 
 # Introduction
-Uncertainty plays an unusual role in statistics that can make it difficult to work with. It can act as both a signal when we want to perform inference on the spread or risk of a measure, and a noise as a variable that is supposed to hedge our conclusions on other statistics. This dual role of uncertainty often gets caught up in the weeds. The difference in not consistent within researchers bodies of work. It's not even consistent within papers. The difficulties with this duality is felt particularly strongly in uncertainty visualisation.
 
-## The Return of the Named Plot
+> "Elegant design requires us to think about a theory of graphics, not charts" @Leland2005
 
--   Have examples of lack of formalisation of uncertainty visualisation within existing frameworks
-    -   e.g. ad hoc plots
-    -   e.g. plots that are the same but with slight differences - i.e. HOPs and Pixel map are the same map (with alternative position adjustments)
+Uncertainty plays an unusual role in statistics that can make it difficult to work with. It can act as both a signal when we want to perform inference on a specific variance or probability, and a noise as a variable that is supposed to hedge our conclusions on other statistics. This dual role of uncertainty often causes researchers to get caught up in the weeds. The difficulties with this duality is felt particularly strongly in uncertainty visualisation.
 
-- Technically, as covered earlier, we can make literally anything, map a variance to it, and call it an uncertainty visualisation. Therefore, we cannot say that this approach covers literally 100% of visualisations that have been *called* uncertainty visualisations. They do cover 100% of sensible uncertainty visualisations including all those created by ggdist
-- We are going to create barriers to uncertainty visualisation as the current use of the term has very little consistency that would allow us to create a system that performs it
-- Make a map of all uncertainty visualisations and show focus of ggdist vs focus of ggdibbler
-- Comment on how uncertainty visualisations are bespoke for plot scenario and "type" of uncertainty, even if it is applying the exact same techniques
-    - A field plagued by distinction without meaningful difference (just because we can draw a distinction between two "types" of uncertainty, doesn't mean we should)
-  
+Uncertainty visualisation has suffered from a significant lack of formalisation that has burdened the field. Standard statistical graphics have had a formalisation for decades in the grammar of graphics [@Leland2005] that has been iterated and improved upon [@ggplot2] but there has been little effort by uncertainty visualisation researchers to embed their work within existing structures. The best attempt to formalise uncertainty visualisation has been made by @Kay2023 for his `ggdist` software although he admits the formalisation only works for univariate cases.
 
-## Existing software
-- @[Tierney2023] wrote software to facilitate missing data exploration, visualisation, and assessment of imputations
+This lack of structure appears in the literature as an overwhelming tsunami of named plots. While any field benefits from a balance of formalisations and naming conventions, uncertainty visualisation is completely lacking in formality, a problem extensively documented by @Mason2024. Visualisations of intervals can be called segment plots, rectangle plots, or dandilion plots @[Zhang2022], for visualisations of densities we have histograms, dotplots, or density plots @[Kay2023]. If we want to visualise outcomes of a time series, its a spaghetti plot, but if those outcomes are in the spatial context and on a subdivided area, it is a pixel map @[Vizumap], unless you do not subdivide the area and instead animate it, then you actually have a hypothetical outcome plot (HOP) @[Hullman2015]. Don't get too comfortable thinking the change has to be in the way uncertainty is visualised through, even unrelated plot changes can change the same. If you want to visualise conditional distributions using categorical data, you have a product plot @[Wickham2011] unless that plot is layered over a map, then it's now a gridded glyph map @[Slingsby2023]. This is absurd and it turns navigating the field into following a long list of *if* statements.  
 
-ggdist
+This hyper specific naming convention extends to uncertainty visualisation software as well. Even just within the R ecosystem of `ggplot2` and it's extension packages, there is an overwhelming number of choices for uncertainty visualisation, where packages are constantly bumping up against each other. Just on the `ggplot2` extension gallery there is a significant number of extensions designed for visualising named uncertainty plots. `ggplot2` @[ggplot2] is plenty if you want to visualise histogram, boxplots, or densities of actual data. `ggbeeswarm` @[ggbeeswarm] offers a position adjustment that allow us to avoid over plotting and see the destiny of the data. `ggridges` @[ggridges] visualises ridgeline plots, which is a collection of density plots. `ggrain` @[ggrain] is for visualising raincloud plots `ggdist` @[ggdist] also allows you to made rain, ridgeline, and beeswarm charts, but that is because it is a generalisation of these univariate density visualisations. `ggpointdensity` @[ggpointdensity] is for visualising point density maps which are a mix between scatter plots and 2D density plots. `ggdensity`@[ggdensity] is for visualising density plots but specifically for high density regions in Bayesian statistics. `ggincerta` @[ggincerta]  is a `ggplot2` implementation of `Vizumap` @[Vizumap] which lets you visualise spatial uncertainty, specifically pixel, glyph, bivariate and exceedance maps. This also doesn't even cover all the `ggplot2` extensions (most are most are not in the extension gallery); visualisation packages that are wrappers of `ggplot2` code; packages written independently of `ggplot2` entirely; modelling packages that have their own bespoke estimate visualisations; the wealth of software written for other programming languages; or the bespoke software created for a specific application in a specific field. 
+
+The point here is not to say these packages are pointless. Each of these packages contribute *something* of value to the R ecosystem, that is a fundamental requirement for a package to appear on CRAN, and many have thousands of downloads per week. Rather, we want to highlight the lack of cohesive structure and design. The complete anarchy that named plots bring into our software ecosystem. 
+
+Software related chaos aside, we assume this wealth of choices is, at very least, meeting the needs of the users. This assumption would be false. Despite this wealth of choice, there is still a cry for flexibility among the users of uncertainty visualisation software users, especially within geoscience. @Hadjimichael2024  discussed the use of exploratory tools in geospatial analysis, and the difficulties of integrating uncertainty into those workflows. @geointerviews interviewed several geologists working with uncertainty and established that an effective system should promote flexility and allow multiple sources of uncertainty from multiple data types and understand the goals of the user. @MacEachren2005 listed exploratory analysis and representation methods for multiple kinds of uncertainty as necessary future areas of research for uncertainty visualisation. 
+
+The missing element for an uncertainty visualisation system is not new plots or bespoke software, but flexibility and structure. The most flexible visualisation systems make no assumptions about our data's underlying structure, but rather offer an object orientated interface which is used for the initial mapping @[Leland2005]. Therefore, achieving flexibility centers on establishing the input object of an uncertainty visualisation, and defining how the system should react to this object. An object orientated approach to uncertainty visualisation has already been taken by @Kay2023 in his development of the ggplot2 extension, `ggdist`. However, despite the newfound flexibility offered by the package, it is not a complete description of uncertainty visualisation. In discussing potential areas of future work, @Kay2023 said:
+
+> “If one designed a new uncertainty visualisation grammar from the ground up to support all the visualisations in ggdist and PGOG, plus static based visualisations like spaghetti plots and animated sample based HOPS, what would it look like? Can a coherrent framework bring all of these ideas together and suggest new ideas too? I am hopeful it can”.
+
+This is the system that will be discussed in the rest of this paper. We will expand on the formalisation presented by @Kay2023 by combining it with the signal/noise dichotomy presented by @Mason2024 and establish a flexible uncertainty visualisation system that allows any type of uncertainty to be passed in any combination to any plot. The formalisation we developed is shockingly (almost embarassingly) simple, but it covers every single uncertainty visualisation that has ever been made. Maybe there is some truth to @Leland2005 claim that bulk in programming and writing is inverse to clarity of thought. We will start by formalising this system within the Grammar of Graphics, and show that this system covers all cases of quantified uncertainty visualisation, discuss the implementation of this s
+
+will illustrate the power of this formalisation by generating plots using the `ggdibbler` package, a `ggplot2` extension that allows random variables of any type to be fed into any aesthetic of any ggplot. We will also discuss the statistical properties of uncertainty visualisation plots, and the systems that enforce these desirable properties.
+
+
+
+
+
+# Integrating Uncertainty into the Grammar of Graphics
+- @[Kay2023] ggdist is kept in a well defined corener of largely univariate distributions. Other abstractions such as spaghetti plots, animated hypothetical outcome plots (HOPS) are not covered. “If one designed a new uncertainty visualisation grammar from the ground up to support all the visualisations in ggdist and PGOG, plus static based visualisations like spaghetti plots and animated sample based HOPS, what would it look like? Can a coherrent framework bring all of these ideas together and suggest new ideas too? I am hopeful it can”.
+
+
+## Existing Theory
+- @[ggplot2] Grammar not strong when describing product plots. They can be constructed with the grammar, but it gives no insight into their underlying structure, or how we can create new, useful. variations. It may be fruitful to describe “subgrammars“ for particular families of plots
+- @[ggplot2] Building on the grammar of graphics, ggplot2 is an open source implementation of the grammar of graphics, for R.
+- @[ggplot2] Proposes an alternative polymerization of building up a graphic from multiple layers of data
+- @[ggplot2] Differs from Wilkinsons in its arrangeent of the components, development of higherarch of defaults, also embeded in another programming language.
+- (why we decided to do samples as early as possible) @[ggplot2] Many statistical operations have not been derived for non-carteisian coordinates and so we use cartesian coordinates for calculations, which, while not strictly correct will normally be a fairly close approximation.
+- @[ggplot2] By relying on other tools in R, ggplot2 does not need three elements of Wilkinson’s grammar: Data, Trans, and the algebra. Data is no longer needed because data are stored as R data frames, they do not need to be described as part of the graphic.
+- @[ggplot2] (similar to problem of how to express sample). Three ways to transform values in ggplot2, transforming the data, transforming the scales, or transforming the coordinate system
+
+
+- Maybe think about where it would fit when "all" the distribution grammar stuff is in (including Matt's stuff)
+
+While the grammar of graphics provides a set of layers that define a visualisation, each element of the framework is not as distinct as we would like it to be, and in practice often bump up against each other. For this reason, it is not always obvious where in the grammar a new concept should be implemented. Lets look a this problem with a simple concept, we want to allow for random variable inputs that will be visualised as a sample of outcomes. How should this fit into the grammar of graphics? Here are a few different approaches
+
+1) We consider a distribution to be a type of data that is managed in the data layer and take the sample before feeding through the rest of the grammar.
+2) Instead of generating the sample at the data level, we consider our "object" to be distributions, and part of our "scaling" function from the distribution domain to the mapped range includes taking a sample from the
+3)  Instead of generating the same at the scale stage, we scale each random variable by its data domain (to get the mapping) and instead generate our sample at the statistic stage. We consider a sample to be a representative "statistic" of a distribution, separate from the statistic of the plot, so we chain our "distribution" statistic and our "plot" statistic together to make the statistic for our distributional output.
+    - Convolution then sample?
+
+By the statistic stage, we need to have a represetnation of the sample, as we cannot
+
+- Not a problem special to uncertainty. ggplot2 paper mentions scale, stat, and coord could all theoretically house a log transformation
+
+Similar overlaps occur between the stat, scale and coordinate steps when applying a concept such as a log scale. All applying the log scale at all three locations produce a similar plot, so it is difficult to work out where such a transformation should be applied.
+
+*The Grammar of Graphics* is the fundamental building blocks of the information in a graphic, and it allows a plot to be considered a statistic [@Vanderplas2020]. The process for summarising the information in a plot using *The Grammar of Graphics* is depicted in (drawing) [@Leland2005]. Unfortunately, *The Grammar of Graphics* is a neat framework, but it is often unclear how it should manage distributional inputs.
+
+- Maybe discuss how existing visualisations can all be described using Kays frameowork
+
+
+### ggdist
 - @[Kay2023] “ggdist unifies a variety of uncertainty visualisation types through the lense of distributional visualisation, allowing functions of distributions to be mapped directly to visual channels”. ggdist aims to be (1) a coherrent extension to the grammar of graphics and (2) an implementation of a particular formalism for describing uncertainty visualisations, mapping of functions of distributions (e.g. density, CDF, quantiles) onto aesthetics (height, colour, opacity). Suggests instead to represent intervals as properties of distributions allowing both simple and complex cases.  "Imagine we represent an uncertain value generically as a distribution or random variable. We then may be interested in other functions of the distributions, including the CDF, the density, the quantile functions, etc. Given these functions, we can generate a variety of uncertainty representations, including but not limited to density plots and intervals." “Many useful uncertainty visualisations can be created through the whole suite of distributional functions”. (ggdibbler expands this idea to the signal/noise paradime)
-- @[Kay2023] “My ambition is that not only should that formalism be able to express a variety of uncertanty visualisations through a single coherrent framework, but that the framework should be complete enough that someone else can wander along and use it to express new uncertainty visualisation types I’ve never thought of before.“
 - @[Kay2023] “Also has the nice grammar-of-graphics-ish property of mapping the mass onto the width of the line, instead of creating two explicit, separate layers”. “Most grammar of graphics implementations support density plots, but these are typically designed only for sample based representations: they calculate a kernel density estimate from a sample and allow this to be visualised”
+
 
 - Introduces concept of distributions as feed in objects for uncertainty visualisation
 - The original motivation behind ggdist was largely about the mathematical correctness of distribution displays in ggplot, (note pgog paper) which is a part of a larger conversation on semantic visualisation, (note ggtime). 
@@ -180,50 +214,6 @@ Other packages that do similar stuff
 - Vizumap
 - Uncertainty approaches in ggplot
 
-## Need for EDA & versatility
-- [@Unwin2020] Exploratory graphics are used to find new information and should direct attention to information. 
-- [@Hadjimichael2024] Express needing tools for both exploratory and explanatory visualisaion
-- [@Hadjimichael2024] Give scatter plots, transit maps, contour plots, and parallel coordinate plots as examples of the visualisation they use and need to have uncertainty used with.
-- @[Zhang2022] Propse two visualisation methods, segment and dandelion plots that offer more information than the existing methods as a new way to conduct EDA with interval variables (“propose two new plots for EDIA”). They specify it's need as you can only see "correlation in center" and not "correlation in range". Seems like a signal vs noise problem. Variance (in this case range) is a different variable in this case. Unclear why you wouldn't just do a scatter plot of the ranges.
-- @[geointerviews] Visualisation systems should be designed with the “maleability“ of uncertainty in science in mind. Visualisations should promote user agency in flexibility defining, processing, and characteristing the uncertainty. 
-- @[geointerviews] Geoscience is made up of many complex factors. Has multiple sources of uncertainty (e.g. position, chemical composition, age, etc) are combined differently depending on the variable data, the experts goals, and the larger ecosystem of the analysis.
-- @[MacEachren2005]  Future challenges list includes: Understanding how (or whether) uncertainty visualisation aids exploratory analysis; Developing representation methods for depicting multiple kinds of uncertainty
-
-
-
-
-# Integrating Uncertainty into the Grammar of Graphics
-- @[Kay2023] ggdist is kept in a well defined corener of largely univariate distributions. Other abstractions such as spaghetti plots, animated hypothetical outcome plots (HOPS) are not covered. “If one designed a new uncertainty visualisation grammar from the ground up to support all the visualisations in ggdist and PGOG, plus static based visualisations like spaghetti plots and animated sample based HOPS, what would it look like? Can a coherrent framework bring all of these ideas together and suggest new ideas too? I am hopeful it can”.
-
-
-## Existing Theory
-- @[ggplot2] Grammar not strong when describing product plots. They can be constructed with the grammar, but it gives no insight into their underlying structure, or how we can create new, useful. variations. It may be fruitful to describe “subgrammars“ for particular families of plots
-- @[ggplot2] Building on the grammar of graphics, ggplot2 is an open source implementation of the grammar of graphics, for R.
-- @[ggplot2] Proposes an alternative polymerization of building up a graphic from multiple layers of data
-- @[ggplot2] Differs from Wilkinsons in its arrangeent of the components, development of higherarch of defaults, also embeded in another programming language.
-- (why we decided to do samples as early as possible) @[ggplot2] Many statistical operations have not been derived for non-carteisian coordinates and so we use cartesian coordinates for calculations, which, while not strictly correct will normally be a fairly close approximation.
-- @[ggplot2] By relying on other tools in R, ggplot2 does not need three elements of Wilkinson’s grammar: Data, Trans, and the algebra. Data is no longer needed because data are stored as R data frames, they do not need to be described as part of the graphic.
-- @[ggplot2] (similar to problem of how to express sample). Three ways to transform values in ggplot2, transforming the data, transforming the scales, or transforming the coordinate system
-
-
-- Maybe think about where it would fit when "all" the distribution grammar stuff is in (including Matt's stuff)
-
-While the grammar of graphics provides a set of layers that define a visualisation, each element of the framework is not as distinct as we would like it to be, and in practice often bump up against each other. For this reason, it is not always obvious where in the grammar a new concept should be implemented. Lets look a this problem with a simple concept, we want to allow for random variable inputs that will be visualised as a sample of outcomes. How should this fit into the grammar of graphics? Here are a few different approaches
-
-1) We consider a distribution to be a type of data that is managed in the data layer and take the sample before feeding through the rest of the grammar.
-2) Instead of generating the sample at the data level, we consider our "object" to be distributions, and part of our "scaling" function from the distribution domain to the mapped range includes taking a sample from the
-3)  Instead of generating the same at the scale stage, we scale each random variable by its data domain (to get the mapping) and instead generate our sample at the statistic stage. We consider a sample to be a representative "statistic" of a distribution, separate from the statistic of the plot, so we chain our "distribution" statistic and our "plot" statistic together to make the statistic for our distributional output.
-    - Convolution then sample?
-
-By the statistic stage, we need to have a represetnation of the sample, as we cannot
-
-- Not a problem special to uncertainty. ggplot2 paper mentions scale, stat, and coord could all theoretically house a log transformation
-
-Similar overlaps occur between the stat, scale and coordinate steps when applying a concept such as a log scale. All applying the log scale at all three locations produce a similar plot, so it is difficult to work out where such a transformation should be applied.
-
-*The Grammar of Graphics* is the fundamental building blocks of the information in a graphic, and it allows a plot to be considered a statistic [@Vanderplas2020]. The process for summarising the information in a plot using *The Grammar of Graphics* is depicted in (drawing) [@Leland2005]. Unfortunately, *The Grammar of Graphics* is a neat framework, but it is often unclear how it should manage distributional inputs.
-
-- Maybe discuss how existing visualisations can all be described using Kays frameowork
 
 
 When introducing `ggplot2` and discussing the surprising number of plots that can be generated within the ggplot2 system, @ hadley showed that a pie chart is simply a bar chart with a polar co-ordinate transformation. Properly integrating uncertainty into the grammar of graphics means we do not need to sacrifice the flexibility that comes from this formalisation. @fig-pie-bar shows the original pie, bullseye, bar, and Coxcomb plot with a dodge or a transparency position adjustment for the re-sampling. We can see that `ggdibbler` builds upon the flexible layered grammar of graphics implemented in `ggplot2` by allowing uncertainty to be mapped to any variable regardless of the transformations in scale or coordinate system. Zero limitations are placed the existing framework.
@@ -308,6 +298,10 @@ The order of the nesting depends on which pat 1. The statistic you use to repres
 
 ## Infastructure of `ggdibbler`
 
+> "Classification for its own sake is as unproductive in design as it is in science" @Leland2005
+
+
+
 - @[Kay2023] Slabs have a subscale for thickness (related to nested positioning). 
 - @[Kay2023] issue #83 has a discussion about mapping to xdist or x aesthetic. mention new distribution subtype of x and y scales. Says distributions cannot easily be treated as subtypes of position scales because distributions themselves have subtypes of continuous and discrete. Ended up using xdist and ydist. Makes it easier to mix distributional and non-distributional objects along the same positional scale 
 
@@ -328,20 +322,12 @@ The conceptualisation of uncertainty as a mean and standard error causes fundame
 
 Not only should uncertainty be expressed as a distribution, it should only be input by the user. As uncertainty is the by product of inference, the only visualisations that should have uncertainty are those that visualise inferred values. For example, @McNutt2020 tries to design a framework that includes every possible piece of misleading information,  from improper imputation of missing values, to summary functions obfuscating the variability of the data. Lumping several sources of error and uncertainty, many of which require guesswork at the viewers inferential statistic, creates a largely unhelpful list of potential mistakes with several contradicting pieces of advice. That is not to say this "lumping together" issue is only a problem in infomation visualisation, it extends to statistics as well as @Leland2005 argued for the statistic and visualisation to be intimately linked. When it comes to quantifying uncertainty in an uncertainty visualisation, we are firmly aligned with the general data manipulation stance of @ggplot2. That is to say, the data manipulation should be kept as separate as possible, to ensure the user knows exactly what distribution they are inputting. The only source of uncer
 
-It seems to be a bizzare mismatch of different types of information that are grouped together with "visual mirage".
-
-"visual mirage" which ultimately includes issue
-
-- @[McNutt2020] Have several elements that they consider to cause "visual mirages", from improper imputation of missing values, to summary functions obfuscating the variabiliy of the data. It seems to be a bizzare mismatch of different types of information that are grouped together with "visual mirage".
-
-
-While @Leland2005 argued for the statistic and visualisation to be intimately linked, it is unwise for any visualiation software to decide the "uncertainty" on the behalf of the user even though several systems seem to suggest it. We agree with the sentiments expressed by @ggplot2, that separating the data manipulations out allow users to validate the data, the same goes for uncertainty quantification.
+There is a common rhetoric that
 
 
 Uncertainty visualisation work often discusses uncertainty as though it is sometimes unquantifiable, even as a probability distribution.
   
   
-- @[ggplot2] Separating data manipulations from visualisation allows you to check the data, and the same restructuring can be used in multiple plots.
 
 
 - (problem with inference focused uncertainty, not seeing the "distribution" as the unit, but rather seeing the mean + uncertainty) 
@@ -540,6 +526,8 @@ Visualisations to replicate
 - @[Kay2023] Goes through a bunch of density alternatives that ggdibbler would probably not be able to make (unless it was through great difficulty)
 - @[Kay2023] A non-linear scale transformation is applied, you will get incorrect densities. (I suspect this is a problem that is avoided with emergent aesthetics. It could also be a scale problem, work out what causes it and discuss in ggdibbler GOG section)
 - @[Kay2023] Issue #19: automaticall detect discrete theoretical distributions and render them correctly as histograms. Implemented a feature where histograms of discrete theoretical distributions show a steped version of their probability mass function (ggdibble kind of automatically does this)
+- @[McNutt2020] makes similar visalisations with the bar charts
+- [@Hadjimichael2024] Give scatter plots, transit maps, contour plots, and parallel coordinate plots as examples of the visualisation they use and need to have uncertainty used with.
 
 # Statistical Properties of an uncertainty visualisation
 - @[Cook2016] “Once we have made a plot we cannot put the pattern back in the bag and draw it again and learn about the probability of it occuring”
@@ -854,13 +842,20 @@ ggplot(point_df) +
 
 
 # Emergent aesthetics
+
+> "In design, objects are only as useful as the system they support. And the test of a design is its ability to handle scenarios that include surprises, exceptions, and strategic reversals." @Leland2005
+
+
 - @[MacEachren2005] “Visualising uncertainty requires it to be measured or otherwise assessed and encoded”
 - @[geointerviews] After numerous design iterations, ended up displaying uncertainty measure using a simple size encoding.
 - @[MacEachren2005] “To be useful, representations of uncertainty must address this variety” in the kinds of uncertainty faced
 - @[MacEachren2005] (related to the issues with vibe based uncertainty) “Most apporaches have treated uncertainty as a single attribute of data, thus there is a mismatch between efforts to conceptualise and represent uncertainty”
 - @[MacEachren2005] Describe a summary of the top down literature. All the discussion of mapping uncertainty assumes implicitly that you have some kind of variance that you are mapping to another aesthetic such as colour, fuzziness, etc.
 - @Amar2005 suggested a taxonomy for information visualisation based on the types of tasks we use visualisations for and suggest 10 "analytical primitives" that we can then map to visualisations, which could be a good starting point. 
-
+- @[MacEachren2005]Describe a couple of taxonomies
+  - e.g.1 Have three categories of data quality are: lineage, positional accuracy, attribute accuracy, logical consistency, completeness
+  - e.g. 2Another part they list a different approach: Accuracy, error, completeness, consistency, lineage, currency, credibility, subjectivity, interrelatedness
+  
 - @[Kay2019] Expresses that "what data values get the maximum amount of value suppression is unclear".  Values or function applied or anything is unclear and up to the visualisation designer. Top down approaches leave you confused as to how they should be applied.
 - @[ggplot2] Polar coordinates generate pie charts from bar charts (emergent aesthetic vibes)
 - @[Kay2023] Applies transparency to a bar chart for a “fuzzygram” and and says it has a “compelling generative story“. Mentions the potential for within bar bias and calls it a (not inreasonable misinterpretation). Also For faded plots, use CDF and map to alpha but doesn't call this a fuzzgram (even though they are functionally almost the same plot). (personal note: I think this is also related to the stacking of emergent aesthetics)
