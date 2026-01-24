@@ -154,3 +154,170 @@ ggplot(data = transparency_data) +
                     position=position_jitter(width=0.3, height=0.3)) +
   theme(aspect.ratio = 1/3)
 ```
+
+
+# Bias and Variance in Statistical Graphics
+- [@Cook2016] “Once we have made a plot we cannot put the pattern back in the bag and draw it again and learn about the probability of it occuring”
+- [@cookhdr] Call to formalise data visualisation in statistical theoretical frameworks, whether it is bayesian frequentist, or non-parametric 
+- [@Sacha2016]  Suggest that the visualisation itself can create uncertainty due to resolution and clutter. Resolution, yes, but that is the bias and variance trade off. Clutter is just bad plot design. 
+- (related to grouping as conditional variable) [@ggplot2] Faceting is a more general case of condiitoning/trellising/latticing. Produces small multiples showing different subsets of the data.
+
+If the input of an uncertainty plot is a random variable, then as a function of a random variable, uncertainty visualisations are also random variables. This means they also have statistical properties.
+
+Theory
+- Uncertainty must come from *somehwere*
+- Often discussions about uncertainty act as though it comes from a void, a common theme in this paper will be that a lack of specificity is not freeing, it is inhibiting to the field
+- If uncertainty comes from inference, there is no uncertainty in EDA. The only possible source of uncertainty is in the observations themselves. Therefore, uncertainty visualisation for EDA must essentially be EDA of random variables.
+
+Exactly "what" uncertainty visualisation is, seems to be hard to pin down. There are two competing philosophies of uncertainty visualisation.
+
+(1) Uncertainty visualisation is any visualisation of an uncertainty statistic. This can be a variance, error, density function, probability, standard error, etc.
+(2) Uncertainty visualisation is a function of an existing graphic, where uncertainty is integrated into the plot in such a way that it prevents us from taking away false or misleading signals.
+
+The difference between these philosophies is exactly what we are drawing inference on. If we are trying to understand something about the uncertainty or random variable itself, then the "signal" we are trying to extract from our graphic *is* the uncertainty information, so should opt for approach (1). If we are trying to draw inference on a different statistic and we want to see how the uncertainty in our observations increase of decrease the legitimacy of that take away, then we want to visualise uncertainty as noise and should opt for approach (2).
+
+This distinction can be difficult to wrap your head around and often uncertainty visualisation researchers mix and match the two approaches without even realising it. 
+
+- If you have uncertainty without a random variable (e.g. data) it is actually still a random variable, it is just transformed to a random variable under the hood (i.e. at the statistics stage)
+    -   e.g. bootstrapped boxplot
+    - Maybe mention include something about bayesian vs frequentist perceptions of uncertainty and show that ggdibbler doesn't actually care.
+    
+
+We are not particularly interested in visualising uncertainty as signal, it is already covered by `ggdist` and other packages so `ggdibbler` focuses on visualising uncertainty as noise. Visualising uncertainty as noise *does* poses an interesting visualisation question. Specifically it asks "how do we translate statistical validity into something we can see with our eyes". Discussions around visualising uncertainty as noise often seem to believe that we should design visualisations such that signals with high certainty (i.e. statistical validity) should be visible, while signals with low uncertainty should be invisible (or at least harder to see). That is, the statistical validity should translate to perceptual ease.
+
+We decided to call this goal "signal suppression" in reference to one of the few papers that seemed to consistently apply the "visualising uncertainty as noise" philosophy, [Value Suppressing Uncertainty Palettes](https://dl.acm.org/doi/10.1145/3173574.3174216). The only reason we didn't call it value suppression, is because we are not actually suppressing any individual values, but rather the "plot level" take away.
+
+This signal suppression philosophy implies three things about uncertainty visualisation. First, that the "units" of an uncertainty visualisation are distributions; second that uncertainty visualisations are random variables with limiting statistics; and finally that the integrations of the uncertainty should "interfere" with the signal we take from the plot. The rest of this section will investigate each of these ideas in more detail.
+
+-   every signal suppression plot is a visualisation of uncertain data, every visualisation of uncertain data is NOT signal suppression
+-   signal suppression is not limited to a specific plot
+-   every single signal suppression plot should have a "deterministic" counterpart,
+-   the process of signal suppression can be applied recursively (hypothetically) but that doesn't mean it should
+    -   uncertainty itself is recursive
+    -   e.g. scenario uncertainty
+-   there is no plot that does or does not belong to signal suppression. It is not defined by the plots that use it.
+
+
+
+### Bias and Variance
+- Concept of zooming from xiao li meng paper
+
+At its core, variance is the noise created by zooming in too close, while bias is the error caused by a system made to be indiscriminant by zooming out too far. As random plots are functions of random variables, they also have statistical properties such as bias and variance. We can just talk about them here for a bit, idk. I have thoughts though. I am bored of writing this paragraph, you get what I mean.
+
+
+Histogram binwidth & density smoothing
+
+```{r}
+#| eval: false
+
+library(ggplot2)
+library(ggdibbler)
+library(distributional)
+
+# Histograms
+# blur
+ggplot(smaller_uncertain_diamonds, aes(carat)) +
+  geom_histogram_sample(bins = 10, alpha = 0.1,
+                        position = "identity_identity") 
+ggplot(smaller_uncertain_diamonds, aes(carat)) +
+  geom_histogram_sample(bins = 25, alpha = 0.1,
+                        position = "identity_identity") 
+ggplot(smaller_uncertain_diamonds, aes(carat)) +
+  geom_histogram_sample(bins = 50, alpha = 0.1,
+                        position = "identity_identity") 
+
+# try dodge with bars marked
+ggplot(smaller_uncertain_diamonds) +
+  geom_histogram_sample(aes(carat), bins = 50) +
+  geom_histogram(aes(mean(carat)), bins = 50, 
+                 fill = NA, colour = "black")
+
+ggplot(smaller_uncertain_diamonds) +
+  geom_histogram_sample(aes(carat), bins = 10) +
+  geom_histogram(aes(mean(carat)), bins = 10, 
+                 fill = NA, colour = "black")
+
+# Density
+# GGDIBBLER
+ggplot(smaller_uncertain_diamonds, aes(carat)) + 
+  geom_density_sample(alpha=0.5, adjust = 1/20)
+ggplot(smaller_uncertain_diamonds, aes(carat)) + 
+  geom_density_sample(alpha=0.5, adjust = 1/5)
+ggplot(smaller_uncertain_diamonds, aes(carat)) + 
+  geom_density_sample(alpha=0.5, adjust = 1)
+
+```
+
+Plots have several concepts of bias and variance. First is just the bias and variance from aggregation, such as histogram bin widths. More bins (or smaller bin widths) give us more variation and increase the variance of our plot, in the random plots, this can be seen more literally as the variability in the bars increases. When we only have 10 bins there is relatively litettle variability,
+
+Binwidth
+
+-   we can pick binwidth to look for micro or macro trends
+-   however, just as lower binwidth makes us
+
+```{r}
+#| eval: false
+
+library(ggplot2)
+library(patchwork)
+# ggplot2
+v <- ggplot(faithfuld, aes(waiting, eruptions, z = density))
+v + geom_contour()
+
+# very low noise
+u0 <- ggplot(uncertain_faithfuld, aes(waiting, eruptions, z = density0))
+# moderate noise
+u1 <- ggplot(uncertain_faithfuld, aes(waiting, eruptions, z = density))
+# high noise
+u2 <- ggplot(uncertain_faithfuld, aes(waiting, eruptions, z = density2))
+
+# binwidth example
+v + geom_contour(binwidth = 0.01)
+# ggdibbler
+u0 + geom_contour_sample(binwidth = 0.01, alpha=0.1) # low se
+u1 + geom_contour_sample(binwidth = 0.01, alpha=0.1) # med se
+u2 + geom_contour_sample(binwidth = 0.01, alpha=0.1) # high se
+
+v + geom_contour(binwidth = 0.001)
+u0 + geom_contour_sample(binwidth = 0.001, alpha=0.1) # low se
+u1 + geom_contour_sample(binwidth = 0.001, alpha=0.1) # med se
+u2 + geom_contour_sample(binwidth = 0.001, alpha=0.1) # high se
+
+```
+
+-   Technically having a lower resolution graphic in a plot is bias
+    -   the plot doesn't have enough detail for you to be able to read the underlying statistic
+-   Zooming in so much that your positions are
+-   sometimes you have data to different levels of resolution
+-   truncated/significant figures, while randomness are often both considered uncertainty and they are.
+-   Xiao Li Meng paper where he talks about variance as a resolution problem
+    -   we can think of uncertainty as a literal resolution problem
+-   physics response to uneven bias is to only use the lowesr resolution piece of data.
+    -   I e. If you have several pieces of data at different resolution levels, having the axis set to the smallest resolution means your truncated values have an implied level of certainty that is not justified by the graphic
+    -   in that case those values should technically be randomly permuted
+-   I should probably look at other cases of bias/variance and see how they are handled in plotting
+
+Zooming in and out in scale
+
+```{r}
+#| eval: false
+
+library(tidyverse)
+library(ggdibbler)
+library(distributional)
+
+point_df <- tibble(
+  x = dist_normal(1:5, 0.1),
+  y = dist_normal(1:5, 0.1)
+)
+
+# original data
+ggplot() +
+  geom_point(aes(x = 1:5, y = 1:5))
+
+ggplot(point_df) +
+  geom_point_sample(aes(x,y), times=1000) +
+  scale_x_continuous_distribution(limits = c(-10, 10)) +
+  scale_y_continuous_distribution(limits = c(-10, 10))
+```
+
