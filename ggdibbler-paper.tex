@@ -647,19 +647,45 @@ data, which is no mistake. We would argue the connection between size
 and uncertainty comes from this aspect of resampling, which is discussed
 at length in the section on emergent aesthetics.
 
-\subsection{Maintaining the role of noise with
-grouping}\label{maintaining-the-role-of-noise-with-grouping}
-
 So then is that it? We just draw samples and always get an uncertainty
 visualisation that obeys CMT, it was that easy? Well, not quite. If we
 take a sample with no other changes we just get an artificially large
 sample. While this might not cause too much of an impact for a scatter
 plot like those shown in Figure~\ref{fig-correct-times}, this quickly
 becomes problematic if we are calculating any statistics as part of our
-graphic.
+graphic as we will artificially reduce the variance in the graphic. If
+we want a sample of each geometry, we need to create a \texttt{draw}
+variable and condition on it. This process of creating conditional units
+of data is grouping in ggplot2 \citep{ggplot2}, and splitting in the
+Grammar of Graphics \citep{Leland2005}. The difference in grouping is
+shown in Figure~\ref{fig-grouping-need}. Without the grouping, the
+standard error on the \texttt{geom\_smooth} artificially shrink to zero
+and we cannot see the variability in the line, we need to send one draw
+at a time through the visualisation pipeline.
+
+\begin{verbatim}
+`geom_smooth()` using method = 'gam' and formula = 'y ~ s(x, bs = "cs")'
+`geom_smooth()` using method = 'loess' and formula = 'y ~ x'
+\end{verbatim}
+
+\begin{figure}
+
+\centering{
+
+\includegraphics{ggdibbler-paper_files/figure-pdf/fig-grouping-need-1.pdf}
+
+}
+
+\caption{\label{fig-grouping-need}An illustration of the effect of
+grouping on the statistic of the plot. We can see}
+
+\end{figure}%
 
 \subsection{Maintaing continuous mapping theorem with collision
 modifiers}\label{maintaing-continuous-mapping-theorem-with-collision-modifiers}
+
+Now that we have a way to reliably create samples, we have a different
+visualisation problem. We have a lot of data. Thankfully, most
 
 \begin{itemize}
 \item
@@ -824,6 +850,10 @@ Graphics}\label{formalising-uncertainty-visualisation-with-the-grammar-of-graphi
 We need a formalisation that includes both the signal system where we
 extract functions from \texttt{ggdist}, as well as the noise system from
 \texttt{ggdibbler}.
+
+As a side note, if we grouped by the source \texttt{distribution} and
+then calculated a distribution based statistic we could actually end
+back up at a \texttt{ggdist} plot.
 
 Being able to show the distinction between the two apporaches in an
 example is one thing, formalising it in the Grammar of Graphics is
