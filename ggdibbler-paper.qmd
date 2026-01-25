@@ -101,7 +101,7 @@ How should a graphical system behave when it is fed a distribution as input? It 
 
 Let ${X_n}$, $X$ be random elements on the sample space $S$, and let $x$ be a deterministic element on $S$. Let $V$ be a function from the metric space $S$ to the space of visual graphics, $G$. Then the question at the begining of this section can be rephrased as "if we have a visual function $V$ that is well defined for $V(x)$, how should $V(X)$ behave?". 
 
-Well, if we accept the definition of $V$ as a function from $S$ to $G$, then that means visualisations *should* follow the principle of continuous mapping theorem (CMT). Some might argue that visualisations are not necessarily functions on metric spaces, but one of the cornerstone of statistical graphics is that they are built using real data [@Leland2005]. @bartonicek_2025 does a particularly good job of making this distinction clear (Figure 3 is particularly fun). Therefore we will assume our definition of $V$ is valid, and the following statement should hold:
+Well, if we accept the definition of $V$ as a function from $S$ to $G$, then that means visualisations *should* follow the principle of continuous mapping theorem (CMT). Some might argue that visualisations are not necessarily functions on metric spaces, but one of the cornerstone of statistical graphics is that they are built using real data [@Leland2005]. @Bartonicek2025 does a particularly good job of making this distinction clear (Figure 3 is particularly fun). Therefore we will assume our definition of $V$ is valid, and the following statement should hold:
 
 - $X_n \xrightarrow{d} X \Rightarrow V(X_n) \xrightarrow{d} V(x)$ 
 - $X_n \xrightarrow{p} X \Rightarrow V(X_n) \xrightarrow{p} V(x)$
@@ -115,7 +115,7 @@ This gives us a clue to our earlier question of "how should a visual system beha
 
 Since the ultimate purpose of a statistical graphic is to be perceived and understood by humans, so we will set our definition of visual convergence using human perception. Specifically, we will say that $V(X_n)$ has converged to $V(X)$ when the two plots are visually indistinguishable from one another. That is, if a viewer cannot tell the difference between two plots, they are "visually converged". This was a lot of information to dump, but it's purpose will become clear when we look at an example of visualising signal and noise. 
 
-Let's say we have a vector, $x$, that represents the height of 15 different women. @fig-dist-example shows threee different visualisations of this data as a density plot. Plot (a) shows the case where we have used `ggplot2` to made a of a density plot of the data, $V(x)$. This is a straightforward, but what do we do when our input is a random variable? Lets say the error on our estimate is normally distributed around the observation, but the variance changes based on the environmental conditions, which were not consistent among measurements. That is, let each height be a $X \sim N(x, y)$ random variable, where $x$ is the recorded value, and $y$ is the machine variance calculated using the environment conditions. The apporach people take to visualising this value depends on the goal of the visualisations. Plot (b) shows the case where we use `ggdist` and we are interested in the distribution of each individual measurement, $W(X)$. Plot (c) shows the case where we use `ggdibbler` and we are still interested in the distribution of the entire dataset, *but* we want to see how that plot changes with the randomness of each individual point, $V(X)$. 
+Let's say we have a vector, $x$, that represents the height of 15 different women. @fig-dist-example shows threee different visualisations of this data as a density plot. Plot (a) shows the case where we have used `ggplot2` to made a of a density plot of the data, $V(x)$. This is a straightforward, but what do we do when our input is a random variable? Lets say the error on our estimate is normally distributed around the observation, but the variance changes based on the environmental conditions, which were not consistent among measurements. That is, let each height be a $X \sim N(x, y)$ random variable, where $x$ is the recorded value, and $y$ is an estimated variance based on the environmental conditions of the measurement. The apporach people take to visualising this value depends on the goal of the visualisations. Plot (b) shows the case where we use `ggdist` and we are interested in the distribution of each individual measurement, $W(X)$. Plot (c) shows the case where we use `ggdibbler` and we are still interested in the distribution of the entire dataset, *but* we want to see how that plot changes with the randomness of each individual point, $V(X)$. 
 
 ```{r}
 #| label: fig-dist-example
@@ -144,16 +144,42 @@ p2 <- ggplot(data = density_data) +
 p0 + p2 + p1 
 ```
 
-Since (c) will converge to (a), as $var(X) \xrightarrow{} 0$, (c) is a valid uncertainty visualisation of (a) and we name it $V(X)$. On the other hand, (b) will not converge to (a) as $var(X) \xrightarrow{} 0$, so we would not consider it a valid uncertainty visualisation of (c). Since we defined $X$ and $x$ such that $X_n \xrightarrow{p} x$, the distinction must be coming from the visualisation function itself. While the visualisation is still of random variables, it is not the same visualisation function that was applied to (c), therefore we refer to this plot as $W(X)$. This doesn't mean that the `ggdist` graphic is an "incorrect" uncertainty visualisation, but rather that it is following difference principles to `ggdibbler` and is not built in relation to a deterministic $V(x)$. 
+Since (c) will converge to (a), as $var(X) \xrightarrow{} 0$, (c) is a valid uncertainty visualisation of (a) and we name it $V(X)$. On the other hand, (b) will not converge to (a) as $var(X) \xrightarrow{} 0$, so we would not consider it a valid uncertainty visualisation of (c). Since we defined $X$ and $x$ such that $X_n \xrightarrow{p} x$, the distinction must be coming from the visualisation function itself. While the visualisation is still of random variables, it is not the same visualisation function that was applied to (c), therefore we refer to this plot as $W(X)$. This doesn't mean that the `ggdist` graphic is an "incorrect" uncertainty visualisation, but rather that it is following difference principles to `ggdibbler` and is not built in relation to a deterministic $V(x)$. Interestingly, the main difference between $T(X)$ and $W(X)$ is in the grouping structure, a property which we will discuss later.
 
 While the `ggdibbler` plot made a correct uncertainty visualisation in this case, the system should always work for it to be a valid uncertainty visualisation system. Since we made no restrictions to the visualisation function $V$ a system that fulfils the visual CMT needs to be flexible enough such that *any* visualisation could accept random variable inputs. The following sections will explain how we designed such a system. 
 
-First we will focus on flexibility and how we ensure the system always works, then we will focus on continuous mapping theorem and illustrate how we ensure convergence. Later we will combine the `ggdibbler` ($V(X)$) and the `ggdist` ($W(x)$) approaches and integrate them into the Grammar of Graphics as a single cohesive framework for uncertainty visualisation.
+First we will focus on flexibility and how we ensure the system always works, then we will discuss continuous mapping theorem and illustrate how we ensure convergence. Later we will combine the `ggdibbler`, $V(X)$, and the `ggdist`, $W(x)$, approaches and integrate them into the Grammar of Graphics as a single cohesive framework for uncertainty visualisation.
 
 
 ### Ensuring flexibility with samples
-- make thing with bar chart to polar coordinate and use the different position dodges to see what happens
-    - Example of additive property of ggplot2, want to maintain this property with uncertainty visualisation
+Once we have fed a distribution into our visualisation function, we need to identify some way of visualising it. There are many ways of representing a distribution, some more intuitive and informative than others. The system should allow for multiple random variables at once passed to any number of aesthetics, and it should work in every circumstance where a point estimate can currently be used. That is, for the system to be adoped, users must be able to replace any and all point estimates in a graphic with random variables.
+
+When we look at existing work @Kay2023 suggested a type of chained statistic approach in his development of `ggdist`, the idea being that the user define a sub-statistic for the distribution (e.g. PDF, CDF, mean, variance, etc) and feed that into the plotting function. This is a similar approach taken by @Leland2005 when discussing the "semantics" of uncertainty visualisation, although this work was closer to a long list of incohesive definitions and visualisations of uncertainty than @Kay2023 or the earlier chapters in the textbook. @Potter2010 also suggested visualising several representations at once, such as the mean, standard deviation, skew, kurtosis, and tailling on top of a violin plot. This approach can give us a complete view of the distribution where we are able to swap out representations like a statistical potato head, but it can limit us in the available visual representations. This is largely because of space transforations.
+
+We typically work with three spaces when dealing with random variables. Our original data exists on the sample space $S$, the random variable transforms values from $S$ to the measurable space $M$ and our probability density/mass function transform our values from $M$ to the probability space $P$. All representations of our distribution do not exist on the same space. Here are some examples of different distribution representations and the spaces they exist on:
+- $S$: sample, quantiles
+- $M$: mean, standard deviation
+- $P$: PMF, PDF, CDF, 
+
+
+
+When we transform the space, we can create an unintended laundry list of issues in the visualisation. For example, if we represent our random variable as a PDF and then apply a non-linear transformation, users would expect the transformation to be made on $S$, but they are instead made on $P$ as scale transformation are made after the statistic, so without the proper correction (i.e. if $Y = g(X)$, then the proper correction is $f_y(y) = f_x(g^{-1}(y))*g^{-1'}(y)$, not $f_y(y) = g(f(x))$ which is what the user is applying) the plot provides a misleading graphic [@Kay2023]. The authors suggestion was to make the scale of the plot aware of the preprocessing that previously occured. While we cannot stop users from doing nonsensical transformations in their own data pre-processing (as much as we would like to), we can prevent ourselves from designing software that makes it easy to, by avoiding space transformations all together.
+
+If a user feeds in 
+
+
+apply a non-linear scale transformation to the PDF
+
+
+
+The flexibility of just resampling often seems to be lost on the visualisation community.  @Mason2024 discussed the different representations of a distribution, and argued that the most appropriate visualisation is a sample from the distribution, as concerns about difficulty reading the plot "was exactly the point". Samples have also indicated
+@Leland2005 mentions resampling as an approach, but he only seems to suggest it in the case of bootstrapped data, rather than as a universal approach.
+
+If we want a system that is easily adopted, we want it to be able to be implemented in every circumstance where users might c
+
+Most representation methods that are currently used seem to be favoured for maintaining the space of the. In the categorical prediction, we use the most likely category.
+
+
 
 -   What statistic do you use to represent the distribution?
 -   I think using a single value like variance prevents you from integrating over the same distiribution as the original plot
@@ -163,17 +189,21 @@ First we will focus on flexibility and how we ensure the system always works, th
 -   Must be on the same scale as the original data and behave the same way that the original data would.
 -   Cannot be a sinlge value (e.g. a mean or a median) as we want the stat to genuinely represent the distribution as a random variable, rather than summarise it down to a single value.
 -   The joy of having a sample instead of a summary statistic is that it punishes you for using a single value. Unlike a summary statistic, if you generate only one sample from the ggdibbler functions, a part of you will wonder if the plot that was generated was only due to random chance. Technically you should have this concern for any single value used to display a distribution, it is just more salient when the single value is a random sample.
-
-- Many uncertainty visualisation experiments notice an interaction between sample size and graphic effectiveness [@Kale2018; @Newburger2022; @Hofmann2012], an effect that is likely caused by a difference in human perception of mass versus sample.
-- Quantiles dont work and are not defined for multiple random variables
-
-
 Also why sample?
 - point out thing about product plots 
 - reason you can nest infinitely is because you are doing addition 
 - proper integration requires another axis 
 - to avoid that, we never do integration, rather, we allow (or hope) that the viewer will do the integration themselves without us explicitly doing it 
 - this allows us to embed uncertainty in any aesthetic we want
+- Transformations in the probability space vs the sample space vs the random variable
+- data type inside the distributions shouldn't matter
+- make thing with bar chart to polar coordinate and use the different position dodges to see what happens
+    - Example of additive property of ggplot2, want to maintain this property with uncertainty visualisation
+    
+    
+- [@Kay2023] “ggdist unifies a variety of uncertainty visualisation types through the lense of distributional visualisation, allowing functions of distributions to be mapped directly to visual channels”. ggdist aims to be (1) a coherrent extension to the grammar of graphics and (2) an implementation of a particular formalism for describing uncertainty visualisations, mapping of functions of distributions (e.g. density, CDF, quantiles) onto aesthetics (height, colour, opacity). Suggests instead to represent intervals as properties of distributions allowing both simple and complex cases.  "Imagine we represent an uncertain value generically as a distribution or random variable. We then may be interested in other functions of the distributions, including the CDF, the density, the quantile functions, etc. Given these functions, we can generate a variety of uncertainty representations, including but not limited to density plots and intervals." “Many useful uncertainty visualisations can be created through the whole suite of distributional functions”. (ggdibbler expands this idea to the signal/noise paradime)
+- [@Kay2023] “Also has the nice grammar-of-graphics-ish property of mapping the mass onto the width of the line, instead of creating two explicit, separate layers”. “Most grammar of graphics implementations support density plots, but these are typically designed only for sample based representations: they calculate a kernel density estimate from a sample and allow this to be visualised”
+
 
 At first blush we might think that quantiles would be just as versatile as samples. After all, they are also expressed in terms of our original data and, as the number of resamples approaches infinity the quantiles will take on the appearance of our full distribution. However, quantiles fall apart the second we move away from univariate distributions. With multiple random variables, so long as you have a joint distribution, an outcome of that distribution is well defined, however quantiles need some sense of ordering, which quickly disappears when we have multiple dimensions, or are translating our results to the abstract representation of plots. This is clearly visible in @fig-circle-line, which shows three different cases of uniform random variables passed to the slope or intercept of a `geom_abline`. In the case of plot (a), where the the the only random variable is the intercept, the quantiles would be well defined as the x intercept is ordered, however, it is usually the case that we have a random intercept *and* our slope. This is hardly an unusual scenario as it appears as early as a simple linear regression in a statistics edcation. As we can see in plot (b), where our intercept and slope have uniform distributions, any concept of ordering quickly goes out the window. Even if we tried to define our quantile by number of pixel or simulated plot, we wouldn't be able to draw the boundaries using an `abline`, which is one of the key requirements of our apporach. We don't even need multiple random variables for the quantile approach to fall apart. Plot (c) depicts an abline made using an epirical distribution where the sample has values ranging from -ininity to + infinity. While the numeric values of the slope have a meaning (i.e. $-\infty<x<\infty$) the graphic depicting these slopes loses its intuitive ordering as lines cross and uniformly cover the plane.
 
@@ -214,42 +244,29 @@ p2
 p3
 ```
 
-For visual continuous mapping theorem to work, 
+The final question to address is the number of resamples to apply. If we think of visualisations as random variables, then it would not be uncommon for them to have bias and variance. We do not have the space here to properly delve into ideas of bias and variance in visual graphics, but there is one part that is closely related to the resampling of uncertainty visualisation, the times argument. Every time a `ggdibbler` plot is generated, it is simply a random sample of outcomes from every distribution. By default, the `times` argument is set to 10 across every graphic. Sometimes this is appropriate, sometimes it is not, it depends on the variance of the distributions, the particular plot time, any aggregation that occurs in the stats, etc. Ideally, the times argument should be selected so that the visualisations converge, that is, so that conclusions or patterns noticed in one plot do not change with regenerations. That is, we would like a plot with low variance. The effect of the `times` argument is shown in @fig-correct-times. We can see that the full shape of the distribution becomes more visible as the `times` argument increases (a scatter plot of uniform distributed values).
 
+```{r correct-times}
+#| label: fig-correct-times
+#| fig-cap: "Three different selection of the times argument. It should be set so that the distributions form cohesive units, rather than appearing as separate points with little connection."
+#| fig-subcap:
+#|   - "Default times = 10"
+#|   - "Selected times = 100"
+ggplot(data = uncertain_mtcars) +
+  geom_point_sample(aes(x=mpg, y=wt), alpha=0.5)
 
-- Transformations in the probability space vs the sample space vs the random variable
-Random variable: sample space -> measureable space (usually) ()
-Probability Density/Mass function: measurable space -> probability
-categorical variables sample space -> probability
-- data type inside the distributions shouldn't matter
-- make thing with bar chart to polar coordinate and use the different position dodges to see what happens
-    - Example of additive property of ggplot2, want to maintain this property with uncertainty visualisation
+ggplot(data = uncertain_mtcars) +
+  geom_point_sample(aes(x=mpg, y=wt), times=100, alpha=0.1)
+```
 
--   What statistic do you use to represent the distribution?
--   I think using a single value like variance prevents you from integrating over the same distiribution as the original plot
--   Same as if you use error bars or plot it in a different layer or something
--   ggdibbler allows this to be a sample
--   Must be data (cannot be anything else) so it can pass through the same functions as data typically passes through
--   Must be on the same scale as the original data and behave the same way that the original data would.
--   Cannot be a sinlge value (e.g. a mean or a median) as we want the stat to genuinely represent the distribution as a random variable, rather than summarise it down to a single value.
--   The joy of having a sample instead of a summary statistic is that it punishes you for using a single value. Unlike a summary statistic, if you generate only one sample from the ggdibbler functions, a part of you will wonder if the plot that was generated was only due to random chance. Technically you should have this concern for any single value used to display a distribution, it is just more salient when the single value is a random sample.
-
-- Many uncertainty visualisation experiments notice an interaction between sample size and graphic effectiveness [@Kale2018; @Newburger2022; @Hofmann2012], an effect that is likely caused by a difference in human perception of mass versus sample.
-- Quantiles dont work and are not defined for multiple random variables
-
-
-Also why sample?
-- point out thing about product plots 
-- reason you can nest infinitely is because you are doing addition 
-- proper integration requires another axis 
-- to avoid that, we never do integration, rather, we allow (or hope) that the viewer will do the integration themselves without us explicitly doing it 
-- this allows us to embed uncertainty in any aesthetic we want
+This may seem counterintuitive relative to the existing evidence. Many uncertainty visualisation experiments notice an interaction between sample size and graphic effectiveness [@Kale2018; @Newburger2022; @Hofmann2012], an effect that is likely caused by a difference in human perception of mass versus sample. However, many of these studies evaluate uncertainty visualisation on their ability to be used for decision making, *not* on the ability of the plot to obfuscate noise. Another benefit to the increased samples is that we want to prevent readers from drawing conclusions about the power of their conclusions based on the appearance of "lots of data" which would be an illusion created by the resampling process. In this sense, users should resample enough to have the distributions appear as units in of themselves, rather than a sample of outcomes from real data. Conclusions within each sample should be impossible to read, we want to encourage conclusions *between* each sample. Ultimately these plots can end up looking like rectangular plots used to visualise interval data, which is no mistake. We would argue the connection between size and uncertainty comes from this aspect of resampling, which is discussed at length in the section on emergent aesthetics.
 
 
 ### Maintaing continuous mapping theorem with collision modifiers
 - [@Cook2016] (related to visualising uncertainty as a function) “Many of the conventional and useful methods of plotting data need a little renovation for working with big data”
 - @Pu2020 discusses the scale issue in geom_density, where the statistic is calculated within each subgroup and then the position assumes equal numbers. This is a problem when the values should add up to the same scale, which creates problems in the ggplot2 scale.
   - For dibbling, this assumption of equality doesn't matter as every draw *should* be considered equal. Any desire for weighting should be expressed in the probabilities themselves.
+- @Bartonicek2025 used stacking which doesn't work for maintaining continuous mapping theorem
 
 - [@ggplot2] Position adjustments: Sometimes we need to tweak the position of the geometric elements on the plot when otherwise they would obscure each other. Wilkinson called these collision modifiers.
 - [@Cook2016] Big data mitigation techniques include: binning (hexbin) and transparency
@@ -436,8 +453,8 @@ p8 + p7 + p6 + p5
 
 
 
-## Integrating Uncertainty into the Grammar of Graphics
-### Formalising Uncertainty Visualisation in the Grammar of Graphics
+## Formalising Uncertainty Visualisation in the Grammar of Graphics
+### In The Grammar of Graphics
 We need a formalisation that includes both the signal system where we extract functions from `ggdist`, as well as the noise system from `ggdibbler`.
 
 
@@ -472,24 +489,15 @@ Similar overlaps occur between the stat, scale and coordinate steps when applyin
 - Maybe discuss how existing visualisations can all be described using Kays frameowork
 
 
-#### ggdist
-- [@Kay2023] “ggdist unifies a variety of uncertainty visualisation types through the lense of distributional visualisation, allowing functions of distributions to be mapped directly to visual channels”. ggdist aims to be (1) a coherrent extension to the grammar of graphics and (2) an implementation of a particular formalism for describing uncertainty visualisations, mapping of functions of distributions (e.g. density, CDF, quantiles) onto aesthetics (height, colour, opacity). Suggests instead to represent intervals as properties of distributions allowing both simple and complex cases.  "Imagine we represent an uncertain value generically as a distribution or random variable. We then may be interested in other functions of the distributions, including the CDF, the density, the quantile functions, etc. Given these functions, we can generate a variety of uncertainty representations, including but not limited to density plots and intervals." “Many useful uncertainty visualisations can be created through the whole suite of distributional functions”. (ggdibbler expands this idea to the signal/noise paradime)
-- [@Kay2023] “Also has the nice grammar-of-graphics-ish property of mapping the mass onto the width of the line, instead of creating two explicit, separate layers”. “Most grammar of graphics implementations support density plots, but these are typically designed only for sample based representations: they calculate a kernel density estimate from a sample and allow this to be visualised”
 
 
+ggdist
 - Introduces concept of distributions as feed in objects for uncertainty visualisation
 - The original motivation behind ggdist was largely about the mathematical correctness of distribution displays in ggplot, (note pgog paper) which is a part of a larger conversation on semantic visualisation, (note ggtime). 
 - Semantic visualisation, as discussed in ggtime, ensures that we hold onto the mathematical qualities of our data and visualise them in a way that conveys it. For example, time is displayed as a line due to the underlying conditional distribution (or possibly the inexchangeability) of the data. 
 - While we are certainly interested in this broader discusison and think our work in single suppression is related, ensuring mathematical validity of data types is not the primary focus of ggdibbler.
 - Matthew Kay's approach in ggdist actually does cover almost all uncertainty visalisations (even if he doesn't seem to realise it himself)
 -   Intend for the packages to have distinct but important purposes but only realised after the fact that it did.
-
-
-
-
-
-
-
 - Look at which ggdist visualisation can/cannot be made in ggdibbler
 -   Main problem is continuous distributions. The approach works well for PMFs as the height directly trasnaltes to probabilit, but since the probability of any two outcomes from a PDF being equal is zero, the apporach no longer works for
 -   If you really want to make a density, you still can, you just need to use a binned scale where the number of bins is equal to the number of observations, as `times` approaches infinity, you will still get a density distribution.
@@ -647,73 +655,8 @@ Why separate visual and distribution parts
 -  Go though types of uncertainties expressed in several taxonomies and show they can be expressed using a distribution
 - Do bias/variance break down of them all?
 
-## Examples of uncertainty visualisation in more complicated cases
-There are a handful of cases where authors argue for conceptualisations of uncertainty that
-- Deep uncertainty
+### In `ggplot2`
 
-
-
-This system is relatively straight forward as an idea and , but we have found it highlights some issues
-There is frequent discussion of types of uncertainty that are "impossible to quantify" due to multiple layers. 
-
-Since all uncertainty, no matter how abstract, must be represented as a random variable to be quantified [@Mason2024], these types of uncertainty should either be quantified, or ignored.
-
-Where researchers attempt to communicate the "idea" of uncertainty without quantifying it in any specific way. For example, @Boukhelifa2012 tried to quantify the strength of the intuitive connection between a line attribute called "sketchiness" and uncertainty. Participants were shown several different scenarios where part of the graphic was made "sketchy" and asked what they believed the squiggly line indicated. The two "real" uncertainty cases, were network diagrams of a utility line and metro map, although the authors replaced one of the network edges with a squiggly line. This problem was aparent in the study, as  participants either ignored the "sketchiness" entirely or assumed it represented something else, such as an alternative route option. 
-
-```{r}
-#| eval: false
-#| label: fig-sf-example
-#| fig-cap: "Three examples that show the object versatility of the distributional input. We plot an SF object with (a) uncertainty in position, (b) uncertainty in attribute measurement, and (c) uncertainty in both position and attribute measurement."
-
-# Make Data
-# Make deterministic SF object with attribute
-nrows <- 10
-geometry = st_sfc(lapply(1:nrows, function(x) st_geometrycollection()))
-df <- st_sf(id = 1:nrows, geometry = geometry)
-g = st_sfc(st_point(1:2), st_point(3:4))
-s = st_sf(a=3:4, g)
-
-# Mutate random SF object with random attribute
-
-
-
-
-# Plot
-# Randomness in SF object
-
-
-# Randomness in Measurement
-
-
-# Randomness in Both
-## Plot Separately
-
-## Plot Together
-
-```
-
-
-
-
-
-
-
-
-#### Covered Visualisations & dodged problems
-- Inherent ordering due to underlying object ordering (mention ordinal scale in factors vs characters)
-
-- Have cases of weird uncertainty objects
-  - SF objects
-  - distributions of distributions 
-
-Visualisations to replicate
-- [@Zhang2022] rectangle plot, cross plot, segment and dandelion plots for interval data 
-- [@McNutt2020] One of their techniques to identify "visual mirages" involves bootstraping the data that generates the plot to create 100 new bar charts, overlaying each bar chart at low opacity to show large “fuzzy“ bands that show the chart values are not robust to resampling. 
-- [@Kay2023] Goes through a bunch of density alternatives that ggdibbler would probably not be able to make (unless it was through great difficulty)
-- [@Kay2023] A non-linear scale transformation is applied, you will get incorrect densities. (I suspect this is a problem that is avoided with emergent aesthetics. It could also be a scale problem, work out what causes it and discuss in ggdibbler GOG section)
-- [@Kay2023] Issue #19: automaticall detect discrete theoretical distributions and render them correctly as histograms. Implemented a feature where histograms of discrete theoretical distributions show a steped version of their probability mass function (ggdibble kind of automatically does this)
-- [@McNutt2020] makes similar visalisations with the bar charts
-- [@Hadjimichael2024] Give scatter plots, transit maps, contour plots, and parallel coordinate plots as examples of the visualisation they use and need to have uncertainty used with.
 
 
 
@@ -721,6 +664,7 @@ Visualisations to replicate
 
 > "In design, objects are only as useful as the system they support. And the test of a design is its ability to handle scenarios that include surprises, exceptions, and strategic reversals." @Leland2005
 
+- @Leland2005 recognises uncertainties purpose as signal supression and suggests top down approaches that look similar to emergent aesthetics (blur, area, etc) but
 
 - [@MacEachren2005] “Visualising uncertainty requires it to be measured or otherwise assessed and encoded”
 - [@geointerviews] After numerous design iterations, ended up displaying uncertainty measure using a simple size encoding.
@@ -889,7 +833,75 @@ The height of the bar represents the total number of values predicted as that cl
 
 
 
-## Applications
+## Applications & Edge Cases
+There are a handful of cases where authors argue for conceptualisations of uncertainty that
+- Deep uncertainty
+
+
+This system is relatively straight forward as an idea and , but we have found it highlights some issues
+There is frequent discussion of types of uncertainty that are "impossible to quantify" due to multiple layers. 
+
+Since all uncertainty, no matter how abstract, must be represented as a random variable to be quantified [@Mason2024], these types of uncertainty should either be quantified, or ignored.
+
+Where researchers attempt to communicate the "idea" of uncertainty without quantifying it in any specific way. For example, @Boukhelifa2012 tried to quantify the strength of the intuitive connection between a line attribute called "sketchiness" and uncertainty. Participants were shown several different scenarios where part of the graphic was made "sketchy" and asked what they believed the squiggly line indicated. The two "real" uncertainty cases, were network diagrams of a utility line and metro map, although the authors replaced one of the network edges with a squiggly line. This problem was aparent in the study, as  participants either ignored the "sketchiness" entirely or assumed it represented something else, such as an alternative route option. 
+
+```{r}
+#| eval: false
+#| label: fig-sf-example
+#| fig-cap: "Three examples that show the object versatility of the distributional input. We plot an SF object with (a) uncertainty in position, (b) uncertainty in attribute measurement, and (c) uncertainty in both position and attribute measurement."
+
+# Make Data
+# Make deterministic SF object with attribute
+nrows <- 10
+geometry = st_sfc(lapply(1:nrows, function(x) st_geometrycollection()))
+df <- st_sf(id = 1:nrows, geometry = geometry)
+g = st_sfc(st_point(1:2), st_point(3:4))
+s = st_sf(a=3:4, g)
+
+# Mutate random SF object with random attribute
+
+
+
+
+# Plot
+# Randomness in SF object
+
+
+# Randomness in Measurement
+
+
+# Randomness in Both
+## Plot Separately
+
+## Plot Together
+
+```
+
+
+
+
+
+
+
+
+#### Covered Visualisations & dodged problems
+- Inherent ordering due to underlying object ordering (mention ordinal scale in factors vs characters)
+
+- Have cases of weird uncertainty objects
+  - SF objects
+  - distributions of distributions 
+
+Visualisations to replicate
+- [@Zhang2022] rectangle plot, cross plot, segment and dandelion plots for interval data 
+- [@McNutt2020] One of their techniques to identify "visual mirages" involves bootstraping the data that generates the plot to create 100 new bar charts, overlaying each bar chart at low opacity to show large “fuzzy“ bands that show the chart values are not robust to resampling. 
+- [@Kay2023] Goes through a bunch of density alternatives that ggdibbler would probably not be able to make (unless it was through great difficulty)
+- [@Kay2023] A non-linear scale transformation is applied, you will get incorrect densities. (I suspect this is a problem that is avoided with emergent aesthetics. It could also be a scale problem, work out what causes it and discuss in ggdibbler GOG section)
+- [@Kay2023] Issue #19: automaticall detect discrete theoretical distributions and render them correctly as histograms. Implemented a feature where histograms of discrete theoretical distributions show a steped version of their probability mass function (ggdibble kind of automatically does this)
+- [@McNutt2020] makes similar visalisations with the bar charts
+- [@Hadjimichael2024] Give scatter plots, transit maps, contour plots, and parallel coordinate plots as examples of the visualisation they use and need to have uncertainty used with.
+
+
+
 ### Assumption of independence
 - Mention how it doesn't actually hurt the work
 
@@ -940,8 +952,11 @@ While each random variable level can only hold one role, These goals cannot be p
 
 Now, a list of examples is helpful, but not exactly sufficient to describe the greater problem we are facing here.
 
+### Abstract plots
+- Include network example maybe?
 
 ## Future research questions
+- To spend a large amount of time researching a problem, only to land on "just resample it" might feel rather anticlimactic, but rather than providing the *techinique* of resampling, we believe we are providing an argument for it. 
 Unfortunately this paper opens up far more questions than it answers. 
 - which position adjustment (x, y, z, time) are best for "interesting out" the noise for signal extraction (i.e. which approach allows our perception to most closely match reality) 
 - Also, which aesthetics work well with each position adjustment? Trying to read text/shapes work well with the alpha adjustment, but then position dodging is good for colour.
