@@ -5,6 +5,8 @@ format: html
 ---
 
 # Unused Citation Notes
+- (for commenting on within vs between position adjustments) [@compsci_lineup] (for positing inside vs outside, this vs lineup) Try to evaluate the statistical significance of a plot using a null generation method similar to a lineup but with the null generated inside the plot using Guassian priors. Compare values to hypothesis test equivalent
+- @Pu2020 discusses the scale issue in geom_density, where the statistic is calculated within each subgroup and then the position assumes equal numbers. This is a problem when the values should add up to the same scale, which creates problems in the ggplot2 scale. For dibbling, this assumption of equality doesn't matter as every draw *should* be considered equal. Any desire for weighting should be expressed in the probabilities themselves.
 - @[Zhang2022] Propse two visualisation methods, segment and dandelion plots that offer more information than the existing methods as a new way to conduct EDA with interval variables (“propose two new plots for EDIA”). They specify it's need as you can only see "correlation in center" and not "correlation in range". Seems like a signal vs noise problem. Variance (in this case range) is a different variable in this case. Unclear why you wouldn't just do a scatter plot of the ranges.
 - [@Unwin2020] Exploratory graphics are used to find new information and should direct attention to information. 
 - @Padilla2021 found that high uncertainty in the model estimates and low forecaster confidence  both caused participants to have decreased confidence in their results and suggested modelers express both if they are relevant.
@@ -75,7 +77,59 @@ Carrying uncertainty through multiple layers
 
 These divisions create @Thomson2005 discussed the problem of multiple times of uncertainty and suggested mapping each type of uncertainty (such as accuracy, precision, credibility, etc) separetely and then have the analyst combine them in their head. To map each of these variables separately suggests that each level of uncertainty is somehow its own variable. While this is possible, and relevant if 
 
+### Bayesian vs Frequentist sample?
+###  Dists of Dists
+If you are already confused by this distinction, it is about to get worse for you, because these can technically be performed at the same time. This can occur is a scenario that covers many cases that researchers will consider to be too uncertain to quantify, something called "deep uncertainty" by @Hadjimichael2024. These abstract uncertainties can include abstract concepts like expert disagreement, the credibility of a source [@Thomson2005], forecaster confidence [@Padilla2021], or alternative decisions that could have been made in the analysis [@Kale2019] (something that frequently see visualised in climate scenario uncertainty). If the authors are willing to quantify them, these cases can almost always be covered by distributions of distributions, and can lead to a `ggdibbler` version of a `ggdist` plot. Note that we cannot have a `ggdist` version of a `ggdibbler` chart.Lets look at two examples of this to see what we mean. 
+
+@fig-dibble-dist displays two distributions of distributions.
+Secnario uncertainty - categorical(Exp, Linear,) with equal probabilities, 
+random parameters (bayesian hierarchical), dist of dist, joint density, transformation
+
+
+```{r}
+#| label: fig-dibble-dist
+#| fig-cap: ""
+set.seed(123)
+
+# Nested uncertainty
+density_data <- data.frame(xmean = rnorm(15, 163, 7),
+                           xse = rexp(15,0.5)) |>
+  mutate(xdist = distributional::dist_normal(xmean, xse))
+
+# Climate scenario uncertainty (joint)
+year = rep(1950:2100, each = 3)
+scenario = rep(c("Exponential", "Linear", "Log"), times = 151)
+temp_change = rep(0, times = 3*151)
+tibble(year, scenario, temp_change) 
+  
+```
+
+We will admit that cases where the uncertainty is not published, as discussed by @geointerviews are a little more difficult, but still possible. If something is worth doing, it is worth doing badly, so imputing the distribution of random variables using the resources available is better than not ignoring it entirely. 
+
+case of "deep uncertainty" 
+
+This occurs when you have a distribution of distributions. These cases are often thought to be "unquantifiable" by other researchers, but that is not entirely true, they can be represented by random variables. 
+
+
+
+- [@Thomson2005] Analysts are also concerned with abstract uncertainty such as credibility of a source, and as uncertainty becomes more abstract, it is more difficult to quantify, represent and understand.
+- [@Hadjimichael2024] Say that uncertainty can’t be quantified by a probability distribution because experts do not agree and call it “deep uncertainty“
+- [@geointerviews] In interviews with geologists expressed they had to “work with other sources of uncertainty that were more abstract and less easy to pinpoint or measure”
+- [@geointerviews] Uncertainty metrics are not systematically published along tephra studies (from geologist interview)
+
+-   e.g. climate change scenario and forecast uncertainty
+
+While each random variable level can only hold one role, These goals cannot be performed simultaneously on the same distribution, but they *can* be performed on the same plot. We can theoretically have a `ggdibbler` version of a `ggdist` plot.
+
+
+Now, a list of examples is helpful, but not exactly sufficient to describe the greater problem we are facing here.
+
+
 # Misc removed sections
+# random notes
+- z axis is captured when we plot geometries on top of one another - Random vs deterministic position 
+
+
 # Modelling example
 Let's say we are looking at the `smaller_diamonds` dataset (which is just the `diamonds` dataset from `ggplot2`, but... smaller) and we want to predict the cut using the other variables. We make our fancy shmancy model, and then get a predicted value for each class. Since our output is a prediction, we now have a `cut_true` column, (our ground truth) and a `cut_pred` which is our predicted distribution. 
 
