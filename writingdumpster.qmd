@@ -9,7 +9,17 @@ format: html
 - [@Unwin2020] Exploratory graphics are used to find new information and should direct attention to information. 
 - @Padilla2021 found that high uncertainty in the model estimates and low forecaster confidence  both caused participants to have decreased confidence in their results and suggested modelers express both if they are relevant.
 - @Kale2019 discusses the importance of communicating decisions made in the data analysis pipeline and being aware of the alternatives.
-
+- @Amar2005 suggested a taxonomy for information visualisation based on the types of tasks we use visualisations for and suggest 10 "analytical primitives" that we can then map to visualisations, which could be a good starting point. 
+- [@MacEachren2005]Describe a couple of taxonomies
+  - e.g.1 Have three categories of data quality are: lineage, positional accuracy, attribute accuracy, logical consistency, completeness
+  - e.g. 2Another part they list a different approach: Accuracy, error, completeness, consistency, lineage, currency, credibility, subjectivity, interrelatedness
+- [@Kay2019] Expresses that "what data values get the maximum amount of value suppression is unclear".  Values or function applied or anything is unclear and up to the visualisation designer. Top down approaches leave you confused as to how they should be applied.
+- [@MacEachren2005] “Visualising uncertainty requires it to be measured or otherwise assessed and encoded”
+- [@MacEachren2005] (related to the issues with vibe based uncertainty) “Most apporaches have treated uncertainty as a single attribute of data, thus there is a mismatch between efforts to conceptualise and represent uncertainty”
+  - Bizzare statement as they themsevles do top down literature??
+- [@MacEachren2005] “To be useful, representations of uncertainty must address this variety” in the kinds of uncertainty faced
+- [@ggplot2] Polar coordinates generate pie charts from bar charts (emergent aesthetic vibes)
+  
 # Bits to move to annual reviews
 @Leland2005 also suggested signal supression as the goal of uncertainty visualisation "This chapter is about graphics that guide, qualify, or soften our judgments of uncertain data."
   - Also applies some of the logic occasionally in the direction and stuff, "Some of the letters (B, P, X) almost disappear because they are frequently confused with other letters."
@@ -66,6 +76,65 @@ Carrying uncertainty through multiple layers
 These divisions create @Thomson2005 discussed the problem of multiple times of uncertainty and suggested mapping each type of uncertainty (such as accuracy, precision, credibility, etc) separetely and then have the analyst combine them in their head. To map each of these variables separately suggests that each level of uncertainty is somehow its own variable. While this is possible, and relevant if 
 
 # Misc removed sections
+# Modelling example
+Let's say we are looking at the `smaller_diamonds` dataset (which is just the `diamonds` dataset from `ggplot2`, but... smaller) and we want to predict the cut using the other variables. We make our fancy shmancy model, and then get a predicted value for each class. Since our output is a prediction, we now have a `cut_true` column, (our ground truth) and a `cut_pred` which is our predicted distribution. 
+
+```{r}
+#| eval: false
+
+print(head(diamonds_pred))
+```
+
+You might want to know how many values end up in each group and how certain the model is in that prediction, so, you make the following bar chart:
+
+```{r}
+#| eval: false
+
+ggplot(diamonds_pred, aes(x=cut_pred)) +
+  geom_bar_sample(times=30)
+```
+Looking at this plot, it is clear that the count value is uncertain, but that uncertainty is coming from the uncertainty in the cut_prediction. The cut_pred values don't look very "uncertain", because in this plot, they are not. This is the reality of visualising uncertainty for signal suppression. Since the `stat_sample` that is used to get outcomes from the distribution is nested inside of ggplot's `stat_count`, the uncertainty in the prediction is carried through to the variable the plot is designed to show, i.e. the count in each category. If it makes you feel better, we can set the fill to be the outputs so you can 100% see this is the case.
+
+```{r}
+#| eval: false
+
+ggplot(diamonds_pred, aes(x=cut_pred)) +
+  geom_bar_sample(aes(fill=factor(after_stat(x))), times=30) +
+  labs(fill = "cut_pred")+
+  scale_fill_brewer(palette = "Set1")
+```
+
+Of course, you can also set the fill to be a second independent draw from the prediction distribution, but this would convey the wrong information. You would be implying far more uncertainty than is actually in the bar chart. Instead of drawing from one distribution, we are drawing from two independent distributions that technically represent the same variable.
+
+The reality is, distribution variables do not have a set value, so if their position on the x axis and their colour are not set by the `after_stat` distribution outcomes .... what are they set by? If you want the random variables anchored to a deterministic variable, YOU need to decide what to anchor them to. You need to decide what your random variables are conditional on. If you want them conditional on the *deterministic* true value, you need to do that. Here is an example where they are anchored to the ground truth value and we colour by the prediction.
+
+```{r, fig.width=8, fig.height=4}
+#| eval: false
+
+
+p2 <- ggplot(diamonds_pred, aes(x=cut_true)) +
+  geom_bar_sample(aes(fill= cut_pred), times=100, 
+                  position= "stack_dodge") +
+  theme(legend.position="top") +
+  scale_fill_brewer(palette = "Set1") +
+  ggtitle("Random colour (dodge)") +
+  theme(legend.position = "bottom")
+
+p3 <- ggplot(diamonds_pred, aes(x=cut_true)) +
+  geom_bar_sample(aes(fill= cut_pred), times=100, alpha=0.1,
+                  position= "stack_identity") +
+  theme(legend.position="top") +
+  scale_fill_brewer(palette = "Set1") +
+  ggtitle("Random colour (identity)") +
+  theme(legend.position = "bottom")
+
+p2 + p3
+
+```
+
+The height of the bar represents the total number of values predicted as that class, and the proportion of the the bar that is filled in as that colour represents the probability that the observation is that class. You will notice that the y-axis now represents the count of a deterministic variable (so there is no random variation and it is easy to read) but the colour *is* random, so it does have variation.
+
+
 # Worked examples throughout paper?
 - Forecast example with distributional output
 - ALA rounded values
@@ -76,7 +145,15 @@ These divisions create @Thomson2005 discussed the problem of multiple times of u
     
     
 # FINER DETAILS OF PLOT INCREMENTS CONCEPT
-- I cannot go into this level of depth for the emergent aesthetic concepts
+
+- Additive Visual Statistics
+  - Based on emergent aesthetics, you should be able to define graphical primitives, and then each function has a visual equivalent that you run it through
+  - Every single function, no matter how complicated, is simply a composite function of addition and subtraction, which is in of itself a composite function of an increment function.
+  - What are the visual building blocks? What is the visual equivalent of addition and subtraction? If we knew, could we theoretically build any plot as a composite function of these fundamental building blocks?
+
+
+- I cannot go into this level of depth for the
+emergent aesthetic concepts
 - I wonder if primary aesthetics are completely visually independent
 
 If the emergent aesthetics approach is correct, then we could theoretically split all aesthetics into primary aesthetics and emergent aesthetics, where primary aesthetics can only be created through direct mapping and emergent (or secondary) aesthetics can be created through these combinations of other aesthetics. While does pose an interesting thread to tug at, it is far beyond the scope of this paper and will not be discussed here.

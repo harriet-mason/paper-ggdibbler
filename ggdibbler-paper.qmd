@@ -448,7 +448,8 @@ p8 + p7 + p6 + p5
 
 
 
-## Formalising Uncertainty Visualisation with the Grammar of Graphics
+## The Grammar of Graphics
+### Formalising Uncertainty Visualisation with the Grammar of Graphics
 We need a formalisation that includes both the signal system where we extract functions from `ggdist`, as well as the noise system from `ggdibbler`.
 
 As a side note, if we grouped by the source `distribution` and then calculated a distribution based statistic we could actually end back up at a `ggdist` plot.
@@ -652,45 +653,34 @@ Why separate visual and distribution parts
 -  Go though types of uncertainties expressed in several taxonomies and show they can be expressed using a distribution
 - Do bias/variance break down of them all?
 
+### A gallery of visualisations
+You might look at this formalisation and think it does not apply to your uncertainty graphic, but alas, it does.
 
-> "In design, objects are only as useful as the system they support. And the test of a design is its ability to handle scenarios that include surprises, exceptions, and strategic reversals." @Leland2005
+- Inherent ordering due to underlying object ordering (mention ordinal scale in factors vs characters)
 
-- @Leland2005 recognises uncertainties purpose as signal supression and suggests top down approaches that look similar to emergent aesthetics (blur, area, etc) but
+- Have cases of weird uncertainty objects
+  - SF objects
+  - distributions of distributions 
 
-- [@MacEachren2005] “Visualising uncertainty requires it to be measured or otherwise assessed and encoded”
-- [@geointerviews] After numerous design iterations, ended up displaying uncertainty measure using a simple size encoding.
-- [@MacEachren2005] “To be useful, representations of uncertainty must address this variety” in the kinds of uncertainty faced
-- [@MacEachren2005] (related to the issues with vibe based uncertainty) “Most apporaches have treated uncertainty as a single attribute of data, thus there is a mismatch between efforts to conceptualise and represent uncertainty”
-- [@MacEachren2005] Describe a summary of the top down literature. All the discussion of mapping uncertainty assumes implicitly that you have some kind of variance that you are mapping to another aesthetic such as colour, fuzziness, etc.
-- @Amar2005 suggested a taxonomy for information visualisation based on the types of tasks we use visualisations for and suggest 10 "analytical primitives" that we can then map to visualisations, which could be a good starting point. 
-- [@MacEachren2005]Describe a couple of taxonomies
-  - e.g.1 Have three categories of data quality are: lineage, positional accuracy, attribute accuracy, logical consistency, completeness
-  - e.g. 2Another part they list a different approach: Accuracy, error, completeness, consistency, lineage, currency, credibility, subjectivity, interrelatedness
-  
-- [@Kay2019] Expresses that "what data values get the maximum amount of value suppression is unclear".  Values or function applied or anything is unclear and up to the visualisation designer. Top down approaches leave you confused as to how they should be applied.
-- [@ggplot2] Polar coordinates generate pie charts from bar charts (emergent aesthetic vibes)
-- [@Kay2023] Applies transparency to a bar chart for a “fuzzygram” and and says it has a “compelling generative story“. Mentions the potential for within bar bias and calls it a (not inreasonable misinterpretation). Also For faded plots, use CDF and map to alpha but doesn't call this a fuzzgram (even though they are functionally almost the same plot). (personal note: I think this is also related to the stacking of emergent aesthetics)
-
+Visualisations to replicate
+- [@Zhang2022] rectangle plot, cross plot, segment and dandelion plots for interval data 
+- [@McNutt2020] One of their techniques to identify "visual mirages" involves bootstraping the data that generates the plot to create 100 new bar charts, overlaying each bar chart at low opacity to show large “fuzzy“ bands that show the chart values are not robust to resampling. 
+- [@Kay2023] Goes through a bunch of density alternatives that ggdibbler would probably not be able to make (unless it was through great difficulty)
+- [@Kay2023] A non-linear scale transformation is applied, you will get incorrect densities. (I suspect this is a problem that is avoided with emergent aesthetics. It could also be a scale problem, work out what causes it and discuss in ggdibbler GOG section)
+- [@Kay2023] Issue #19: automaticall detect discrete theoretical distributions and render them correctly as histograms. Implemented a feature where histograms of discrete theoretical distributions show a steped version of their probability mass function (ggdibble kind of automatically does this)
+- [@McNutt2020] makes similar visalisations with the bar charts
+- [@Hadjimichael2024] Give scatter plots, transit maps, contour plots, and parallel coordinate plots as examples of the visualisation they use and need to have uncertainty used with.
 
 
-When showing sketchiness in networks to participants, @Boukhelifa2012 concluded that sketchiness is not suitable for spatial contexts because changes in geometry tend to be perceived as related to the actual underlying spatial features. Interestingly, it is not "spatial contexts" that were the problem, but rather that following the principles of emergent aesthetics, sketchiness on a map can *only* occur through uncertainty in the underlying spatial features. It seems that viewers of graphics have the consistent uncerlying belief that the aesthetics they are shown are visualisations of underlying data, and any deviation from these principles will result in miscommunication between the visualisations author and viewer.
+
+## Emergent Aesthetics
+Keen viewers may have noticed, that despite only using samples to depict uncertainty in this paper, several aesthetics aligned with uncertainty have appeared. This paper, as well as the `ggdibbler` documentation are littered with examples of blur, fuzziness, colour lightness, and shape/size being used to display uncertainty, despite never being manually mapped to any aesthetic. Instead, these aesthetics occur naturally in the plots from the resampling and position adjustment system. To see this process more closely, lets look at a more abstract example, a visualisation of a network.
 
 
-Don't we visualise data for the *explicit* reason of wanting to *see* the relationships? Isn't the point to avoid summary statistics? Calculating a summary statistic and plotting it will never give you the power of exploratory data analysis because it goes against the philosophy of the method. I do not calculate the mean and then map it to a variable, I plot my data and let the graphic *show* me the mean. A similar argument can be made about variance. I do not want to summarise variance and throw it in, I want to *see* it in the same way I see the mean in a normal graphic.
+```{r, graph-example}
+#| label: fig-graph-example
+#| fig-cap: "graph plots"
 
-Several months ago I was speaking to a fellow PhD stuent about making a visualisation of a network diagram. They explained to me that they wanted to map uncertainty to the thickness of the edges, so that the more uncertain the values are, the thicker the lines are. I could imediately sense that this solution wouldn't align with signal supression (thicker lines would be more visible) but exactly *why* the approach disagreed with signal supression was more difficult to articulate.
-
-The reason is that `ggdibbler` and the approaches of signal supression never directy control aesthetics. This is not to say there is no blur, transparency, thickness, or lightness in the plots, but rather, that elements can't even be directly controlled by the user. These elements can't even be controlled by me. Rather, these elements are controlled by the interaction of the position adjustments. The reason setting variance according to line thickness felt wrong, was because there was no combination of position adjustments that would implicitly result in variance being mapped to line thickness. Let us look at the three graph visualisations I ended up showing him to understand why.
-
-```{r}
-#| eval: false
-
-library(patchwork)
-library(tidygraph)
-library(ggraph)
-library(tidyverse)
-library(ggdibbler)
-library(distributional)
 set.seed(10)
 # made data with uncertain edges
 uncertain_edges <- tibble::tibble(from = sample(5, 20, TRUE),
@@ -724,104 +714,52 @@ p3 <- ggraph(graph_sample, weights = weight) +
   geom_node_point(size=5)
 
 p1 + p2 + p3
+
 ```
 
-All graphs are made with the same `data = sample_expand()` and `group = drawID` computational approach that defines `ggdibbler`. The primary difference between them is how the overplotting is handled. The first plot managed overplotting using transparency. Therefore, edges that are less probable, and therefore sampled less often, are fainter and harder to see. Low probability edges have implicitly been mapped to transparency by setting a constant low transparency across all draws of the graph. The second network managed the overplotting with a dodge (or as `ggraph` calls it, a parallel edge). This places overlapping lines side by side, which appears as a the thickness of an individual line when we reduce the gap between the edges down to zero. This causes the low probability edges to be thinner due to infrequent outcomes, and high probability edges to be thicker due to frequent outcomes. The third plot does both. It is important to note that this thickness and transparency also implicitly perform signal suppression. More transparent and thinner lines are harder to see. What if we combine both of these approaches? We can apply both transparency *and* a jitter to the lines, which will multiply both effects. This seems to create the aesthetic commonly refereed to as "fuzziness" in the uncertainty visualisation literature where darkness and thickness are combined to make more unlikely objects harder to see.
+@fig-graph-example shows three same graph network with uncertainty in the edges (i.e. uncertainty in what node each edge connects to). All the graphs are made with the same resampling and position adjustment approach that defines `ggdibber`. The only thing that differentiates the plots is in the position adjustment. The first plot manages overplotting using transparency. Therefore, edges that are less probable, and therefore sampled less often, are fainter and harder to see. Low probability edges have implicitly been mapped to transparency by setting a constant low transparency across all draws of the graph. The second network managed the over plotting with a dodge (or as `ggraph` calls it, a parallel edge). This places overlapping lines side by side, which appears as a the thickness of an individual line when we reduce the gap between the edges down to zero. This causes the low probability edges to be thinner due to infrequent outcomes, and high probability edges to be thicker due to frequent outcomes. The third plot does both. It is important to note that this thickness and transparency also implicitly perform signal suppression. More transparent and thinner lines are harder to see. What if we combine both of these approaches? We can apply both transparency *and* a jitter to the lines, which will multiply both effects. This seems to create the aesthetic commonly refereed to as "fuzziness" in the uncertainty visualisation literature where darkness and thickness are combined to make more unlikely objects harder to see.
 
-This implies that some aesthetics are "emergent" aesthetics, as they can be generated through the combination of other mappings, while some aesthetics are primary aesthetics and will only appear in our plot if directly mapped. Any general investigation into primary vs secondary/emergent aesthetics is beyond the scope of this paper (AKA academic speak for "I have literally no idea and I don't have time to work it out before my deadline") but we have noticed some interesting variations when making `ggdibbler`. For example, blur and fuzziness seem to have an unexpected distinction. It appears as though blur is the combination of transparency and a variation in position, while fuzziness is the combination of transparency and a variation in size. Below are two examples from the `ggdibbler` documentation that highlight this difference.
+This implies that some aesthetics are "emergent" aesthetics, as they can be generated through the combination of other mappings, while some aesthetics are primary aesthetics and will only appear in our plot if directly mapped. Any general investigation into primary vs secondary/emergent aesthetics is beyond the scope of this paper but we have noticed some interesting variations when making `ggdibbler`. For example, blur and fuzziness seem to have an unexpected distinction. It appears as though blur is the combination of transparency and a variation in position, while fuzziness is the combination of transparency and a variation in size. @fig-fuzzy-blur depicts two examples from the `ggdibbler` documentation that highlight this difference.
 
-```{r}
-#| eval: false
+```{r fuzzy-blur}
+#| label: fig-fuzzy-blur
+#| fig-cap: "fuzzy-blur"
 
 # examples from ggdibbler
-p1 <-  ggplot(uncertain_mtcars, aes(x = mpg)) +
-  geom_dotplot_sample(binwidth = 1.5, alpha=0.2) +
-  ggtitle("Blur in geom_dotplot")
-p2 <- ggplot(uncertain_mpg, aes(cty, hwy)) +
+p1 <- ggplot(uncertain_mpg, aes(cty, hwy)) +
   geom_count_sample(alpha=0.2) +
-  ggtitle("Fuzziness in geom_count")
-p1 + p2
+  ggtitle("Fuzziness in ggdibbler")
+
+p2 <-  ggplot(uncertain_mtcars, aes(x = mpg)) +
+  geom_dotplot_sample(binwidth = 1.5, alpha=0.01, times=100) +
+  ggtitle("Blur in ggdibbler")
+
+n = 100
+p3 <-  data.frame(
+  x = rgamma(sum(n), 2, 2),
+  n = rep(n, n)) |>
+  ggplot(aes(x = x)) +
+  stat_mcse_dots(quantiles = 100) +
+  ggtitle("Blur in ggdist")
+
+p1 + p2 + p3
 ```
 
-The most facinating thing about this is that the emerging aesthetics properties is what allows `ggdibbler` to convey multiple sources of uncertainty at once in a way that links the visual uncertainty to its source. Blur makes it more difficult to read the position of the aesthetics and it is created by uncertainty in position. Fuzziness makes it difficult to see the size of the variable, and it is generated from uncertainty in the size. Blur does not seem to interfere with our ability to see the size, and fuzziness does not seem to interfere with our ability to read position. This could change if tested in a perceptual study, but it has remained somewhat consistent when generating examples for `ggdibler`. In `ggdibbler` uncertainty will not appear if there is no explicit *source* of uncertainty. A vague plot level sense of "uncertainty", as discussed in other approaches, simply does not, and cannot, exist. This was not an explicit design choice we made, but rather an interesting by-product of the signal suppression approach.
+The most facinating thing about this is that the emerging aesthetics properties is what allows `ggdibbler` to convey multiple sources of uncertainty at once in a way that links the visual uncertainty to its source. Blur makes it more difficult to read the position of the aesthetics and it is created by uncertainty in position. Fuzziness makes it difficult to see the size of the variable, and it is generated from uncertainty in the size. Blur does not seem to interfere with our ability to see the size, and fuzziness does not seem to interfere with our ability to read position. This has commonly been cited as one of the reasons that uncertainty visualisation has not seen adoption for EDA, a problem that is completely absent from the `ggdibbler` implementation. This could change if tested in a perceptual study, but it has remained somewhat consistent when generating examples for `ggdibler`. 
 
-While these emergent aesthetics are certainly interesting in their own right, we bring them up for purposes beyond general intrigue. There are two significant reasons we should be aware of emergent aesthetics: 1) Unexpected interference, and 2) Accidentally mapping to a 1D variable to multi-dimensional space.
+Under our system of emergent aesthetics, uncertainty will not appear if there is no explicit *source* of uncertainty. A vague plot level sense of "uncertainty", as discussed in other approaches, simply does not, and cannot, exist,. This is in direct contrast to the "top-down" uncertainty visualisation methods that are the standard approach today.
 
-Uncertainty visualisation research is littered with papers discussing the best aesthetics and approaches for uncertainty visualsiation mappings. These papers often involve perceptual experiments where participants are shown a graphic where uncertainty is mapped to an aesthetic such as colour hue, transparency, fuzziness, or size and then they need to extract information from the graphic \[my boi macceach\]. While this seems like a sensible approach, these emergent aesthetics pose throw a bit of a wrench into this approach. If we have three variables, and one is mapped to transparency, another to position, and a third to some blurring aesthetic, then the manually mapped blur will interefere with the emerging blur (and vice-versa). While we have expressed a desire for interference in uncertainty visualisation, we want to make it explicit that the interference should be coming from the uncertainty variable, not properly independent variables.
+Top-down aesthetic control, where we calculate uncertainty and then map it to an aesthetic directly, is not only the standard in uncertainty visualisation, it is the assumed method. In their summary of the perceptual literature @MacEachren2005 seemded to hold the implicit assumption that uncertainty visualisation always involved measuring variance, and then explicitly mapping that variance to an aesthetic. The same sentiments were expressed by @Leland2005. Even @Kay2023, a usualy proponent of resampling approaches, suggested making a "fuzzygram", where the blurr in a bar chart is manually controlled to "look" like resampling with transparency without just re sampling with transparency. These top down approaches, while reasonable on the surface, run the risk of making "nonsense" visualisations where the visual encoding of an aesthetic becomes disconnected from the data, or the principles of the visualisation and generates a plot that is unreadable at best and misinformative at worst.
 
-The second issue is that mapping a single linear variable to a multi-dimensional non-linear space is a recipie for unexpected perceptual problems. The most common example of this issue is colour space, where mapping variables to colour often creates a bit of a headache, as it is not 1D (as we often map it as in `ggplot2`) but rather controlled by a 3D space, often broken down into hue, lightness, and saturation. The problems associated with using colour as an aesthetic mapping include... . How does this relate to emerging aesthetics? Well, if transparency . A similar problem was discussed by **Anna Sterzik paper**, where they identified the pattern textures of stippling and hatching to be 1D manifolds in 2D space. That is to say, adding more and more hatching texture to a plot will not necessarily move the perception of that area further and further away, as the aesthetics we seem to be interpreting is a combination of "contrast in use of space" and "light/darkness". When we are able to separately control these primary perceptual aesthetics there is less risk of accidentally conveying the wrong information due to your perceptual space wrapping back around on itself, which is a risk when mapping a 1D variable to 2D space.
+Take the blur dot plot given as an option in `ggdist`. A `ggdibbler` variation of a `ggdist` plot would look like the `ggdibbler` plot in @fig-fuzzy-blur, however, the `ggdist` plot looks slightly different. Uncertainty in any individual dot is not possible given the way that the visualisation works. Since dots must be on top of other dots when mapped, blur that extends over its lower down dots, creating the blurred cliff effect we see in the plot would simply not be possible, so it is unclear how the blur should be interpreted. This indicates some kind of breakdown in the relationship between the data and its visusal representation in the graphic, a problem that we can also see come up in perception experiments.
 
-The emerging variables approach avoids some of these pitfalls. While we are not saying there is no downside to taking this approach, so long as other variables are not explicitly mapped to the same aesthetics as the emerging variables (`ggdibbler` does not accept any unusual aesthetics either way).
+Not only are uncertainty visualisations made using top-down approaches more likely to be misinterpreted, but emergent aesthetic are also often the "natural" interpretation that readers jump to when viewing these plots. For example, @Boukhelifa2012 tried to quantify the strength of the intuitive connection between a line attribute called "sketchiness" and uncertainty on a network diagram, and found that when the users did view it as a source of uncertainty (and not another variable entirely), they assumed it was caused by uncertainty in the spatial location. The authors used these results to concluded that sketchiness was not suitable for spatial contexts because changes in geometry tend to be perceived as related to the actual underlying spatial features even though, following the principles of emergent aesthetics, sketchiness on a map can *only* occur through uncertainty in the underlying spatial features. Another common finding is that size is a sensible display of uncertainty on maps. Despite trying multiple difference encoding and iterating on their design @geointerviews found that the best mapping of uncertainty, for their purposes, was to size. Interestingly, uncertainty in position can also be mapped to size, as seen in @fig-correct-times, where each distribution can end up taking its own shape and size, determined by the shape/size of the underlying random variable. In that sense, larger shapes are, in fact, more uncertain. This tells us that visualisation approaches that go against the emergent aesthetic principles are likely to be met with confusion and misinterpretation by users. Although misinterpretation is not the only concern with the top down approach.
 
-- Additive Visual Statistics
-  - Based on emergent aesthetics, you should be able to define graphical primitives, and then each function has a visual equivalent that you run it through
-  - Every single function, no matter how complicated, is simply a composite function of addition and subtraction, which is in of itself a composite function of an increment function.
-  - What are the visual building blocks? What is the visual equivalent of addition and subtraction? If we knew, could we theoretically build any plot as a composite function of these fundamental building blocks?
+If authors still want to visualise variables through these top down approaches, there can actually be more issues beyond just difficulty of interpretation. If we have three variables, and one is mapped to transparency, another to position, and a third to some blurring aesthetic, then the manually mapped blur will interefere with the emerging blur (and vice-versa). If these three variables are independent, we want them to be visually separatable, and this property would not hold, despite each variable being "mapped" to a different aesthetic.  
 
+Another problem with top-down mapping is the common issues that arrise with mapping 1D vectors to multi-dimensional aesthetic spaces. If emergent aesthetics, such as blur, are actually two dimensional aesthetics (i.e. a combination of variation in position and transparency) then mapping an aesthetic to "blur" requires us to map a single linear variable to a multi-dimensional non-linear space. This is a recipe for more unexpected perceptual problems. Colour is commonly cited as the main multidimensional aesthetic problem child, with 1D palettes often mapped to the 3D perceptual colour space of hue, saturation, and lightness, requiring entire R packages to naviage basic palette selection [@Zeileis2009]. Colour is not the only aesthetic that faces this issue. A similar problem was discussed by @Sterzik2023, where they identified the pattern textures of stippling and hatching to be 1D manifolds in 2D space. That is to say, adding more and more hatching texture to a plot will not necessarily move the perception of that area further and further away, as the aesthetics we seem to be interpreting is a combination of "contrast in use of space" and "light/darkness". When we are able to separately control these primary perceptual aesthetics there is less risk of accidentally conveying the wrong information due to your perceptual space wrapping back around on itself, which is a risk when mapping a 1D variable to multidimensional space.
 
-
-Let's say we are looking at the `smaller_diamonds` dataset (which is just the `diamonds` dataset from `ggplot2`, but... smaller) and we want to predict the cut using the other variables. We make our fancy shmancy model, and then get a predicted value for each class. Since our output is a prediction, we now have a `cut_true` column, (our ground truth) and a `cut_pred` which is our predicted distribution. 
-
-```{r}
-#| eval: false
-
-print(head(diamonds_pred))
-```
-
-You might want to know how many values end up in each group and how certain the model is in that prediction, so, you make the following bar chart:
-
-```{r}
-#| eval: false
-
-ggplot(diamonds_pred, aes(x=cut_pred)) +
-  geom_bar_sample(times=30)
-```
-Looking at this plot, it is clear that the count value is uncertain, but that uncertainty is coming from the uncertainty in the cut_prediction. The cut_pred values don't look very "uncertain", because in this plot, they are not. This is the reality of visualising uncertainty for signal suppression. Since the `stat_sample` that is used to get outcomes from the distribution is nested inside of ggplot's `stat_count`, the uncertainty in the prediction is carried through to the variable the plot is designed to show, i.e. the count in each category. If it makes you feel better, we can set the fill to be the outputs so you can 100% see this is the case.
-
-```{r}
-#| eval: false
-
-ggplot(diamonds_pred, aes(x=cut_pred)) +
-  geom_bar_sample(aes(fill=factor(after_stat(x))), times=30) +
-  labs(fill = "cut_pred")+
-  scale_fill_brewer(palette = "Set1")
-```
-
-Of course, you can also set the fill to be a second independent draw from the prediction distribution, but this would convey the wrong information. You would be implying far more uncertainty than is actually in the bar chart. Instead of drawing from one distribution, we are drawing from two independent distributions that technically represent the same variable.
-
-The reality is, distribution variables do not have a set value, so if their position on the x axis and their colour are not set by the `after_stat` distribution outcomes .... what are they set by? If you want the random variables anchored to a deterministic variable, YOU need to decide what to anchor them to. You need to decide what your random variables are conditional on. If you want them conditional on the *deterministic* true value, you need to do that. Here is an example where they are anchored to the ground truth value and we colour by the prediction.
-
-```{r, fig.width=8, fig.height=4}
-#| eval: false
-
-
-p2 <- ggplot(diamonds_pred, aes(x=cut_true)) +
-  geom_bar_sample(aes(fill= cut_pred), times=100, 
-                  position= "stack_dodge") +
-  theme(legend.position="top") +
-  scale_fill_brewer(palette = "Set1") +
-  ggtitle("Random colour (dodge)") +
-  theme(legend.position = "bottom")
-
-p3 <- ggplot(diamonds_pred, aes(x=cut_true)) +
-  geom_bar_sample(aes(fill= cut_pred), times=100, alpha=0.1,
-                  position= "stack_identity") +
-  theme(legend.position="top") +
-  scale_fill_brewer(palette = "Set1") +
-  ggtitle("Random colour (identity)") +
-  theme(legend.position = "bottom")
-
-p2 + p3
-
-```
-
-The height of the bar represents the total number of values predicted as that class, and the proportion of the the bar that is filled in as that colour represents the probability that the observation is that class. You will notice that the y-axis now represents the count of a deterministic variable (so there is no random variation and it is easy to read) but the colour *is* random, so it does have variation.
-
-
-
-
-
-
+What does all this mean? Well, it means that our three goals of uncertainty visualisation fundamentally align. A plot that follows continuous mapping theorem, intuitive interpretations of aesthetics in plots, and signal suppression, all align to suggest the same system of aesthetic mappings; emergent aesthetics.
 
 
 ## Applications & Edge Cases
@@ -834,7 +772,7 @@ There is frequent discussion of types of uncertainty that are "impossible to qua
 
 Since all uncertainty, no matter how abstract, must be represented as a random variable to be quantified [@Mason2024], these types of uncertainty should either be quantified, or ignored.
 
-Where researchers attempt to communicate the "idea" of uncertainty without quantifying it in any specific way. For example, @Boukhelifa2012 tried to quantify the strength of the intuitive connection between a line attribute called "sketchiness" and uncertainty. Participants were shown several different scenarios where part of the graphic was made "sketchy" and asked what they believed the squiggly line indicated. The two "real" uncertainty cases, were network diagrams of a utility line and metro map, although the authors replaced one of the network edges with a squiggly line. This problem was aparent in the study, as  participants either ignored the "sketchiness" entirely or assumed it represented something else, such as an alternative route option. 
+ 
 
 ```{r}
 #| eval: false
@@ -875,21 +813,6 @@ s = st_sf(a=3:4, g)
 
 
 
-#### Covered Visualisations & dodged problems
-- Inherent ordering due to underlying object ordering (mention ordinal scale in factors vs characters)
-
-- Have cases of weird uncertainty objects
-  - SF objects
-  - distributions of distributions 
-
-Visualisations to replicate
-- [@Zhang2022] rectangle plot, cross plot, segment and dandelion plots for interval data 
-- [@McNutt2020] One of their techniques to identify "visual mirages" involves bootstraping the data that generates the plot to create 100 new bar charts, overlaying each bar chart at low opacity to show large “fuzzy“ bands that show the chart values are not robust to resampling. 
-- [@Kay2023] Goes through a bunch of density alternatives that ggdibbler would probably not be able to make (unless it was through great difficulty)
-- [@Kay2023] A non-linear scale transformation is applied, you will get incorrect densities. (I suspect this is a problem that is avoided with emergent aesthetics. It could also be a scale problem, work out what causes it and discuss in ggdibbler GOG section)
-- [@Kay2023] Issue #19: automaticall detect discrete theoretical distributions and render them correctly as histograms. Implemented a feature where histograms of discrete theoretical distributions show a steped version of their probability mass function (ggdibble kind of automatically does this)
-- [@McNutt2020] makes similar visalisations with the bar charts
-- [@Hadjimichael2024] Give scatter plots, transit maps, contour plots, and parallel coordinate plots as examples of the visualisation they use and need to have uncertainty used with.
 
 
 
@@ -943,8 +866,8 @@ While each random variable level can only hold one role, These goals cannot be p
 
 Now, a list of examples is helpful, but not exactly sufficient to describe the greater problem we are facing here.
 
-### Abstract plots
-- Include network example maybe?
+
+### Bayesian vs Frequentist sample?
 
 ## Future research questions
 Unfortunately this paper opens up far more questions than it answers. 
@@ -958,3 +881,4 @@ Unfortunately this paper opens up far more questions than it answers.
 - there seem to be some overlap, e.g. position adjustments and subscales seem to have similar roles in ggdibbler and ggdist. 
 - Test minimum amount of variance required for visual convergence with a perceptual experiment.
 -  This is a natural progression of the idea that the input of an uncertainty visualisation is a random variable. After all, if a visualisation is a function of a random variable, then it should, in of itself, be a random variable with statistical properties, such as convergence, bias, variance, etc.
+- preference among position adjustments? 
