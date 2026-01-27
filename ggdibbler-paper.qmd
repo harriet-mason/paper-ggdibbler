@@ -295,7 +295,7 @@ p3 <- ggplot(uncertain_mpg, aes(displ, hwy)) +
 p2 + p3
 ```
 
-### Maintaing continuous mapping theorem with position adjustments
+### Maintaing visibility with positions
 - Mention between and within position adjustments
 
 Now that we have a way to reliably create samples, we have a different visualisation problem, a big data problem. Since we have just resampled over and over, we likely have a lot of over plotting, and `times` as much data as was in the original plot. All this data needs to be visible and equally weighted for it to effectively convey the distribution at its limit. 
@@ -746,8 +746,8 @@ Another problem with top-down mapping is the common issues that arrise with mapp
 
 What does all this mean? Well, it means that our three goals of uncertainty visualisation fundamentally align. A plot that follows continuous mapping theorem, intuitive interpretations of aesthetics in plots, and signal suppression, all align to suggest the same system of aesthetic mappings; emergent aesthetics.
 
-## The flexibility of the system in action
-### Assumption of independence
+## Applications
+### Working around the assumption of independence
 For the resampling to work, we either need a joint distribution, or an assumption of independence. While we can (and will) expand `ggdibbler` to accept joint distributions without any changes to our current theoretical model, currently we assume independence between each cell of the table. While this may seem restrictive, it is not, as any relationship that is not independent can be explained with a model. For example, autocorrelation can be described using a simple $y_t = \alpha y_{t-1} + \epsilon$ where $\epsilon \sim N(\mu, \sigma^2)$, the only random part is in the $\epsilon$. Similar models can be built with spatial correlation, or other types of variable relationships. 
 Additionally, we can represent the variables as an empirical sample, and enforce the draw ID to match across the samples.
 
@@ -800,7 +800,7 @@ p1 + p2 + p3
 
 ```
 
-### A gallery of visualisations
+### A subset of uncertainty visualisations
 You might look at this formalisation and think it does not apply to your uncertainty graphic, but alas, it does.
 
 - Inherent ordering due to underlying object ordering (mention ordinal scale in factors vs characters)
