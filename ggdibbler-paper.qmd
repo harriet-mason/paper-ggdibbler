@@ -50,6 +50,9 @@ format:
       blinded: false
   jasa-html: default
 fig-valign: bottom
+fig-height: 6
+fig-width: 15
+fig-format: png
 cap-location: bottom
 editor_options: 
   chunk_output_type: console
@@ -72,10 +75,20 @@ library(ggridges)
 library(feasts)
 library(urca)
 library(ggdist)
+
+# Theme adjustments
+theme_set( theme_gdocs() + 
+             theme(aspect.ratio = 1, 
+                   axis.text.x = element_text(angle = 45, 
+                                              vjust = 1.05, 
+                                              hjust=1),
+                   palette.colour.continuous = gdocs_pal(),
+                   palette.colour.discrete = gdocs_pal(),
+                   )
+)
+
 ```
 
-## Current gaps to mention
-- Should mention ggplot is the limiting plot for all ggdibbler plots
 
 ## Introduction
 
@@ -100,6 +113,8 @@ This is the system that will be discussed in the rest of this paper. We will exp
 
 ## Designing `ggdibbler`
 ### Desirable properties of uncertainty visualisations
+- Should mention ggplot is the limiting plot for all ggdibbler plots
+
 How should a graphical system behave when it is fed a distribution as input? It is not entirely obvious from the outset, as uncertianty plays two roles in our analysis, and the more you look at it, the more confusing it gets. It can function as a signal when we are drawing inference on a particular uncertainty statistic, or it can function as noise when it is supposed to hedge an estimate. This is the siganl-noise dichotomy of uncertainty visualisation established by @Mason2024. Here we are going to formalise the concept of a visualisation and a random variable input and then use that to make the distinction between the two approaches.
 
 Let ${X_n}$, $X$ be random elements on the sample space $S$, and let $x$ be a deterministic element of $S$. Let $V$ be a function from the sample space $S$ to the space of visual graphics, $G$. Then the question at the begining of this section can be rephrased as "if we have a visual function $V$ that is well defined for $V(x)$, how should $V(X)$ behave?". 
@@ -132,17 +147,18 @@ density_data <- data.frame(xmean = rnorm(15, 163, 7),
 p0 <- ggplot(data = density_data) +
   geom_density(aes(x = xmean)) +
   xlab("Height") +
-  ggtitle("(a) ggplot2 - V(x)")
+  ggtitle("(a) ggplot2") 
 
 p1 <- ggplot(data = density_data) +
-  stat_slab(aes(xdist = xdist), colour = "black", fill=NA)+
+  stat_slab(aes(xdist = xdist), colour = "black", fill=NA,
+            linewidth = 0.5)+
   xlab("Height") +
-  ggtitle("(b) ggdist W(X)")
+  ggtitle("(b) ggdist")
 
 p2 <- ggplot(data = density_data) + 
   geom_density_sample(aes(x=xdist), times=100, linewidth=0.1) +
   xlab("Height") +
-  ggtitle("(c) ggdibbler V(X)")
+  ggtitle("(c) ggdibbler")
 
 p0 + p2 + p1 
 ```
@@ -264,6 +280,7 @@ p2 + p3
 ```
 
 ### Maintaing continuous mapping theorem with position adjustments
+- Mention between and within position adjustments
 Now that we have a way to reliably create samples, we have a different visualisation problem, a big data problem. Since we have just resampled over and over, we likely have a lot of over plotting, and `times` as much data as was in the original plot. All this data needs to be visible and equally weighted for it to effectively convey the distribution at its limit. 
 
 Since we have effectively boiled uncertainty visualisation down to a big data problem, we can leverage big data solutions to fix it. Common solutions to overplotting are transparency or position adjustments (aka collision modifiers) [@Cook2016; @ggplot2; @Leland2005] and we will make ample use of them here. 
@@ -312,7 +329,7 @@ While this is useful, it is not technically the full picture of positions adjust
 
 Position adjustments do not work without adjustment. Similar to the sub-stats implemented in `ggdist`, `ggdibbler` needs sub-positions. Without sub-positions, the postion applied to the original grouping and the position applied to the draws would be the same, and we want to be able to separately control them.  @fig-catdog shows a bar chart with the number of dog owners in a survey, coloured by the number of cat owners in a survey with a stack or dodge position. The limiting plots show our goal plots, each with a dodged or stacked postition. Implementing position adjustment without nesting results in problematic plots that will not obey CMT. The dodged problem could be mitigated by ensuring the grouping for the resampling is always nested inside the other groupings, but this can be difficult to implement internally in code. This also would not fix the stacking problem. The simplest solution is to allow for nested positioning and separate management of the resamples and the other groups. This allows us to reliably maintain the CMT property even if the original plot has position adjustments.
 
-```{r dodgebarchart, fig.width=12, fig.height=5}
+```{r dodgebarchart, fig.height=12}
 #| label: fig-catdog
 #| fig-cap: "The problem with using the default positions without nesting"
 
@@ -370,12 +387,12 @@ p3b <- ggplot(random_catdog, aes(DogOwner)) +
   theme(legend.position="top", aspect.ratio = 1)+
   ggtitle("Nested stack_dodge")
 
-(p1a | p2a | p3a) / (p1b | p2b | p3b)
+(p1a | p3a | p2a ) / (p1b | p3b | p2b )
 ```
 
 Additionally, the most appropriate position adjustment can depend on the type of plot and be a little finicky. Look at the two series of plots depicted in @fig-rightposition. One is a `geom_text_sample()` showing the true/false outcome of a binomial random variable, while the other is a `geom_tile_sample()` where the colours are mapped to a normal random variable. The variance in the random variables decrease as the plots move from left to right. We can see that transparency works quite well for text, although anecdotally, position adjustments such as jitter can make the text easier/harder to read if there is any overlapping, regardless of the variance in the random variables. Additionally, colours fare better with jitter or a subdivision of the area as the `position = identity_dodge` shows in the tile plots. Managing colour with transparency can lead to an unreadable dark blob. Even though colours that cannot be matched to the colour scale would indicate high variance and colour mixing through layering, it is likely to cause trust issues with users if they cannot see the full sample. This conflict can cause problems when we have multiple sources of uncertainty, and we cannot always select the best position adjustment for each, although the plot generated will always be a correct reflection of the uncertainty, even it can produce rather ugly plots. It would be interested to do a perceptual experiment to investigate which aesthetics are suited to which position adjustments so we have a more concrete idea of when to use what, but that is well beyond the scope of this paper.  
 
-```{r rightposition, fig.width=7, fig.height=7, fig.align='center'}
+```{r rightposition, fig.height=12, fig.align='center'}
 #| label: fig-rightposition
 #| fig-cap: "Selecting the right positions"
 
@@ -461,7 +478,7 @@ This brings us to our last point, which is that we are not sure jitter is a good
 ## Uncertainty visualisation in the Grammar of Graphics
 Combining all these things together, we get a reliable uncertainty visualisation system that can be seamlessly integrated into the `ggplot2`, the existing implementation of the Grammar of Graphics. When introducing `ggplot2` and discussing the surprising number of plots that can be generated within the ggplot2 system, @ggplot2 showed that a pie chart is simply a bar chart with a polar co-ordinate transformation. Properly integrating uncertainty into the grammar of graphics means we do not need to sacrifice the flexibility that comes from this formalisation. @fig-pie-bar shows the original pie, bullseye, bar, and Coxcomb plot with a dodge or a transparency position adjustment for the re-sampling. We can see that `ggdibbler` builds upon the flexible layered grammar of graphics implemented in `ggplot2` by allowing uncertainty to be mapped to any variable regardless of the transformations in scale or coordinate system. Zero limitations are placed the existing framework.
   
-```{r}
+```{r pie-bar,  fig.height=10}
 #| label: fig-pie-bar
 #| fig-cap: "The polar co-ordinate transformation from the Layered Grammar of Graphics paper, with either a dodge or transparency position adjustment."
 
@@ -518,7 +535,8 @@ p11 <- p8 + coord_polar (theta="x")
 # Uncertain - alpha
 p12 <- p9 + coord_polar (theta="x")
 
-(p1 | p4 | p7 | p10) / (p2 | p5 | p8 | p11) / (p3 | p6 | p9 | p12)
+# (p1 | p4 | p7 | p10) / (p2 | p5 | p8 | p11) / (p3 | p6 | p9 | p12)
+(p1 | p2 | p3 ) / (p4 | p5 | p6 )
 ```
 
 

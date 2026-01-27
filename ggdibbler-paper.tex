@@ -167,7 +167,7 @@
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\date{January 26, 2026}
+\date{January 27, 2026}
 \title{\bf A Functional Framework for Uncertainty Visualisation}
 \author{
 Harriet Mason\\
@@ -191,14 +191,6 @@ Something something ggdibbler.
 \newpage
 \spacingset{1.9} % DON'T change the spacing!
 
-
-\section{Current gaps to mention}\label{current-gaps-to-mention}
-
-\begin{itemize}
-\tightlist
-\item
-  Should mention ggplot is the limiting plot for all ggdibbler plots
-\end{itemize}
 
 \section{Introduction}\label{introduction}
 
@@ -341,6 +333,12 @@ system of emergent aesthetics that the approach reveals.
 \subsection{Desirable properties of uncertainty
 visualisations}\label{desirable-properties-of-uncertainty-visualisations}
 
+\begin{itemize}
+\tightlist
+\item
+  Should mention ggplot is the limiting plot for all ggdibbler plots
+\end{itemize}
+
 How should a graphical system behave when it is fed a distribution as
 input? It is not entirely obvious from the outset, as uncertianty plays
 two roles in our analysis, and the more you look at it, the more
@@ -432,7 +430,7 @@ the randomness of each individual point, \(V(X)\).
 
 \centering{
 
-\includegraphics{ggdibbler-paper_files/figure-pdf/fig-dist-example-1.pdf}
+\includegraphics{ggdibbler-paper_files/figure-pdf/fig-dist-example-1.png}
 
 }
 
@@ -584,7 +582,7 @@ is visibly closer to \(+inf\) than any of the numbers inbetween.
 
 \centering{
 
-\includegraphics{ggdibbler-paper_files/figure-pdf/fig-circle-line-1.pdf}
+\includegraphics{ggdibbler-paper_files/figure-pdf/fig-circle-line-1.png}
 
 }
 
@@ -625,7 +623,7 @@ argument increases (a scatter plot of uniform distributed values).
 
 \centering{
 
-\includegraphics{ggdibbler-paper_files/figure-pdf/fig-correct-times-1.pdf}
+\includegraphics{ggdibbler-paper_files/figure-pdf/fig-correct-times-1.png}
 
 }
 
@@ -680,7 +678,7 @@ at a time through the visualisation pipeline.
 
 \centering{
 
-\includegraphics{ggdibbler-paper_files/figure-pdf/fig-grouping-need-1.pdf}
+\includegraphics{ggdibbler-paper_files/figure-pdf/fig-grouping-need-1.png}
 
 }
 
@@ -692,12 +690,17 @@ grouping on the statistic of the plot. We can see}
 \subsection{Maintaing continuous mapping theorem with position
 adjustments}\label{maintaing-continuous-mapping-theorem-with-position-adjustments}
 
-Now that we have a way to reliably create samples, we have a different
-visualisation problem, a big data problem. Since we have just resampled
-over and over, we likely have a lot of over plotting, and \texttt{times}
-as much data as was in the original plot. All this data needs to be
-visible and equally weighted for it to effectively convey the
-distribution at its limit.
+\begin{itemize}
+\tightlist
+\item
+  Mention between and within position adjustments Now that we have a way
+  to reliably create samples, we have a different visualisation problem,
+  a big data problem. Since we have just resampled over and over, we
+  likely have a lot of over plotting, and \texttt{times} as much data as
+  was in the original plot. All this data needs to be visible and
+  equally weighted for it to effectively convey the distribution at its
+  limit.
+\end{itemize}
 
 Since we have effectively boiled uncertainty visualisation down to a big
 data problem, we can leverage big data solutions to fix it. Common
@@ -709,7 +712,7 @@ make ample use of them here.
 
 \centering{
 
-\includegraphics{ggdibbler-paper_files/figure-pdf/fig-positions-1.pdf}
+\includegraphics{ggdibbler-paper_files/figure-pdf/fig-positions-1.png}
 
 }
 
@@ -778,7 +781,7 @@ original plot has position adjustments.
 
 \centering{
 
-\includegraphics{ggdibbler-paper_files/figure-pdf/fig-catdog-1.pdf}
+\includegraphics{ggdibbler-paper_files/figure-pdf/fig-catdog-1.png}
 
 }
 
@@ -822,7 +825,7 @@ Warning in geom_tile(aes(fill = z0), times = 30): Ignoring unknown parameters:
 
 \centering{
 
-\includegraphics{ggdibbler-paper_files/figure-pdf/fig-rightposition-1.pdf}
+\includegraphics{ggdibbler-paper_files/figure-pdf/fig-rightposition-1.png}
 
 }
 
@@ -865,7 +868,7 @@ placed the existing framework.
 
 \centering{
 
-\includegraphics{ggdibbler-paper_files/figure-pdf/fig-pie-bar-1.pdf}
+\includegraphics{ggdibbler-paper_files/figure-pdf/fig-pie-bar-1.png}
 
 }
 
@@ -1191,7 +1194,7 @@ approaches, and other authors have had difficulty adding it back in post
 
 \centering{
 
-\includegraphics{ggdibbler-paper_files/figure-pdf/fig-fuzzy-blur-1.pdf}
+\includegraphics{ggdibbler-paper_files/figure-pdf/fig-fuzzy-blur-1.png}
 
 }
 
@@ -1310,7 +1313,31 @@ continuous mapping theorem, intuitive interpretations of aesthetics in
 plots, and signal suppression, all align to suggest the same system of
 aesthetic mappings; emergent aesthetics.
 
-\section{Applications \& Edge Cases}\label{applications-edge-cases}
+\section{The flexibility of the system in
+action}\label{the-flexibility-of-the-system-in-action}
+
+\subsection{Assumption of
+independence}\label{assumption-of-independence}
+
+For the resampling to work, we either need a joint distribution, or an
+assumption of independence. While we can (and will) expand
+\texttt{ggdibbler} to accept joint distributions without any changes to
+our current theoretical model, currently we assume independence between
+each cell of the table. While this may seem restrictive, it is not, as
+any relationship that is not independent can be explained with a model.
+For example, autocorrelation can be described using a simple
+\(y_t = \alpha y_{t-1} + \epsilon\) where
+\(\epsilon \sim N(\mu, \sigma^2)\), the only random part is in the
+\(\epsilon\). Similar models can be built with spatial correlation, or
+other types of variable relationships. Additionally, we can represent
+the variables as an empirical sample, and enforce the draw ID to match
+across the samples.
+
+\begin{itemize}
+\tightlist
+\item
+  Have examples of these solutions
+\end{itemize}
 
 \subsection{Abstract plots}\label{abstract-plots}
 
@@ -1351,7 +1378,7 @@ Using "stress" as default layout
 
 \centering{
 
-\includegraphics{ggdibbler-paper_files/figure-pdf/fig-graph-example-1.pdf}
+\includegraphics{ggdibbler-paper_files/figure-pdf/fig-graph-example-1.png}
 
 }
 
@@ -1413,15 +1440,6 @@ uncertainty that are ``impossible to quantify'' due to multiple layers.
 Since all uncertainty, no matter how abstract, must be represented as a
 random variable to be quantified \citep{Mason2024}, these types of
 uncertainty should either be quantified, or ignored.
-
-\subsection{Assumption of
-independence}\label{assumption-of-independence}
-
-\begin{itemize}
-\tightlist
-\item
-  Mention how it doesn't actually hurt the work
-\end{itemize}
 
 \section{Future research questions}\label{future-research-questions}
 
