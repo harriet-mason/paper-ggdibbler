@@ -31,7 +31,25 @@ Uncertainty plays an unusual role in statistics that can make it difficult to wo
 #### Distributions are both necessary and sufficient for uncertainty visualisation
 
 ### Bayesian vs Frequentist sample?
-###  Dists of Dists
+###  Dists of Dists (Check if it can be moved to dist section of paper)
+Carrying uncertainty through multiple layers
+-   note what can/cant be nested
+    -   e.g. climate change scenario and forecast uncertainty
+    -   two unrelated estimates *cannot* be nested (it doesn't make sense)
+    -   Nesting becomes unecessary with convolution, unless you want to hold onto the uncertainty. Technically, anything that is nested should also be able to be calculated through convolution.
+
+- this makes visualisation an incredibly powerful tool for quantifying uncertainty.
+-  It is far easier to hold onto uncertainty at every step than to try and reintroduce it at the very end
+-  concepts like nested positions natrually flow on from this nested object type problem
+- speiglehatter comment about how hard it is to quantify uncertainty to the last layer
+-   this is a potential solution for that
+-   you can combine a bunch of uncertain values and take inference from signal suppression
+-   we use visual statistics to implicitly calculate values that are difficult to calculate theoretically
+-   different levels of uncertainty can be hard to quantify, especially in a final statistic
+-   by sampling each value at n, we can do visual interence to see the impact on the final plot
+
+These divisions create @Thomson2005 discussed the problem of multiple times of uncertainty and suggested mapping each type of uncertainty (such as accuracy, precision, credibility, etc) separetely and then have the analyst combine them in their head. To map each of these variables separately suggests that each level of uncertainty is somehow its own variable. While this is possible, and relevant if 
+
 If you are already confused by this distinction, it is about to get worse for you, because these can technically be performed at the same time. This can occur is a scenario that covers many cases that researchers will consider to be too uncertain to quantify, something called "deep uncertainty" by @Hadjimichael2024. These abstract uncertainties can include abstract concepts like expert disagreement, the credibility of a source [@Thomson2005], forecaster confidence [@Padilla2021], or alternative decisions that could have been made in the analysis [@Kale2019] (something that frequently see visualised in climate scenario uncertainty). If the authors are willing to quantify them, these cases can almost always be covered by distributions of distributions, and can lead to a `ggdibbler` version of a `ggdist` plot. Note that we cannot have a `ggdist` version of a `ggdibbler` chart.Lets look at two examples of this to see what we mean. 
 
 @fig-dibble-dist displays two distributions of distributions.
