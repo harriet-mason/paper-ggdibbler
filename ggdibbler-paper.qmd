@@ -711,7 +711,13 @@ Another problem with top-down mapping is the common issues that arrise with mapp
 
 What does all this mean? Well, it means that our three goals of uncertainty visualisation fundamentally align. A plot that follows continuous mapping theorem, intuitive interpretations of aesthetics in plots, and signal suppression, all align to suggest the same system of aesthetic mappings; emergent aesthetics.
 
-## Applications & Edge Cases
+## The flexibility of the system in action
+### Assumption of independence
+For the resampling to work, we either need a joint distribution, or an assumption of independence. While we can (and will) expand `ggdibbler` to accept joint distributions without any changes to our current theoretical model, currently we assume independence between each cell of the table. While this may seem restrictive, it is not, as any relationship that is not independent can be explained with a model. For example, autocorrelation can be described using a simple $y_t = \alpha y_{t-1} + \epsilon$ where $\epsilon \sim N(\mu, \sigma^2)$, the only random part is in the $\epsilon$. Similar models can be built with spatial correlation, or other types of variable relationships. 
+Additionally, we can represent the variables as an empirical sample, and enforce the draw ID to match across the samples.
+
+- Have examples of these solutions
+
 
 ### Abstract plots
 
@@ -830,8 +836,6 @@ s = st_sf(a=3:4, g)
 
 
 
-### Assumption of independence
-- Mention how it doesn't actually hurt the work
 
 
 
