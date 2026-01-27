@@ -297,6 +297,7 @@ p2 + p3
 
 ### Maintaing continuous mapping theorem with position adjustments
 - Mention between and within position adjustments
+
 Now that we have a way to reliably create samples, we have a different visualisation problem, a big data problem. Since we have just resampled over and over, we likely have a lot of over plotting, and `times` as much data as was in the original plot. All this data needs to be visible and equally weighted for it to effectively convey the distribution at its limit. 
 
 Since we have effectively boiled uncertainty visualisation down to a big data problem, we can leverage big data solutions to fix it. Common solutions to overplotting are transparency or position adjustments (aka collision modifiers) [@Cook2016; @ggplot2; @Leland2005] and we will make ample use of them here. 
