@@ -493,6 +493,27 @@ This brings us to our last point, which is that we are not sure jitter is a good
 
 
 ## Uncertainty visualisation in the Grammar of Graphics
+It is one thing to describe all the functions that would allow us to create a flexible uncertainty visualisation system for EDA, it is another thing enriely to properly formalise it in the Grammar of Graphics. While the Grammar of Graphics is supposed to be an orthogonal system, it is not always clear where new elements should be implemented, and in practice elements of the grammar regularly bump up against each other. There are three locations we can transform our variables; we can transform the variables themselves, transform the scales, or transform the coordinate system. @Leland2005 argues that these transformations are all slightly different, as a variable/scale transformation is on the data itself, while a coordinate transformation is on the geometric object. The intimate melding of geometric objects and statistics leaves these boundaries fuzzy, if not devoid of meaning. In developing interactive visualisation systems, @Bartonicek2025 argued that statistics and the geometries we used to display them are not nearly as distinct as we would like to think, an issue we have repeated run into in developing this uncertainty visualisation system. As @Wickham2011 noted, both probability and geometry are rooted in measure theory, which implies there is likely an underlying mechanism that would make for a more elegant connection between the two. This problem is well beyond the scope of this paper, but it is something that comes up again in our section on emergent aesthetics.
+
+If we want to try and describe both the `ggdist` system, as well as the `ggdibbler` system in the grammar of graphics, how should we do it?  The "correct" method depends on what we think a "distribution" truly is. There are three stages we could change our distribution from a theoretical concept to data that can be visualised:
+
+- Data: We can consider a distribution a fundamental case of an abstract "object" being fed into our object orientated visualisation system, an explicit case mentioned by @Leland2005. 
+- Scale: We can consider our distrbution representation to be a mapping of the abstract "distribution" space to the concrete data space, and therefore it is simply a mapping function that should be handled by the scale.
+- Statistic: We can consider the way we represent a distribution (e.g. as a sample, mean, quantile, etc) to be our "distribution" level statistics, and have a `stat = distribution.general` statistic, where the distribution and general plot statistic are chained together.
+
+@Kay2023 takes the "chained statistic" route, but doing so required him to change the name of common aesthetics (e.g. `x` becomes `xdist`) as scales are not well defined for random variable objects. This is not a problem for `ggplot2`, which implements the scale system twice, once before and once after the statistics. We will take a similar approach, however we do not want to change the name of the aesthetic as we want to enforce the idea that the visual is *identical* it is only the input that has changed. Doing this requires us to define a scale for a random variable, which we establish as 
+
+
+
+
+Similar overlaps occur between the stat, scale and coordinate steps when applying a concept such as a log scale. All applying the log scale at all three locations produce a similar plot, so it is difficult to work out where such a transformation should be applied.
+
+*The Grammar of Graphics* is the fundamental building blocks of the information in a graphic, and it allows a plot to be considered a statistic [@Vanderplas2020]. The process for summarising the information in a plot using *The Grammar of Graphics* is depicted in (drawing) [@Leland2005]. Unfortunately, *The Grammar of Graphics* is a neat framework, but it is often unclear how it should manage distributional inputs.
+
+- Maybe discuss how existing visualisations can all be described using Kays frameowork
+
+
+
 Combining all these things together, we get a reliable uncertainty visualisation system that can be seamlessly integrated into the `ggplot2`, the existing implementation of the Grammar of Graphics. When introducing `ggplot2` and discussing the surprising number of plots that can be generated within the ggplot2 system, @ggplot2 showed that a pie chart is simply a bar chart with a polar co-ordinate transformation. Properly integrating uncertainty into the grammar of graphics means we do not need to sacrifice the flexibility that comes from this formalisation. @fig-pie-bar shows the original pie, bullseye, bar, and Coxcomb plot with a dodge or a transparency position adjustment for the re-sampling. We can see that `ggdibbler` builds upon the flexible layered grammar of graphics implemented in `ggplot2` by allowing uncertainty to be mapped to any variable regardless of the transformations in scale or coordinate system. Zero limitations are placed the existing framework.
   
 ```{r pie-bar,  fig.height=10}
@@ -575,23 +596,6 @@ Being able to show the distinction between the two apporaches in an example is o
 
 
 - Maybe think about where it would fit when "all" the distribution grammar stuff is in (including Matt's stuff)
-
-While the grammar of graphics provides a set of layers that define a visualisation, each element of the framework is not as distinct as we would like it to be, and in practice often bump up against each other. For this reason, it is not always obvious where in the grammar a new concept should be implemented. Lets look a this problem with a simple concept, we want to allow for random variable inputs that will be visualised as a sample of outcomes. How should this fit into the grammar of graphics? Here are a few different approaches
-
-1) We consider a distribution to be a type of data that is managed in the data layer and take the sample before feeding through the rest of the grammar.
-2) Instead of generating the sample at the data level, we consider our "object" to be distributions, and part of our "scaling" function from the distribution domain to the mapped range includes taking a sample from the
-3)  Instead of generating the same at the scale stage, we scale each random variable by its data domain (to get the mapping) and instead generate our sample at the statistic stage. We consider a sample to be a representative "statistic" of a distribution, separate from the statistic of the plot, so we chain our "distribution" statistic and our "plot" statistic together to make the statistic for our distributional output.
-    - Convolution then sample?
-
-By the statistic stage, we need to have a represetnation of the sample, as we cannot
-
-- Not a problem special to uncertainty. ggplot2 paper mentions scale, stat, and coord could all theoretically house a log transformation
-
-Similar overlaps occur between the stat, scale and coordinate steps when applying a concept such as a log scale. All applying the log scale at all three locations produce a similar plot, so it is difficult to work out where such a transformation should be applied.
-
-*The Grammar of Graphics* is the fundamental building blocks of the information in a graphic, and it allows a plot to be considered a statistic [@Vanderplas2020]. The process for summarising the information in a plot using *The Grammar of Graphics* is depicted in (drawing) [@Leland2005]. Unfortunately, *The Grammar of Graphics* is a neat framework, but it is often unclear how it should manage distributional inputs.
-
-- Maybe discuss how existing visualisations can all be described using Kays frameowork
 
 
 
