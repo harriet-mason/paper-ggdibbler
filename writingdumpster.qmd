@@ -559,3 +559,120 @@ ggplot(point_df) +
   scale_y_continuous_distribution(limits = c(-10, 10))
 ```
 
+## Applications
+### Working around the assumption of independence
+For the resampling to work, we either need a joint distribution, or an assumption of independence. While we can (and will) expand `ggdibbler` to accept joint distributions without any changes to our current theoretical model, currently we assume independence between each cell of the table. While this may seem restrictive, it is not, as any relationship that is not independent can be explained with a model. For example, autocorrelation can be described using a simple $y_t = \alpha y_{t-1} + \epsilon$ where $\epsilon \sim N(\mu, \sigma^2)$, the only random part is in the $\epsilon$. Similar models can be built with spatial correlation, or other types of variable relationships. 
+Additionally, we can represent the variables as an empirical sample, and enforce the draw ID to match across the samples.
+
+- Have examples of these solutions
+
+
+### Abstract plots
+
+To see this process more closely, lets look at a more abstract example, a visualisation of a network.
+
+@fig-graph-example shows three same graph network with uncertainty in the edges (i.e. uncertainty in what node each edge connects to). All the graphs are made with the same resampling and position adjustment approach that defines `ggdibber`. The only thing that differentiates the plots is in the position adjustment. The first plot manages overplotting using transparency. Therefore, edges that are less probable, and therefore sampled less often, are fainter and harder to see. Low probability edges have implicitly been mapped to transparency by setting a constant low transparency across all draws of the graph. The second network managed the over plotting with a dodge (or as `ggraph` calls it, a parallel edge). This places overlapping lines side by side, which appears as a the thickness of an individual line when we reduce the gap between the edges down to zero. This causes the low probability edges to be thinner due to infrequent outcomes, and high probability edges to be thicker due to frequent outcomes. The third plot does both. It is important to note that this thickness and transparency also implicitly perform signal suppression. More transparent and thinner lines are harder to see. What if we combine both of these approaches? We can apply both transparency *and* a jitter to the lines, which will multiply both effects. This seems to create the aesthetic commonly refereed to as "fuzziness" in the uncertainty visualisation literature where darkness and thickness are combined to make more unlikely objects harder to see.
+
+```{r, graph-example}
+#| label: fig-graph-example
+#| fig-cap: "graph plots"
+
+set.seed(10)
+# made data with uncertain edges
+uncertain_edges <- tibble::tibble(from = sample(5, 20, TRUE),
+                    to = sample(5, 20, TRUE),
+                    weight = runif(20)) |>
+  dplyr::group_by(from, to) |>
+  dplyr::mutate(to = distributional::dist_sample(list(sample(seq(from=max(1,to-1), 
+                                                 to = min(to+1, 5)), 
+                                      replace = TRUE)))) |>
+  ungroup()
+
+# convert to graph data
+graph_sample <- uncertain_edges |>
+  sample_expand(times=50) |>
+  as_tbl_graph()
+
+# make visualisations
+jitter = position_jitter(width=0.01, height=0.01)
+
+p1 <- ggraph(graph_sample, weights = weight) + 
+  geom_edge_link(aes(group=drawID), alpha=0.005,
+                 linewidth=2) + 
+  geom_node_point()
+p2 <- ggraph(graph_sample, weights = weight) + 
+  geom_edge_parallel0(aes(group=drawID),
+                      sep = unit(0.03, "mm"), linewidth=0.1) + 
+  geom_node_point(size=10)
+p3 <- ggraph(graph_sample, weights = weight) + 
+  geom_edge_link(aes(group=drawID), position=jitter, alpha=0.1, 
+                 linewidth=0.05) + 
+  geom_node_point(size=5)
+
+p1 + p2 + p3
+
+```
+
+### A subset of uncertainty visualisations
+You might look at this formalisation and think it does not apply to your uncertainty graphic, but alas, it does.
+
+- Inherent ordering due to underlying object ordering (mention ordinal scale in factors vs characters)
+
+- Have cases of weird uncertainty objects
+  - SF objects
+  - distributions of distributions 
+
+Visualisations to replicate
+- [@Zhang2022] rectangle plot, cross plot, segment and dandelion plots for interval data 
+- [@McNutt2020] One of their techniques to identify "visual mirages" involves bootstraping the data that generates the plot to create 100 new bar charts, overlaying each bar chart at low opacity to show large “fuzzy“ bands that show the chart values are not robust to resampling. 
+- [@Kay2023] Goes through a bunch of density alternatives that ggdibbler would probably not be able to make (unless it was through great difficulty)
+- [@Kay2023] A non-linear scale transformation is applied, you will get incorrect densities. (I suspect this is a problem that is avoided with emergent aesthetics. It could also be a scale problem, work out what causes it and discuss in ggdibbler GOG section)
+- [@Kay2023] Issue #19: automaticall detect discrete theoretical distributions and render them correctly as histograms. Implemented a feature where histograms of discrete theoretical distributions show a steped version of their probability mass function (ggdibble kind of automatically does this)
+- [@McNutt2020] makes similar visalisations with the bar charts
+- [@Hadjimichael2024] Give scatter plots, transit maps, contour plots, and parallel coordinate plots as examples of the visualisation they use and need to have uncertainty used with.
+
+There are a handful of cases where authors argue for conceptualisations of uncertainty that
+- Deep uncertainty
+
+
+This system is relatively straight forward as an idea and , but we have found it highlights some issues
+There is frequent discussion of types of uncertainty that are "impossible to quantify" due to multiple layers. 
+
+Since all uncertainty, no matter how abstract, must be represented as a random variable to be quantified [@Mason2024], these types of uncertainty should either be quantified, or ignored.
+
+ 
+
+```{r}
+#| eval: false
+#| label: fig-sf-example
+#| fig-cap: "Three examples that show the object versatility of the distributional input. We plot an SF object with (a) uncertainty in position, (b) uncertainty in attribute measurement, and (c) uncertainty in both position and attribute measurement."
+
+# Make Data
+# Make deterministic SF object with attribute
+nrows <- 10
+geometry = st_sfc(lapply(1:nrows, function(x) st_geometrycollection()))
+df <- st_sf(id = 1:nrows, geometry = geometry)
+g = st_sfc(st_point(1:2), st_point(3:4))
+s = st_sf(a=3:4, g)
+
+# Mutate random SF object with random attribute
+
+
+
+
+# Plot
+# Randomness in SF object
+
+
+# Randomness in Measurement
+
+
+# Randomness in Both
+## Plot Separately
+
+## Plot Together
+
+```
+
+
+
