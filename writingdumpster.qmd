@@ -5,6 +5,27 @@ format: html
 ---
 
 # Unused Citation Notes
+
+
+
+- [@Thomson2005] Says that uncertainty itself might be a function of time or location or the collection method (e.g. temp sensor that is only reliable for a certain period of time)- collecting, processing, analysis, and dissemination of information can all add uncertainty to the quality/accuracy
+
+- [@geointerviews] Discuss non-quantitative forms of uncertainty (e.g. Some work has used icons to represent redefined categorical uncertainty), although acknowledges creating such categories may be artificial
+
+
+- [@Kay2023] Slabs have a subscale for thickness (related to nested positioning). 
+- [@Kay2023] issue #83 has a discussion about mapping to xdist or x aesthetic. mention new distribution subtype of x and y scales. Says distributions cannot easily be treated as subtypes of position scales because distributions themselves have subtypes of continuous and discrete. Ended up using xdist and ydist. Makes it easier to mix distributional and non-distributional objects along the same positional scale 
+
+- [@ggplot2] Grammar not strong when describing product plots. They can be constructed with the grammar, but it gives no insight into their underlying structure, or how we can create new, useful. variations. It may be fruitful to describe “subgrammars“ for particular families of plots
+- [@ggplot2] Building on the grammar of graphics, ggplot2 is an open source implementation of the grammar of graphics, for R.
+- [@ggplot2] Proposes an alternative polymerization of building up a graphic from multiple layers of data
+- [@ggplot2] Differs from Wilkinsons in its arrangeent of the components, development of higherarch of defaults, also embeded in another programming language.
+- (why we decided to do samples as early as possible) [@ggplot2] Many statistical operations have not been derived for non-carteisian coordinates and so we use cartesian coordinates for calculations, which, while not strictly correct will normally be a fairly close approximation.
+- [@ggplot2] By relying on other tools in R, ggplot2 does not need three elements of Wilkinson’s grammar: Data, Trans, and the algebra. Data is no longer needed because data are stored as R data frames, they do not need to be described as part of the graphic.
+- [@ggplot2] (similar to problem of how to express sample). Three ways to transform values in ggplot2, transforming the data, transforming the scales, or transforming the coordinate system
+- [@Kay2023] “ggdist unifies a variety of uncertainty visualisation types through the lense of distributional visualisation, allowing functions of distributions to be mapped directly to visual channels”. ggdist aims to be (1) a coherrent extension to the grammar of graphics and (2) an implementation of a particular formalism for describing uncertainty visualisations, mapping of functions of distributions (e.g. density, CDF, quantiles) onto aesthetics (height, colour, opacity). Suggests instead to represent intervals as properties of distributions allowing both simple and complex cases.  "Imagine we represent an uncertain value generically as a distribution or random variable. We then may be interested in other functions of the distributions, including the CDF, the density, the quantile functions, etc. Given these functions, we can generate a variety of uncertainty representations, including but not limited to density plots and intervals." “Many useful uncertainty visualisations can be created through the whole suite of distributional functions”. (ggdibbler expands this idea to the signal/noise paradime)
+- [@Kay2023] “Also has the nice grammar-of-graphics-ish property of mapping the mass onto the width of the line, instead of creating two explicit, separate layers”. “Most grammar of graphics implementations support density plots, but these are typically designed only for sample based representations: they calculate a kernel density estimate from a sample and allow this to be visualised”
+
 - (for commenting on within vs between position adjustments) [@compsci_lineup] (for positing inside vs outside, this vs lineup) Try to evaluate the statistical significance of a plot using a null generation method similar to a lineup but with the null generated inside the plot using Guassian priors. Compare values to hypothesis test equivalent
 - @Pu2020 discusses the scale issue in geom_density, where the statistic is calculated within each subgroup and then the position assumes equal numbers. This is a problem when the values should add up to the same scale, which creates problems in the ggplot2 scale. For dibbling, this assumption of equality doesn't matter as every draw *should* be considered equal. Any desire for weighting should be expressed in the probabilities themselves.
 - @[Zhang2022] Propse two visualisation methods, segment and dandelion plots that offer more information than the existing methods as a new way to conduct EDA with interval variables (“propose two new plots for EDIA”). They specify it's need as you can only see "correlation in center" and not "correlation in range". Seems like a signal vs noise problem. Variance (in this case range) is a different variable in this case. Unclear why you wouldn't just do a scatter plot of the ranges.
@@ -98,8 +119,121 @@ Now, a list of examples is helpful, but not exactly sufficient to describe the g
 
 # Misc removed sections
 # random notes
+- Quantification is orthogonal to certainty. You do not need to be certain about something to quantify it. I can estimate the height of my child as U(0,1000cm). If quantifying uncertainty within the range of all known possible heights makes you uncomfortable, maybe a career in data analysis isn't for you. The nature of random variables mean that that doing it correctly means sometimes getting it wrong. 
+- Even a complete lack of knowledge can be represented as a distribution as an "uninformative prior" (although how "uninformative" a prior can be is up for debate)
+-  Go though types of uncertainties expressed in several taxonomies and show they can be expressed using a distribution
+- Do bias/variance break down of them all?
+
 - z axis is captured when we plot geometries on top of one another - Random vs deterministic position 
 
+# random paragraphs
+Similar overlaps occur between the stat, scale and coordinate steps when applying a concept such as a log scale. All applying the log scale at all three locations produce a similar plot, so it is difficult to work out where such a transformation should be applied. 
+
+*The Grammar of Graphics* is the fundamental building blocks of the information in a graphic, and it allows a plot to be considered a statistic [@Vanderplas2020]. The process for summarising the information in a plot using *The Grammar of Graphics* is depicted in (drawing) [@Leland2005]. Unfortunately, *The Grammar of Graphics* is a neat framework, but it is often unclear how it should manage distributional inputs.
+
+Combining all these things together, we get a reliable uncertainty visualisation system that can be seamlessly integrated into the `ggplot2`, the existing implementation of the Grammar of Graphics. When introducing `ggplot2` and discussing the surprising number of plots that can be generated within the ggplot2 system, @ggplot2 showed that a pie chart is simply a bar chart with a polar co-ordinate transformation. Properly integrating uncertainty into the grammar of graphics means we do not need to sacrifice the flexibility that comes from this formalisation. @fig-pie-bar shows the original pie, bullseye, bar, and Coxcomb plot with a dodge or a transparency position adjustment for the re-sampling. We can see that `ggdibbler` builds upon the flexible layered grammar of graphics implemented in `ggplot2` by allowing uncertainty to be mapped to any variable regardless of the transformations in scale or coordinate system. Zero limitations are placed the existing framework.
+  
+```{r pie-bar,  fig.height=10}
+#| label: fig-pie-bar
+#| fig-cap: "The polar co-ordinate transformation from the Layered Grammar of Graphics paper, with either a dodge or transparency position adjustment."
+
+# Tile Plot
+# Normal
+pa <- ggplot(smaller_diamonds, aes(x = "", fill=clarity)) + 
+  geom_bar(width = 1)
+# Uncertain - dodge
+pb <- ggplot(smaller_uncertain_diamonds ,aes(x = "", fill = clarity)) + 
+  geom_bar_sample(width = 1, times = 100) +
+  scale_fill_viridis_d()
+# Uncertain - alpha
+pc <- ggplot(smaller_uncertain_diamonds ,aes(x = "", fill = clarity)) + 
+  geom_bar_sample(width = 1, alpha=0.05,
+                  times = 100, position = "stack_identity") +
+  scale_fill_viridis_d()
+
+# Pie Chart
+# Normal
+p1 <- pa + coord_polar (theta="y")
+# Uncertain - dodge
+p2 <- pb + coord_polar (theta="y")
+# Uncertain - alpha
+p3 <- pc + coord_polar (theta="y")
+
+# Bullseye plot
+# Normal
+p4 <- pa + coord_polar (theta="x")
+# Uncertain - dodge
+p5 <- pb + coord_polar (theta="x")
+# Uncertain - alpha
+p6 <- pc + coord_polar (theta="x")
+
+# Bar chart
+# Tile Plot
+# Normal
+p7 <- ggplot(smaller_diamonds, aes(x = clarity, fill=clarity)) + 
+  geom_bar(width = 1)
+# Uncertain - dodge
+p8 <- ggplot(smaller_uncertain_diamonds, aes(x = clarity)) + 
+  geom_bar_sample(aes(fill= after_stat(x)), times = 100, width = 1) +
+  scale_fill_viridis_c()
+# Uncertain - alpha
+p9 <- ggplot(smaller_uncertain_diamonds, aes(x = clarity)) + 
+  geom_bar_sample(aes(fill= after_stat(x)), alpha=0.05, width = 1,
+                  times = 100, position = "stack_identity") +
+  scale_fill_viridis_c()
+
+# Coxcomb plot
+# Normal
+p10 <- p7 + coord_polar (theta="x")
+# Uncertain - dodge
+p11 <- p8 + coord_polar (theta="x")
+# Uncertain - alpha
+p12 <- p9 + coord_polar (theta="x")
+
+# (p1 | p4 | p7 | p10) / (p2 | p5 | p8 | p11) / (p3 | p6 | p9 | p12)
+(p1 | p2 | p3 ) / (p4 | p5 | p6 )
+```
+
+
+
+```{r}
+#| eval: false
+
+# try and see if I can replicate ggdist plots on main page
+library(ggdibbler)
+library(ggplot2)
+library(distributional)
+# discrete and continuous distribution
+# dist_bernouli(10,0.5)
+# dist_normal(5 , sqrt(0.25))
+
+ggplot() + 
+  geom_point_sample(aes(x = dist_normal(5 , sqrt(0.25))), 
+                    y = 0, times=100)
+
+# gradient continuous
+ggplot() + 
+  geom_rect_sample(aes(x = dist_normal(5 , sqrt(0.25))), height = 1,
+                   width = 0.2, y = 0, times=500, alpha=1/500) +
+  theme_void()
+
+# gradient discrete
+ggplot() + 
+  geom_rect_sample(aes(x = dist_binomial(10,0.5)), height = 1,
+                   width = 1, y = 0, times=500, alpha=1/500) +
+  theme_void()
+
+# histogram
+ggplot() + 
+  geom_bar_sample(aes(x = dist_binomial(10,0.5)), width = 1,
+                    y = 0, times=1000, position = "stack")+
+  theme_void()
+
+```
+
+
+- [@Kay2023] Slabs have a subscale for thickness (related to nested positioning). 
+- [@Kay2023] issue #83 has a discussion about mapping to xdist or x aesthetic. mention new distribution subtype of x and y scales. Says distributions cannot easily be treated as subtypes of position scales because distributions themselves have subtypes of continuous and discrete. Ended up using xdist and ydist. Makes it easier to mix distributional and non-distributional objects along the same positional scale 
 
 # Modelling example
 Let's say we are looking at the `smaller_diamonds` dataset (which is just the `diamonds` dataset from `ggplot2`, but... smaller) and we want to predict the cut using the other variables. We make our fancy shmancy model, and then get a predicted value for each class. Since our output is a prediction, we now have a `cut_true` column, (our ground truth) and a `cut_pred` which is our predicted distribution. 
