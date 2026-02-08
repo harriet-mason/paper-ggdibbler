@@ -204,7 +204,7 @@ To avoid divergence from the original visual function, we must ensure that any c
 
 ![A simplified diagram of the steps required to render a plot, as outlined in the Grammar of Graphics. The steps that require an adjustment for uncertainty visualisation are scales, statistics, and the position adjustment within the geometry. Those steps are highlighted in the diagram. ](drawings/grammar.jpeg){#fig-gog}
 
-### How to add uncertainty
+### Formalising uncertainty
 If we want to try and describe both the `ggdist` system, as well as the `ggdibbler` system in the grammar of graphics, how should we do it?  The "correct" method depends on what we think a "distribution" truly is. 
 
 While the Grammar of Graphics is supposed to be an orthogonal system, it is not always clear where new elements should be implemented, and in practice elements of the grammar regularly bump up against each other. There are three locations we can transform our variables; we can transform the variables themselves, transform the scales, or transform the coordinate system. @Leland2005 argues that these transformations are all slightly different, as a variable/scale transformation is on the data itself, while a coordinate transformation is on the geometric object. The intimate melding of geometric objects and statistics leaves these boundaries fuzzy, if not devoid of meaning. In developing interactive visualisation systems, @Bartonicek2025 argued that statistics and the geometries we used to display them are not nearly as distinct as we would like to think, an issue we have repeated run into in developing this uncertainty visualisation system. As @Wickham2011 noted, both probability and geometry are rooted in measure theory, which implies there is likely an underlying mechanism that would make for a more elegant connection between the two. This problem is well beyond the scope of this paper, but it does imply the grammar of graphics system, while useful, is not "complete" or the most efficient description of statistical graphics. There are three stages we could change our distribution from a theoretical concept to data that can be visualised:
@@ -222,16 +222,16 @@ In the second chapter of the textbook, @Leland2005 goes through the construction
 ### Scaling random variables
 Getting a distribution to the statistics step first requires us to scale it. Scaling a deterministic variable is straight forward, we just translate individual values to their numerical counterpart. Random variables do not have a realised value, so their scaling is not as direct, although can still be easily implemented.
 
-**Definition:** Let $M$ be a mapping from the sample space $P$ to the space of real numbers, $R$. 
+**Definition 2: Random Variable Scales** Let the scale, $M$ be a mapping from the sample space $\Omega$ to the space of real numbers, $R$. Let $P$ be the probability triple $(\Omega, N, P)$. Then $M(P) = (M(\Omega), M(N), P)$
 
-
-$M(.)$ is a mapping function that scales our data from the sample space, $P^m$ to the space of real numbers, $R^m$
-
+This basically means, that when we pass our random variable through a scale function, we are just going to keep it as a random variable, but we will scale the domain of the distribution. An illustration of this process is shown in @fig-scale. Occasionally the random variables will have names, e.g. scaling a binary categorical random variable to [0,1] converts it into a Bernoulli random variable. With this small change, random variables can easily be passed through a graphics scale function.
 
 ![An illustration that highlights the difference between scaling random variables and scaling deterministic variables. Scaling deterministic variables only requires us to map individual values, but scaling a random variable requires us to scale the random variable's domain](drawings/scale.jpeg){#fig-scale}
 
 ### Ensuring flexibility with samples
-![CAPTION](drawings/statistic.jpeg){#fig-stat}
+
+
+![An illustration that shows how we apply statistics to random variables in comparison to deterministic variables. In the case of ggdibbler, we represent out data as a sample, and then split the data on the draw variable to ensure the statistic displayed by the graphic remains the same as the statistic displayed by the plots deterministic counterpart.](drawings/statistic.jpeg){#fig-stat}
 
 Once we have fed a distribution into our visualisation function, we need to identify some way of visualising it. There are many ways of representing a distribution, some more intuitive and informative than others. The system should allow for multiple random variables at once passed to any number of aesthetics, and it should work in every circumstance where a point estimate can currently be used. That is, for the system to be adoped, users must be able to replace any and all point estimates in a graphic with random variables.
 
