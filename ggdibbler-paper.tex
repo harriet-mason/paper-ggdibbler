@@ -624,7 +624,7 @@ Figure~\ref{fig-gog}.
 
 \centering{
 
-\includegraphics{drawings/grammar.jpeg}
+\includegraphics{drawings/grammar2.jpeg}
 
 }
 
@@ -636,7 +636,7 @@ are highlighted in the diagram.}
 
 \end{figure}%
 
-\subsection{How to add uncertainty}\label{how-to-add-uncertainty}
+\subsection{Formalising uncertainty}\label{formalising-uncertainty}
 
 If we want to try and describe both the \texttt{ggdist} system, as well
 as the \texttt{ggdibbler} system in the grammar of graphics, how should
@@ -714,11 +714,19 @@ translate individual values to their numerical counterpart. Random
 variables do not have a realised value, so their scaling is not as
 direct, although can still be easily implemented.
 
-\textbf{Definition:} Let \(M\) be a mapping from the sample space \(P\)
-to the space of real numbers, \(R\).
+\textbf{Definition 2: Random Variable Scales} Let the scale, \(M\) be a
+mapping from the sample space \(\Omega\) to the space of real numbers,
+\(R\). Let \(P\) be the probability triple \((\Omega, N, P)\). Then
+\(M(P) = (M(\Omega), M(N), P)\)
 
-\(M(.)\) is a mapping function that scales our data from the sample
-space, \(P^m\) to the space of real numbers, \(R^m\)
+This basically means, that when we pass our random variable through a
+scale function, we are just going to keep it as a random variable, but
+we will scale the domain of the distribution. An illustration of this
+process is shown in Figure~\ref{fig-scale}. Occasionally the random
+variables will have names, e.g.~scaling a binary categorical random
+variable to {[}0,1{]} converts it into a Bernoulli random variable. With
+this small change, random variables can easily be passed through a
+graphics scale function.
 
 \begin{figure}
 
@@ -747,7 +755,12 @@ samples}\label{ensuring-flexibility-with-samples}
 
 }
 
-\caption{\label{fig-stat}CAPTION}
+\caption{\label{fig-stat}An illustration that shows how we apply
+statistics to random variables in comparison to deterministic variables.
+In the case of ggdibbler, we represent out data as a sample, and then
+split the data on the draw variable to ensure the statistic displayed by
+the graphic remains the same as the statistic displayed by the plots
+deterministic counterpart.}
 
 \end{figure}%
 
@@ -1298,51 +1311,58 @@ flexible as \texttt{ggplot2}, and therefore useful for EDA with
 uncertain data, a goal that has remained elusive to uncertainty
 visualisation for many years.
 
-Even though there are several important contributions made by this
-paper, as with most research, it opens more doors than it closes.
+We have used the continuous mapping theorem to give us a lense under
+which we can evaluate the convergent properties of visual statistics,
+but there far more statistical concepts that could be applied to
+visualisation. For example, bias/variance trade off, statistical
+significance, or other convergent properties would all be interesting
+areas of future research. With all the discussion on convergent
+graphics, we do wonder if all plots with the same limiting visual
+statistic have some underlying computation in common. A curiosity that
+is quite similar to the question of visual uniqueness posed in the
+discussion of a layered grammar of graphics posed by \citet{ggplot2}. We
+do wonder, therefore, if there is a more ``axiomatic'' version of the
+grammar of graphics. In mathematics, all functions can essentially be
+broken down into a basic increment function (something akin to stacking
+in graphics) so we do wonder if a similar principle can be applied to
+plots. This is reminicent of the work done by \citet{Bartonicek2025},
+who also found underlying links between the mathematical functions we
+plot and their visual representations, and noted that identical plots
+objects can be constructed through multiple avenues. We wonder if there
+is a way to design some axioms of statistical graphics that allow us to
+create a completely orthogonal system.
 
-\begin{itemize}
-\tightlist
-\item
-  which position adjustment (x, y, z, time) are best for ``integrating
-  out'' the noise for signal extraction (i.e.~which approach allows our
-  perception to most closely match reality)
-\item
-  Also, which aesthetics work well with each position adjustment? Trying
-  to read text/shapes work well with the alpha adjustment, but then
-  position dodging is good for colour.
-\item
-  related statistical concepts such as sufficient statistics. Proof for
-  the information contained within a graphic.
-\item
-  teasing out primary vs secondary aesthetics and aligning them to
-  mathematical principles - some plots are fed different data but create
-  visually identical limiting plots (e.g.~ggdist vs ggdibbler). Do all
-  plots with the same limiting statistics have something in common?
-\item
-  why is it the position adjustment? What is its mathematical equivalent
-  that allows this?
-\item
-  same with grouping variables. I think it probably has something to do
-  with conditional variance,
-\item
-  on a deeper level there should be some changes to the grammar of
-  graphics. Elements of the grammar bump up against each other
-\item
-  there seem to be some overlap, e.g.~position adjustments and subscales
-  seem to have similar roles in ggdibbler and ggdist.
-\item
-  Test minimum amount of variance required for visual convergence with a
-  perceptual experiment.
-\item
-  This is a natural progression of the idea that the input of an
-  uncertainty visualisation is a random variable. After all, if a
-  visualisation is a function of a random variable, then it should, in
-  of itself, be a random variable with statistical properties, such as
-  convergence, bias, variance, etc.
-\item
-  preference among position adjustments?
-\end{itemize}
+The motivation for a more fundamental building blocks of statistical
+graphics can also be found in our discussion on emergent aesthetics. The
+emergent aesthetics blur the line between the statistics and geometric
+stages of plot building, asking the question when we should explicitly
+map a statistic, versus when we should allow it to emerge through the
+visualisation process. To solve this problem, we would need to start out
+by untangling which aesthetics are primary aesthetics, and which
+aesthetics are emergent aesthetics. We would also need to understand the
+conditions under which each of these aesthetics arise and the position
+adjustments that lead to them.
+
+Position adjustments are an entirely different can of worms. They have
+historically been a somewhat secondary elements to building graphics,
+but this work, alongside the stacking properties of interactive graphics
+discussed by \citet{Bartonicek2025}, show they might be far more
+important to visualisation than the literature implies. It would be
+interesting to see the circumstances under which some positions
+adjustments outperform others. We discussed how text/shape work well
+with alpha, and dodging/subdividing is good for colour, but this is just
+anecdotal observation. A more formal theory on how position adjustments
+change our ability to read a plot is much needed. In this vein, we
+should also identify the minimum level of variance in a plot that is
+required for visual convergence, a concept that is related to the
+concept of ``just noticeable differences'' in the perception community.
+
+All in all, this paper illustrates the value of formalising uncertainty
+visualisation in a functional framework. The value of this formalisation
+is not only in providing better understanding of our graphics, but it
+also gives us the power of a truly flexible system, and generates
+graphics that are inherrently linked to our data, and therefore easier
+for viewers to understand.
 
 
   \bibliography{paper.bib}
