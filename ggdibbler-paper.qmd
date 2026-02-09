@@ -127,7 +127,7 @@ Part of the confusion in uncertainty sources likely stems from the intimate link
 ### Signal, noise, and continuous mapping theorem
 How should a graphical system behave when it is fed a distribution as input? It is not entirely obvious from the outset, as uncertianty plays two roles in our analysis, and the more you look at it, the more confusing it gets. It can function as a signal when we are drawing inference on a particular uncertainty statistic, or it can function as noise when it is supposed to hedge an estimate. This is the siganl-noise dichotomy of uncertainty visualisation established by @Mason2024. Here we are going to formalise the concept of a visualisation and a random variable input and then use that to make the distinction between the two approaches.
 
-Let ${X_{n,m}}$, $X$ be random elements on the sample space $S$, and let $x$ be a deterministic element of $S$. Let $V$ be a function from the sample space $S$ to the space of visual graphics, $R$. Then the question at the begining of this section can be rephrased as "if we have a visual function $V$ that is well defined for $V(x)$, how should $V(X)$ behave?". 
+Let ${X_{n,m}}$, $X$ be random elements on the sample space $\Omega$, and let $x$ be a deterministic element of $S$. Let $V$ be a function from the sample space $S$ to the space of visual graphics, $R$. Then the question at the begining of this section can be rephrased as "if we have a visual function $V$ that is well defined for $V(x)$, how should $V(X)$ behave?". 
 
 Well, if we accept the definition of $V$ as a function from $S$ to $G$, then that means visualisations *should* follow the principle of continuous mapping theorem (CMT). Some might argue that visualisations are not necessarily functions on metric spaces, but even categorical variables needs to have some sense of ordering to be visualised (even if the ordering is arbitrary). Additionally, the information must come from some data, as one of the cornerstone of statistical graphics is that they are built using real data [@Leland2005]. @Bartonicek2025 does a particularly good job of making this distinction clear (Figure 3 is particularly fun). Therefore we will assume our definition of $V$ is valid, and the following statement should hold:
 
@@ -597,4 +597,7 @@ Position adjustments are an entirely different can of worms. They have historica
 All in all, this paper illustrates the value of formalising uncertainty visualisation in a functional framework. The value of this formalisation is not only in providing better understanding of our graphics, but it also gives us the power of a truly flexible system, and generates graphics that are inherrently linked to our data, and therefore easier for viewers to understand.
 
 ## Notation Dictionary
-${X_{n,m}}$ = random elements in nxm matrix
+${X_{n,m}}$: random elements in nxm matrix
+$\Omega$: sample space
+$V$: Visual function
+$V(X)$: Visual statistic
