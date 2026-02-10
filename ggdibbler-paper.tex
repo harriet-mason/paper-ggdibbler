@@ -167,7 +167,7 @@
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\date{February 8, 2026}
+\date{February 10, 2026}
 \title{\bf A Functional Framework for Uncertainty Visualisation}
 \author{
 Harriet Mason\\
@@ -200,145 +200,76 @@ charts'' \citet{Leland2005}
 \end{quote}
 
 Uncertainty visualisation has suffered from a significant lack of
-formalisation that has become more aparent in recent years. Standard
-statistical graphics have had a formalisation for decades in the grammar
-of graphics \citep{Leland2005} that has been iterated and improved upon
-\citep{ggplot2} but there has been little effort by uncertainty
-visualisation researchers to embed their work within existing
-structures. The best attempt to formalise uncertainty visualisation has
-been made by \citet{Kay2023} for his \texttt{ggdist} software although
-he admits the formalisation only works for univariate cases.
+formalisation in recent years. Standard statistical graphics have been
+formalised for decades within The Grammar of Graphics
+\citep{Leland2005, ggplot2} but most discussions around uncertainty
+remain fragmented from this accepted framework.
 
 This lack of structure appears in the literature as an overwhelming
-tsunami of named plots. While any field benefits from a balance of
-formalisations and naming conventions, uncertainty visualisation is
-completely lacking in formality, a problem extensively documented by
-\citet{Mason2024}. Visualisations of intervals can be called segment
-plots, rectangle plots, or dandilion plots \citep{Zhang2022}, for
-visualisations of densities we have histograms, dotplots, or density
-plots \citep{Kay2023}. If we want to visualise outcomes of a time
-series, its a spaghetti plot, but if those outcomes are in the spatial
-context and on a subdivided area, it is a pixel map \citep{Vizumap} ,
-unless you do not subdivide the area and instead animate it, then you
-actually have a hypothetical outcome plot (HOP) \citep{Hullman2015} .
-Don't get too comfortable thinking the change has to be in the way
-uncertainty is visualised through, even unrelated plot changes can
-change the same. If you want to visualise conditional distributions
-using categorical data, you have a product plot \citep{Wickham2011}
-unless that plot is layered over a map, then it's now a gridded glyph
-map \citep{Slingsby2023} . This is absurd and it turns navigating the
-field into following a long list of \emph{if} statements.
+tsunami of named plots. For example, a visualisations of an interval
+could be called a segment plot, rectangle plot, or dandilion plot
+\citep{Zhang2022}. Alternatively, visualisations of densities are called
+density plots, histograms, or dotplots \citep{Kay2023}. The naming
+conventions go beyond just multiple names for plots made with the same
+statistics, arbitrary aesthetic adjustments can also change the plot's
+name. If we want to visualise outcomes of a time series, its a spaghetti
+plot, and outcomes of a spatial model would be shown on a pixel map
+\citep{Vizumap}, \emph{but} if either of those maps are \emph{animated}
+they are now called a hypothetical outcome plots (HOPs)
+\citep{Hullman2015}. These naming conventions are absurd, and give the
+sensation that of uncertainty visualisation is just a mismatched
+hodgepodge of vaguely related ideas.
 
-This hyper specific naming convention extends to uncertainty
-visualisation software as well. Even just within the R ecosystem of
-\texttt{ggplot2} and it's extension packages, there is an overwhelming
-number of choices for uncertainty visualisation, where packages are
-constantly bumping up against each other. Just on the \texttt{ggplot2}
-extension gallery there is a significant number of extensions designed
-for visualising named uncertainty plots. \texttt{ggplot2}
-\citep{ggplot2} is plenty if you want to visualise histogram, boxplots,
-or densities of actual data. \texttt{ggbeeswarm} \citep{ggbeeswarm}
-offers a position adjustment that allow us to avoid over plotting and
-see the destiny of the data. \texttt{ggridges} \citep{ggridges}
-visualises ridgeline plots, which is a collection of density plots.
-\texttt{ggrain} \citep{ggrain} is for visualising raincloud plots
-\texttt{ggdist} \citep{ggdist} also allows you to made rain, ridgeline,
-and beeswarm charts, but that is because it is a generalisation of these
-univariate density visualisations. \texttt{ggpointdensity}
-\citep{ggpointdensity} is for visualising point density maps which are a
-mix between scatter plots and 2D density plots.
-\texttt{ggdensity}\citep{ggdensity} is for visualising density plots but
-specifically for high density regions in Bayesian statistics.
-\texttt{ggincerta} \citep{ggincerta} is a \texttt{ggplot2}
-implementation of \texttt{Vizumap} \citep{Vizumap} which lets you
-visualise spatial uncertainty, specifically pixel, glyph, bivariate and
-exceedance maps. This also doesn't even cover all the \texttt{ggplot2}
-extensions (most are most are not in the extension gallery);
-visualisation packages that are wrappers of \texttt{ggplot2} code;
-packages written independently of \texttt{ggplot2} entirely; modelling
-packages that have their own bespoke estimate visualisations; the wealth
-of software written for other programming languages; or the bespoke
-software created for a specific application in a specific field.
-
-The point here is not to say these packages are pointless. Each of these
-packages contribute \emph{something} of value to the R ecosystem, that
-is a fundamental requirement for a package to appear on CRAN, and many
-have thousands of downloads per week. Rather, we want to highlight the
-lack of cohesive structure and design. The complete anarchy that named
+If it often said the computer clears the mind, so you might assume that
+these hyper specific naming convention do not extend to uncertainty
+visualisation software. You would assume wrong. Even just within the R
+ecosystem of \texttt{ggplot2} extensions there is an overwhelming number
+of choices. For example, a density plot can be made using
+\texttt{ggplot2}, \texttt{ggbeeswarm}, \texttt{ggridges},
+\texttt{ggrain}, \texttt{ggdist}, \texttt{ggpointdensity}, and
+\texttt{ggdensity}, all packages with similar descriptions and
+overlapping designs, leaving users unclear when each package should be
+used and for what. And this example only highlights the problem in
+\emph{one} software extension for \emph{one} type of plot, this issue
+spans as far in the data analysis ecosystem as visualisation and
+uncertainty do. The point here is not to say these packages are
+pointless. Many of these packages have thousands of downloads per week
+and contribute \emph{something} of value to the R ecosystem, a
+fundamental requirement for these packages to appear on CRAN. Rather, we
+want to highlight the lack of cohesive structure and design that named
 plots bring into our software ecosystem.
 
-Software related chaos aside, we assume this wealth of choices is, at
-very least, meeting the needs of the users. This assumption would be
-false. Despite this wealth of choice, there is still a cry for
-flexibility among the users of uncertainty visualisation software users,
-especially within geoscience. \citet{Hadjimichael2024} discussed the use
-of exploratory tools in geospatial analysis, and the difficulties of
-integrating uncertainty into those workflows. \citet{geointerviews}
-interviewed several geologists working with uncertainty and established
-that an effective system should promote flexility and allow multiple
-sources of uncertainty from multiple data types and understand the goals
-of the user. \citet{MacEachren2005} listed exploratory analysis and
-representation methods for multiple kinds of uncertainty as necessary
-future areas of research for uncertainty visualisation.
+Software related chaos aside, you might assume this wealth of choices
+is, at very least, meeting the needs of the users. This assumption
+would, once again, be false. Despite this wealth of choice, there is
+still a cry for flexibility among the users of uncertainty visualisation
+software users. For a system to be effective, it would need to allow for
+exploratory data analysis, which would simultaneously allow for
+uncertainty from multiple different sources, dimensions, and data types
+\citep{Hadjimichael2024, geointerviews, MacEachren2005}. This implies
+the real gap in uncertainty visualisation is not new plots or bespoke
+software, but flexibility and structure. Part of this structure was
+introduced by \citet{Kay2023} for the \texttt{ggdist} extension to
+\texttt{ggplot2}, but the formalisation focused on univariate
+distributions, with Kay expressing hope for a single coherent
+uncertainty visualisation framework.
 
-The missing element for an uncertainty visualisation system is not new
-plots or bespoke software, but flexibility and structure. The most
-flexible visualisation systems make no assumptions about our data's
-underlying structure, but rather offer an object orientated interface
-which is used for the initial mapping \citep{Leland2005}. Therefore,
-achieving flexibility centers on establishing the input object of an
-uncertainty visualisation, and defining how the system should react to
-this object. An object orientated approach to uncertainty visualisation
-has already been taken by \citet{Kay2023} in his development of the
-ggplot2 extension, \texttt{ggdist}. However, despite the newfound
-flexibility offered by the package, it is not a complete description of
-uncertainty visualisation. However, random variable inputs are the
-necessary and sufficient conditions for exploratory data analysis for
-EDA \citep{Mason2024}, so extensions to this system should cover all
-uncertainty visualisation cases. In discussing an uncertainty
-visualisation system that included both the plots made by
-\texttt{ggdist}, as well as resampling plots like HOPs and spaghetti
-plots, \citet{Kay2023} said:
-
-\begin{quote}
-``If one designed a new uncertainty visualisation grammar from the
-ground up to support all the visualisations in ggdist and PGOG, plus
-static based visualisations like spaghetti plots and animated sample
-based HOPS, what would it look like? Can a coherrent framework bring all
-of these ideas together and suggest new ideas too? I am hopeful it
-can''.
-\end{quote}
-
-This is the system that will be discussed in the rest of this paper. We
-will expand on the formalisation presented by \citet{Kay2023} by
-combining it with the signal/noise dichotomy presented by
-\citet{Mason2024} and establish a flexible uncertainty visualisation
-system that allows any type of uncertainty to be passed in any
-combination to any plot. The formalisation we developed is shockingly
-(almost embarassingly) simple, but it covers every single uncertainty
-visualisation that has ever been made. Maybe there is some truth to
-\citet{Leland2005} claim that bulk in programming and writing is inverse
-to clarity of thought. We will start by formalising this system within
-the Grammar of Graphics, and show that this system covers all cases of
-quantified uncertainty visualisation. We will then discuss the
-implementation of this approach in the \texttt{ggplot2} extension,
-\texttt{ggdibbler} illustrating that it allows allows random variables
-of any type to be fed into any aesthetic of any plot. We will finish off
-by illustrating some interesting additional properties of uncertainty
-visualisation that can be found through this approach, such as the
-statistical property of continuous mapping theorem, as well as the
-system of emergent aesthetics that the approach reveals.
+This single unified framework, along with it's implementation in
+\texttt{ggdibbler} is what will be discussed in the rest of this paper.
 
 \section{Object orientated uncertainty
 visualisation}\label{object-orientated-uncertainty-visualisation}
 
-\subsection{Random variables as units}\label{random-variables-as-units}
+The most flexible visualisation systems make no assumptions about our
+data's underlying structure, but rather offer an object orientated
+interface which is used for the initial mapping \citep{Leland2005}.
+Therefore, achieving flexibility centers on establishing the input
+object of an uncertainty visualisation, and defining how the system
+should react to this object. An object orientated approach to
+uncertainty visualisation has already been taken by \citet{Kay2023} in
+his development of the ggplot2 extension, \texttt{ggdist}.
 
-\begin{itemize}
-\tightlist
-\item
-  should mention distributional
-\end{itemize}
+\subsection{Random variables as units}\label{random-variables-as-units}
 
 Uncertainty visualisation often becomes confused about what exactly the
 input of an uncertainty visualisation should be. Estimate and variance,
@@ -431,22 +362,12 @@ be kept as separate as possible, to ensure the user knows exactly what
 distribution they are inputting. In the case of uncertainty
 visualisation, it means leaving any uncertainty quantification to the
 user, so they have full transparent control over what they are
-visualising.
-
-Knowing that an uncertainty visualisation system is one that accepts
-random variables as inputs is a far cry from having a functional
-uncertainty visualisation system that accepts random variables as
-inputs. After all, random variables are abstract concepts with a swath
-of equally valid representations.
+visualising. In \texttt{ggdibbler}, this separation is created using
+\texttt{distributional} \citep{distributional}, which allows us to store
+distributions inside data frames as individual cells.
 
 \subsection{Signal, noise, and continuous mapping
 theorem}\label{signal-noise-and-continuous-mapping-theorem}
-
-\begin{itemize}
-\tightlist
-\item
-  Should mention ggplot is the limiting plot for all ggdibbler plots
-\end{itemize}
 
 How should a graphical system behave when it is fed a distribution as
 input? It is not entirely obvious from the outset, as uncertianty plays
@@ -459,12 +380,12 @@ Here we are going to formalise the concept of a visualisation and a
 random variable input and then use that to make the distinction between
 the two approaches.
 
-Let \({X_n}\), \(X\) be random elements on the sample space \(S\), and
-let \(x\) be a deterministic element of \(S\). Let \(V\) be a function
-from the sample space \(S\) to the space of visual graphics, \(R\). Then
-the question at the begining of this section can be rephrased as ``if we
-have a visual function \(V\) that is well defined for \(V(x)\), how
-should \(V(X)\) behave?''.
+Let \({X_{n,m}}\), \(X\) be random elements on the sample space
+\(\Omega\), and let \(x\) be a deterministic element of \(S\). Let \(V\)
+be a function from the sample space \(S\) to the space of visual
+graphics, \(R\). Then the question at the begining of this section can
+be rephrased as ``if we have a visual function \(V\) that is well
+defined for \(V(x)\), how should \(V(X)\) behave?''.
 
 Well, if we accept the definition of \(V\) as a function from \(S\) to
 \(G\), then that means visualisations \emph{should} follow the principle
@@ -568,13 +489,35 @@ built in relation to a deterministic \(V(x)\). Interestingly, the main
 difference between \(T(X)\) and \(W(X)\) is in the grouping structure, a
 property which we will discuss later.
 
+This relationship is communicated through the software design of
+\texttt{ggdibbler}. The code that makes a particular \texttt{ggdibbler}
+plot will be nearly identical to the code that makes it's limiting
+\texttt{ggplot2}. For example, the code used to make the
+\texttt{ggplot2} code in Figure~\ref{fig-dist-example} is
+\texttt{ggplot(data\ =\ density\_data)\ +\ geom\_density(aes(x\ =\ xmean))}
+while its random counterpart can be made using the \texttt{ggdibbler}
+code
+\texttt{ggplot(data\ =\ density\_data)\ +\ geom\_density\_sample(aes(x=xdist))}.
+The only variation, other than the random variable input, is the
+\texttt{*\_sample} suffix in the function name.
+
 While the \texttt{ggdibbler} plot made a correct uncertainty
 visualisation in this case, the system should always work for it to be a
 valid uncertainty visualisation system. Since we made no restrictions to
 the visualisation function \(V\) a system that fulfils the visual CMT
 needs to be flexible enough such that \emph{any} visualisation could
-accept random variable inputs. The following sections will explain how
-we designed such a system.
+accept random variable inputs.
+
+\section{Uncertainty in the Grammar of
+Graphics}\label{uncertainty-in-the-grammar-of-graphics}
+
+Maybe there is some truth to \citet{Leland2005} claim that bulk in
+programming and writing is inverse to clarity of thought. We will start
+by formalising this system within the Grammar of Graphics, and show that
+this system covers all cases of quantified uncertainty visualisation.
+
+The following sections will explain how we designed a flexible system
+that allows us to input any random variables as inputs.
 
 First we will focus on flexibility and how we ensure the system always
 works, then we will discuss continuous mapping theorem and illustrate
@@ -582,9 +525,6 @@ how we ensure convergence. Later we will combine the \texttt{ggdibbler},
 \(V(X)\), and the \texttt{ggdist}, \(W(x)\), approaches and integrate
 them into the Grammar of Graphics as a single cohesive framework for
 uncertainty visualisation.
-
-\section{Uncertainty in the Grammar of
-Graphics}\label{uncertainty-in-the-grammar-of-graphics}
 
 \subsection{Defining visual functions}\label{defining-visual-functions}
 
@@ -1144,6 +1084,12 @@ implemented by (jitter2D){[}https://natydasilva.github.io/jitter2D/{]}
 are preferable, as they ensure any visualisation of variance is due to
 the data, rather than the position adjustment.
 
+\begin{itemize}
+\tightlist
+\item
+  add in plot with several different plots to show flexibility
+\end{itemize}
+
 \section{Emergent Aesthetics}\label{emergent-aesthetics}
 
 Keen viewers may have noticed, that despite only using samples to depict
@@ -1363,6 +1309,11 @@ is not only in providing better understanding of our graphics, but it
 also gives us the power of a truly flexible system, and generates
 graphics that are inherrently linked to our data, and therefore easier
 for viewers to understand.
+
+\section{Notation Dictionary}\label{notation-dictionary}
+
+\({X_{n,m}}\): random elements in nxm matrix \(\Omega\): sample space
+\(V\): Visual function \(V(X)\): Visual statistic
 
 
   \bibliography{paper.bib}

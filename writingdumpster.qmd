@@ -4,12 +4,32 @@ author: "Harriet Mason"
 format: html
 ---
 
+# Paper point
+## Introductuction
+P1: 
+P2: 
+P3: 
+P4: 
+P5: 
+P6: 
+P7: 
+
+## Object orientated uncertainty visualisation
+### Random variables as units
+### Signal, noise, and continuous mapping theorem
+## Uncertainty in the Grammar of Graphics
+### Defining visual functions
+### Formalising uncertainty
+## Infastructure of `ggdibbler`
+### Scaling random variables
+### Ensuring flexibility with samples
+### Maintaing visibility with positions
+## Emergent Aesthetics
+## Conclusions and future research
+
+
 # Unused Citation Notes
-
-
-
 - [@Thomson2005] Says that uncertainty itself might be a function of time or location or the collection method (e.g. temp sensor that is only reliable for a certain period of time)- collecting, processing, analysis, and dissemination of information can all add uncertainty to the quality/accuracy
-
 - [@geointerviews] Discuss non-quantitative forms of uncertainty (e.g. Some work has used icons to represent redefined categorical uncertainty), although acknowledges creating such categories may be artificial
 
 
