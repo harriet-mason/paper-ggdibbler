@@ -147,6 +147,14 @@ Now, a list of examples is helpful, but not exactly sufficient to describe the g
 - z axis is captured when we plot geometries on top of one another - Random vs deterministic position 
 
 # random paragraphs
+When users ask for a flexible system, they mean they want a system that can perform EDA, however @Mason2024 proposed that EDA *has no uncertainty* as uncertainty is a byproduct of inference and EDA is a descriptive approach, or in other words, it is "model-free", so where is the uncertainty in this approach supposed to be coming from? 
+
+uncertainty is a by-product of inference [@Mason2024] a process that can be an invisible mental calculation for statistical graphics [@Hullman2021; @Mason2024]
+
+That is, if we picture EDA and CDA as settings for a hose, rather than EDA vs CDA being an on/off switch, EDA is a fine misting spray that can cool an entire room, while CDA is a high pressure jet capable of obliterating any and all debris from your driveway. 
+
+
+
 Similar overlaps occur between the stat, scale and coordinate steps when applying a concept such as a log scale. All applying the log scale at all three locations produce a similar plot, so it is difficult to work out where such a transformation should be applied. 
 
 *The Grammar of Graphics* is the fundamental building blocks of the information in a graphic, and it allows a plot to be considered a statistic [@Vanderplas2020]. The process for summarising the information in a plot using *The Grammar of Graphics* is depicted in (drawing) [@Leland2005]. Unfortunately, *The Grammar of Graphics* is a neat framework, but it is often unclear how it should manage distributional inputs.
