@@ -106,7 +106,9 @@ Software related chaos aside, you might assume this wealth of choices is, at ver
 This single unified framework, along with it's implementation in `ggdibbler` is what will be discussed in the rest of this paper. 
 
 
-## How uncertainty visualisation works
+## Conceptual Background
+To make a flexible and uncertainty visualisation system, we need to get a few conceptual problems out of the way first. Specifically, we need to establish where the uncertainty is coming from and what our visual system should *do* with that uncertainty once it has it.
+
 ### Statistical inference and exploratory data analysis
 A flexible uncertainty visualisation system requires uncertainty visualisation to be concrete and well defined, so that it can behave predictably and without limitation, however this proven difficult due to uncertainty's abstract and omnipresent nature. Problems with the current conceptual framework were first noted by @Mason2024 who outlined the confusion caused by the fact that uncertainty often plays two roles in our analysis; one of noise and one of signal. Just as uncertainty can play two roles in our analysis, so does the tool of visualisation. Visualisations can simultaneously be used for exploratory data analysis (EDA) which is the process of searching for interesting hypothesis, and for confirmatory data analysis (CDA) the process of verifying hypothesis [@Tukey1977]. These two approaches are not neutral players the uncertainty game, which is why the noise & signal dichotomy is not the only issue we need to consider when trying to make uncertainty visulisations more concrete. The EDA versus CDA paradigm can, in of itself, create uncertainty that makes it hard to work out which uncertainty we should consider when creating visualisations.
 
@@ -160,35 +162,59 @@ The distinction between the two approaches presented in @fig-dist-example is the
 
 
 ## The statistical properties of visual statistics
+There are a few mathematical formalisations we will need to define, and then leverage, to build our uncertainty visualisation system. These formalisations will give us a concrete foundation to build our visual system on and ensure our approach will always work no matter the data type, or plot, they are applied to.
+
 ### Visual statistics and The Grammar of Graphics
-How do we know that plot (c) from @fig-dist-example is the correct uncertainty visualisation of plot (a)? This conclusion is a natural consequence of formalising uncertainty within The Grammar of Graphics [@Leland2005]. 
+How do we know that plot (c) from @fig-dist-example is the correct uncertainty visualisation of plot (a)? This conclusion is actually something we get for free once we formalise uncertainty within The Grammar of Graphics [@Leland2005]. The Grammar of Graphics is a theoretical framework which characterises a visualisation as a series of composite functions. Using this framework, we propose the definition below.
 
-The Grammar of Graphics characterises a visualisation as a series of functions that translates input data to 
+::: {#def-visualfunc}
 
-**Definition:** Let $V$ be a visual function that maps our data from our sample space $S$ to the space of visual statistics $G$. Then $V$ can be decomposed into the composite function: 
-$$V = A \circ C \circ G \circ S \circ M$$ 
+## Visual functions
+
+A visual function, $V$, is a function that maps our data from our sample space $\Omega$ to the space of visual statistics $\Psi$ which can be decomposed into the composite function: 
+
+$$
+V = A \circ C \circ G \circ S \circ M
+$$ 
 where:
-- $M(.)$ is a mapping function that scales our data from the sample space, $P^m$ to the space of real numbers, $R^m$
-- $S(.)$ is a transformation from $R^m$ to $R^m$, that summarises our data as a statistic. 
-- $G(.)$ is a function that maps values from $R^m$ to a bounded plane, $B^m$ as points, lines or shapes.
-- $C(.)$ is a function that transforms the bounded plane, $B^m$, to linear, polar or other co-ordinates
-- $A(.)$ is a function that maps the bounded plane, $B^m$, to the space of graphics $R$, represented by visually perceivable aesthetics
+- $M(.)$ is a mapping function that scales our data from the sample space, $\Omega$ to the space of real numbers, $R$
+- $S(.)$ is a transformation from $R$ to $R$, that summarises our data as a statistic. 
+- $G(.)$ is a function that maps values from $R$ to a bounded plane, $B$ as points, lines or shapes.
+- $C(.)$ is a transformation from $B$ to $B$ that transforms our linear co-ordinates space to  a linear, polar or other co-ordinate space
+- $A(.)$ is a function that maps the bounded plane, $B$, to the space of visual statistics $\Psi$, by mapping the plane to visually perceivable aesthetics
 
-To avoid divergence from the original visual function, we must ensure that any changes we make to the underlying functions maintain the properties outlined in this definition. That is, if we define a new statistic as $S^* = S \circ S_{dist}$, then $S_{dist}$ and, by extension $S^*$ must also be transformation that map from $E$ to $E$. This decomposition of the visual function is also illustrated in @fig-gog.
+We refer to $V$ as a visual function, and $V(.)$ as a visual statistic.
+:::
+
+To assist with understanding the definition, we have also provided @fig-gog, which is a visual diagram of the composite function in @def-visualfunc. The figure illustrates the composite function, with highlighted sections indicating the components for which we will need to define polymorphs to implement uncertainty visualisation.
+
 
 ![A simplified diagram of the steps required to render a plot, as outlined in the Grammar of Graphics. The steps that require an adjustment for uncertainty visualisation are scales, statistics, and the position adjustment within the geometry. Those steps are highlighted in the diagram. ](drawings/grammar2.jpeg){#fig-gog}
 
-### extra from this section
+Now we can rephrase the question posed in our discussion of fig-dist-example. Specifically "if we have a visual function $V$ that is well defined for $V(x)$, how should $V(X)$ behave?". This is a helpful rephrasing of the question, but it still doesn't give us the answer we are looking for. We *do* get the answer we are looking for, if we combine @def-visualfunc with another statistical theory; continuous mapping theorem. For those that are a little rusty in their statistics fundamentals, we will restate continuous mapping theorem here. 
 
-Nice statistical properties are what separate us from the animals.
+::: {#thm-cmt}
 
-Let ${X_{n,m}}$, $X$ be random elements on the sample space $\Omega$, and let $x$ be a deterministic element of $S$. Let $V$ be a function from the sample space $S$ to the space of visual graphics, $R$. Then the question at the begining of this section can be rephrased as "if we have a visual function $V$ that is well defined for $V(x)$, how should $V(X)$ behave?". 
+## Continuous mapping theorem
+Let $X_n$, $X$ be random elements defined on a metric space $E$. Suppose a function $f$: $E\xrightarrow{} E'$ (where $E'$ is another metric space) has the set of discontinuity points $D_g$ such that  $P(X \in D_g)=0$, then:
 
-Well, if we accept the definition of $V$ as a function from $S$ to $G$, then that means visualisations *should* follow the principle of continuous mapping theorem (CMT). Some might argue that visualisations are not necessarily functions on metric spaces, but even categorical variables needs to have some sense of ordering to be visualised (even if the ordering is arbitrary). Additionally, the information must come from some data, as one of the cornerstone of statistical graphics is that they are built using real data [@Leland2005]. @Bartonicek2025 does a particularly good job of making this distinction clear (Figure 3 is particularly fun). Therefore we will assume our definition of $V$ is valid, and the following statement should hold:
+- $X_n \xrightarrow{d} X \Rightarrow f(X_n) \xrightarrow{d} f(X)$ 
+- $X_n \xrightarrow{p} X \Rightarrow f(X_n) \xrightarrow{p} f(X)$
+- $X_n \xrightarrow{a.s.} X \Rightarrow f(X_n) \xrightarrow{a.s.} f(X)$
 
-- $X_n \xrightarrow{d} X \Rightarrow V(X_n) \xrightarrow{d} V(x)$ 
-- $X_n \xrightarrow{p} X \Rightarrow V(X_n) \xrightarrow{p} V(x)$
-- $X_n \xrightarrow{a.s.} X \Rightarrow V(X_n) \xrightarrow{a.s.} V(x)$
+where the superscripts, "d", "p", and "a.s." denote convergence in distribution, convergence in probability, and almost sure convergence respectively.
+:::
+
+What does this mean for our visual function? Well it means that if we can argue that it should map from a metric space to a metric space, then @thm-cmt should apply. Some might argue that visualisations are not necessarily functions on metric spaces, but once we have scaled our variables, we are on the real number line and firmly within @thm-cmt. It could even be argued that pre-scaling, our information comes from a metric space, as even categorical variables needs to have some sense of ordering to be visualised (even if the ordering is arbitrary). This feature of statistical graphics cannot be ignored as one of the cornerstone of statistical graphics is that they are built using real data [@Leland2005]. @Bartonicek2025 does a particularly good job of highlighting this point by pointing out that two rectangles stacked on top of each other do not make a bar chart. The space that visualisations are mapped to inherently exist as euclidean geometry, it must occur for us to perceive them. This means that visual functions map from a metric space, to a metric space and @thm-cmt must apply. 
+
+::: {#def-visualfunc}
+
+## Visual convergence
+
+
+:::
+
+
 
 Random variable to random variable convergence is not particularly helpful in our case, but continuous mapping theorem trivially holds for deterministic values. That is, if $x$ is a deterministic element on sample space $S$, then:
 
@@ -212,7 +238,7 @@ While the `ggdibbler` plot made a correct uncertainty visualisation in this case
 
 
 
-
+To avoid divergence from the original visual function, we must ensure that any changes we make to the underlying functions maintain the properties outlined in this definition. That is, if we define a new statistic as $S^* = S \circ S_{dist}$, then $S_{dist}$ and, by extension $S^*$ must also be transformation that map from $R$ to $R$.
 
 
 ### Visualising uncertianty
@@ -620,3 +646,10 @@ ${X_{n,m}}$: random elements in nxm matrix
 $\Omega$: sample space
 $V$: Visual function
 $V(X)$: Visual statistic
+V = visual function
+omega = sample space
+A = aesthetic function
+C = coordinate function
+G = geometry
+S = statistic
+M = scale (mapping)
