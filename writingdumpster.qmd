@@ -64,6 +64,11 @@ format: html
 - [@ggplot2] Polar coordinates generate pie charts from bar charts (emergent aesthetic vibes)
   
 # Bits to move to annual reviews
+- We will not go through how this uncertainty is quantified, but we will rely on the fact that all uncertainty, no matter how abstract, can always be quantified by a random variable [@Mason2024].   
+  - Make sure I actually go back and make this argument.
+
+We can see how this works with a basic measurement error example. If we record our daily maximum temperature as 23 degrees celsius on a device with +-1 degree of error, then we can represent the observation as a uniform $U(22, 24)$ random variable *assuming we want to represent the true temperature*. If we want to represent the recording itself, it is 23 degrees celsius, no uncertainty needed. It is the act of inference that creates uncertainty, and the uncertainty created can be represented by a distribution. 
+
 @Leland2005 also suggested signal supression as the goal of uncertainty visualisation "This chapter is about graphics that guide, qualify, or soften our judgments of uncertain data."
   - Also applies some of the logic occasionally in the direction and stuff, "Some of the letters (B, P, X) almost disappear because they are frequently confused with other letters."
 ## Introduction
