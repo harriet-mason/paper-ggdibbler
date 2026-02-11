@@ -191,7 +191,7 @@ To assist with understanding the definition, we have also provided @fig-gog, whi
 
 ![A simplified diagram of the steps required to render a plot, as outlined in the Grammar of Graphics. The steps that require an adjustment for uncertainty visualisation are scales, statistics, and the position adjustment within the geometry. Those steps are highlighted in the diagram. ](drawings/grammar2.jpeg){#fig-gog}
 
-Now we can rephrase the question posed in our discussion of fig-dist-example. Specifically "if we have a visual function $V$ that is well defined for $V(x)$, how should $V(X)$ behave?". This is a helpful rephrasing of the question, but it still doesn't give us the answer we are looking for. We *do* get the answer we are looking for, if we combine @def-visualfunc with another statistical theory; continuous mapping theorem. For those that are a little rusty in their statistics fundamentals, we will restate continuous mapping theorem here. 
+Now we can rephrase the question posed in our discussion of @fig-dist-example. Specifically "if we have a visual function $V$ that is well defined for $V(x)$, how should $V(X)$ behave?". This is a helpful rephrasing of the question, but it still doesn't give us the answer we are looking for. We *do* get the answer we are looking for, if we combine @def-visualfunc with another statistical theory; continuous mapping theorem. For those that are a little rusty in their statistics fundamentals, we will restate continuous mapping theorem here. 
 
 ::: {#thm-cmt}
 
@@ -206,6 +206,12 @@ where the superscripts, "d", "p", and "a.s." denote convergence in distribution,
 :::
 
 What does this mean for our visual function? Well it means that if we can argue that it should map from a metric space to a metric space, then @thm-cmt should apply. Some might argue that visualisations are not necessarily functions on metric spaces, but once we have scaled our variables, we are on the real number line and firmly within @thm-cmt. It could even be argued that pre-scaling, our information comes from a metric space, as even categorical variables needs to have some sense of ordering to be visualised (even if the ordering is arbitrary). This feature of statistical graphics cannot be ignored as one of the cornerstone of statistical graphics is that they are built using real data [@Leland2005]. @Bartonicek2025 does a particularly good job of highlighting this point by pointing out that two rectangles stacked on top of each other do not make a bar chart. The space that visualisations are mapped to inherently exist as euclidean geometry, it must occur for us to perceive them. This means that visual functions map from a metric space, to a metric space and @thm-cmt must apply. 
+
+So, returning to @fig-dist-example, how should the visual function $V(.)$ act when it is fed $V(X)$? It needs act in such a way that it obeys continuous mapping thoerem. That is, when $X$ converges to $x$, $V(x)$ converges to $V(X)$. But, what does it mean for a visualisation to converge? We could just say that the literal mapping converges as that is in a well defined metric space, but that does not align with the *purpose* of a statistical graphic. Since the ultimate purpose of a statistical graphic is to be perceived and understood by humans, we should base our definition of visual convergence on human perception. That is, if a viewer cannot tell the difference between two plots, they are "visually converged". This was a lot of information to dump, but it's purpose will become clear when we look at an example of visualising signal and noise. 
+
+-  we will only prodovide this definition for deterministic case since we don't have a random variable counterpart we can compare it to?
+
+Specifically, we will say that $V(X_n)$ has converged to $V(X)$ when the two plots are visually indistinguishable from one another.
 
 ::: {#def-visualfunc}
 
@@ -222,7 +228,7 @@ Random variable to random variable convergence is not particularly helpful in ou
 
 This gives us a clue to our earlier question of "how should a visual system behave if it is fed a random variable input?". We should design the visual system to obey CMT such that, as the random variable inputs $X_n$ approach the deterministic inputs of $x$, the visualisation of the random variables $V(X_N)$ approach the visualisation of the deterministic variable $V(x)$. 
 
-Since the ultimate purpose of a statistical graphic is to be perceived and understood by humans, so we will set our definition of visual convergence using human perception. Specifically, we will say that $V(X_n)$ has converged to $V(X)$ when the two plots are visually indistinguishable from one another. That is, if a viewer cannot tell the difference between two plots, they are "visually converged". This was a lot of information to dump, but it's purpose will become clear when we look at an example of visualising signal and noise. 
+
 
 Maybe there is some truth to @Leland2005 claim that bulk in programming and writing is inverse to clarity of thought. We will start by formalising this system within the Grammar of Graphics, and show that this system covers all cases of quantified uncertainty visualisation.
 
