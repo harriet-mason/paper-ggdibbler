@@ -647,6 +647,10 @@ Position adjustments are an entirely different can of worms. They have historica
 
 All in all, this paper illustrates the value of formalising uncertainty visualisation in a functional framework. The value of this formalisation is not only in providing better understanding of our graphics, but it also gives us the power of a truly flexible system, and generates graphics that are inherrently linked to our data, and therefore easier for viewers to understand.
 
+# Acknowledgements [-]
+
+This paper is fully reproducible using materials at https://github.com/harriet-mason/paper-ggdibbler.
+
 ## Notation Dictionary
 ${X_{n,m}}$: random elements in nxm matrix
 $\Omega$: sample space
