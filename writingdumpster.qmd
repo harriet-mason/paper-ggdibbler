@@ -4,29 +4,6 @@ author: "Harriet Mason"
 format: html
 ---
 
-# Paragraph point by point
-
-## Introductuction
-- Introduction mention uncertainty visualisation has no framework
-- Problem with named plots
-- Named plot problem extends to incoherent software
-- The people want EDA
-- We will give the people EDA
-
-## Object orientated uncertainty visualisation
-- A flexible system is one that is object orientated according to leland
-### Random variables as units
-### Signal, noise, and continuous mapping theorem
-## Uncertainty in the Grammar of Graphics
-### Defining visual functions
-### Formalising uncertainty
-## Infastructure of `ggdibbler`
-### Scaling random variables
-### Ensuring flexibility with samples
-### Maintaing visibility with positions
-## Emergent Aesthetics
-## Conclusions and future research
-
 
 # Unused Citation Notes
 - [@Thomson2005] Says that uncertainty itself might be a function of time or location or the collection method (e.g. temp sensor that is only reliable for a certain period of time)- collecting, processing, analysis, and dissemination of information can all add uncertainty to the quality/accuracy
