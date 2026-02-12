@@ -161,23 +161,20 @@ p0 + p2 + p1
 The distinction between the two approaches presented in @fig-dist-example is the same signal, noise paradigm presented by @Mason2024. Uncertainty is visualised as signal in plot (b) as we are interested in the shape of the distribution itself, but it is visualised as noise in plot (c) as the uncertainty is not of interest in of itself, but rather, only included to see how it would *change our conclusions about plot (a)*. Which plot is the "correct" plot? Well, there isn't exactly an answer to this question, as it depends on the goals of our analysis and what we are looking to find, but there is *is* a correct answer to a slightly related question. If you want to know "which plot is the output of `geom_density` when it is fed a random variable, $\underline{X}$,  input" the answer is, definitively, plot (c). That is the uncertain version of plot (a). Some of you might be surprised by this, but the reasoning is rooted in strong statistical foundations, we just need to extend a few statistical concepts to the context of visualisation for it to make sense. 
 
 
-## The statistical properties of visual statistics
-There are a few mathematical formalisations we will need to define, and then leverage, to build our uncertainty visualisation system. These formalisations will give us a concrete foundation to build our visual system on and ensure our approach will always work no matter the data type, or plot, they are applied to.
-
-### Visual statistics and The Grammar of Graphics
-How do we know that plot (c) from @fig-dist-example is the correct uncertainty visualisation of plot (a)? This conclusion is actually something we get for free once we formalise uncertainty within The Grammar of Graphics [@Leland2005]. The Grammar of Graphics is a theoretical framework which characterises a visualisation as a series of composite functions. Using this framework, we propose the definition below.
+## Visual statistics
+How do we know that plot (c) from @fig-dist-example is the correct uncertainty visualisation of plot (a)? To prove this, we need to propose a few mathematical formalisations that will give us a concrete foundation on which we can build our flexible visual system. The Grammar of Graphics is a theoretical framework which characterises a visualisation as a series of composite functions. The relationship between plot (a), (b), and (c) is something we will get for free once we formalise uncertainty within The Grammar of Graphics [@Leland2005]. Using this framework, we propose the definition below. 
 
 ::: {#def-visualfunc}
 
 ## Visual functions
 
-A visual function, $V$, is a function that maps our data from our sample space $\Omega$ to the space of visual statistics $\Psi$ which can be decomposed into the composite function: 
+A visual function, $V$, is a function that maps our data from our sample space $\Omega$ to the space $\Psi$ where $V$ can be decomposed into the composite function: 
 
 $$
 V = A \circ C \circ G \circ S \circ M
 $$ 
 where:
-- $M(.)$ is a mapping function that scales our data from the sample space, $\Omega$ to the space of real numbers, $R$
+- $M(.)$ is a metric that scales our data from the sample space, $\Omega$ to the space of real numbers, $R$
 - $S(.)$ is a transformation from $R$ to $R$, that summarises our data as a statistic. 
 - $G(.)$ is a function that maps values from $R$ to a bounded plane, $B$ as points, lines or shapes.
 - $C(.)$ is a transformation from $B$ to $B$ that transforms our linear co-ordinates space to  a linear, polar or other co-ordinate space
@@ -191,7 +188,7 @@ To assist with understanding the definition, we have also provided @fig-gog, whi
 
 ![A simplified diagram of the steps required to render a plot, as outlined in the Grammar of Graphics. The steps that require an adjustment for uncertainty visualisation are scales, statistics, and the position adjustment within the geometry. Those steps are highlighted in the diagram. ](drawings/grammar2.jpeg){#fig-gog}
 
-Now we can rephrase the question posed in our discussion of @fig-dist-example. Specifically "if we have a visual function $V$ that is well defined for $V(x)$, how should $V(X)$ behave?". This is a helpful rephrasing of the question, but it still doesn't give us the answer we are looking for. We *do* get the answer we are looking for, if we combine @def-visualfunc with another statistical theory; continuous mapping theorem. For those that are a little rusty in their statistics fundamentals, we will restate continuous mapping theorem here. 
+Now we can rephrase the question posed in our discussion of @fig-dist-example. Let us define the visual function for plots (a), (b), and (c) as $V_a$, $V_b$, $V_c$, respectively. We can then ask, "Given $V_a(x)$ how should $V_a(X)$ behave? Is $V_a(X)=V_b(X)$ or $V_a(X)=V_c(X)$? This is a helpful rephrasing of the question that allows us to be more specific, but it still doesn't give us the answer we are looking for. However, if we combine @def-visualfunc with another statistical theory; continuous mapping theorem, we are able to get the answer we are looking for. For those that are a little rusty in their statistics fundamentals, we will restate continuous mapping theorem here. 
 
 ::: {#thm-cmt}
 
@@ -205,52 +202,29 @@ Let $X_n$, $X$ be random elements defined on a metric space $E$. Suppose a funct
 where the superscripts, "d", "p", and "a.s." denote convergence in distribution, convergence in probability, and almost sure convergence respectively.
 :::
 
-What does this mean for our visual function? Well it means that if we can argue that it should map from a metric space to a metric space, then @thm-cmt should apply. Some might argue that visualisations are not necessarily functions on metric spaces, but once we have scaled our variables, we are on the real number line and firmly within @thm-cmt. It could even be argued that pre-scaling, our information comes from a metric space, as even categorical variables needs to have some sense of ordering to be visualised (even if the ordering is arbitrary). This feature of statistical graphics cannot be ignored as one of the cornerstone of statistical graphics is that they are built using real data [@Leland2005]. @Bartonicek2025 does a particularly good job of highlighting this point by pointing out that two rectangles stacked on top of each other do not make a bar chart. The space that visualisations are mapped to inherently exist as euclidean geometry, it must occur for us to perceive them. This means that visual functions map from a metric space, to a metric space and @thm-cmt must apply. 
+What does this mean for our visual function? Well it means that if we can argue that it should map from a metric space to a metric space, then @thm-cmt should apply. That is, we need to establish that both $\Omega$ and $\Psi$ are metric spaces. This fact is self evident when looking at $\Omega$, which may not be a metric space by itself, but the ($\Omega$, $M$) mapping *certainty* is as our scale is, by definition a metric. This is not a requirement set by the Grammar of Graphics, but we will enforce it here. Therefore, whichever method we use to integrate uncertainty must maintain the same scale as our original plot. If we turn our attention to $\Psi$, again, it could be argued this is not a metric space in of itself, but the statistics we extract from the plot certainly should be. More formally, we are arguing that the pair ($\Psi$, $H$), where $H$ is a human perceptual function that maps any extractable visual statistic, to a mental model of the real number line, is a metric space. This is not an unreasonable requirement to put on our plot. Maintaining the link between data and visual aesthetic is a core tenant of statistical graphics [@Leland2005], a point made rather comically by @Bartonicek2025 who pointed out that two rectangles stacked on top of each other doth not a stacked bar chart make. 
 
-So, returning to @fig-dist-example, how should the visual function $V(.)$ act when it is fed $V(X)$? It needs act in such a way that it obeys continuous mapping thoerem. That is, when $X$ converges to $x$, $V(x)$ converges to $V(X)$. But, what does it mean for a visualisation to converge? We could just say that the literal mapping converges as that is in a well defined metric space, but that does not align with the *purpose* of a statistical graphic. Since the ultimate purpose of a statistical graphic is to be perceived and understood by humans, we should base our definition of visual convergence on human perception. That is, if a viewer cannot tell the difference between two plots, they are "visually converged". This was a lot of information to dump, but it's purpose will become clear when we look at an example of visualising signal and noise. 
-
--  we will only prodovide this definition for deterministic case since we don't have a random variable counterpart we can compare it to?
-
-Specifically, we will say that $V(X_n)$ has converged to $V(X)$ when the two plots are visually indistinguishable from one another.
+All these metric space assumptions might make one uneasy, but they are not restrictive, after all, every graphic made using `ggplot2` already follows these assumptions.  However, if you still want to make "non-metric space abiding visualisations" we could consider these assumptions to be a mathematical formalisation of the core distinction between statistical graphics and infoviz discussed by @Gelman2013. Statistical graphics must maintain the connection between data and visualisation by requiring ($\Omega$, $M$) and ($\Psi$, $H_z$) to be metric spaces, while information visualisations do not. That is to say, there is a large space of visualisations we could make, but not all graphics are statistical graphics. Although if you are even remotely concerned about misleading your audience, you should keep your feet firmly planted in the domain of statistical graphics, as any divergence will always be for the worse (as least as far as the transfer of information transfer goes).
+ 
+So, returning to @fig-dist-example, how should the visual function $V(.)$ act when it is fed $\underline{X}$? It needs act in such a way that it obeys continuous mapping theorem. That is, when $X$ converges to $x$, $V(x)$ converges to $V(X)$. But, what does it mean for a visualisation to converge? We could just say that the literal mapping converges as that is in a well defined metric space, but that does not align with the *purpose* of a statistical graphic. Since the ultimate purpose of a statistical graphic is to be perceived and understood by humans, we should base our definition of visual convergence on human perception. That is, if a viewer cannot tell the difference between two plots, they are "visually converged". We can put this more formally as:
 
 ::: {#def-visualfunc}
 
 ## Visual convergence
-
-
+Let $X_n$, $X$ be random elements defined on the sample space, $\Omega$, and let $V$ be the visual function $V$: $\Omega\xrightarrow{} \Psi$, and let $H$ be the human perceptual function $H$: $\Psi\xrightarrow{} R$. We say that $V(X_n)$ has converged to $V(X)$ when $H_z[V(X_n)] = H_z[V(X)]$.
 :::
 
+With all these pieces, we can finally return @fig-dist-example and answer the question; which plot is the uncertainty visualisation of plot (a)? Simply, it is the visualisation that that obeys continuous mapping theorem. Since we defined $\underline{X}$ and $\underline{x}$ such that $X_i \xrightarrow{p} x_i, \forall i = 1,...,n$ as $var(X_i) \xrightarrow{} 0$, we can say that $\underline{X}\xrightarrow{p}\underline{x}$ and therefore $V_a(X)\xrightarrow{p}V_a(x)$. Looking at the plots it is clear that $V_c(X)\xrightarrow{p}V_a(x)$ but $V_b(X)\nrightarrow V_a(x)$, therefore $V_a = V_c$. 
+
+Again, this does not mean $V_b(X)$ is "wrong", but rather that it's "different" as $V_b \neq V_a$. It may not be immediately obvious, but the source of this divergence is in the statistic, as $S_c \neq S_b$, but the technicalities of how the statistic diverges require some more formalisation. The grammar of graphics is only well defined for deterministic inputs, so allowing for random variable inputs will require us to redefine visual functions for random variable inputs. 
 
 
-Random variable to random variable convergence is not particularly helpful in our case, but continuous mapping theorem trivially holds for deterministic values. That is, if $x$ is a deterministic element on sample space $S$, then:
+## Infastructure of `ggdibbler`
+One core element of the design of `ggdibbler` is that any visualisation made using the software will always maintain continuous mapping theorem as the visual functions maintain equivalency to their `ggplot2` counterparts. This relationship is communicated through the software design of `ggdibbler`. The code that makes a particular `ggdibbler` plot will be nearly identical to the code that makes it's limiting `ggplot2`. For example, the code used to make the `ggplot2` code in @fig-dist-example is `ggplot(data = density_data) + geom_density(aes(x = xmean))` while its random counterpart can be made using the `ggdibbler` code `ggplot(data = density_data) + geom_density_sample(aes(x=xdist))`. The only variation, other than the random variable input, is the `*_sample` suffix in the function name. 
 
-- $X_n \xrightarrow{p} x \Rightarrow V(X_n) \xrightarrow{p} V(x)$ 
+In the second chapter of the textbook, @Leland2005 goes through the construction of a pie chart to illustrate how the system works. We will illustrate the same process, but instead make a pie chart that has a random input. This will allow us to simultaneously see how the process works and that we can implement uncertainty visualisation with zero concessions on the flexibility of the existing system.
 
-This gives us a clue to our earlier question of "how should a visual system behave if it is fed a random variable input?". We should design the visual system to obey CMT such that, as the random variable inputs $X_n$ approach the deterministic inputs of $x$, the visualisation of the random variables $V(X_N)$ approach the visualisation of the deterministic variable $V(x)$. 
-
-
-
-Maybe there is some truth to @Leland2005 claim that bulk in programming and writing is inverse to clarity of thought. We will start by formalising this system within the Grammar of Graphics, and show that this system covers all cases of quantified uncertainty visualisation.
-
-The following sections will explain how we designed a flexible system that allows us to input any random variables as inputs. 
-
-First we will focus on flexibility and how we ensure the system always works, then we will discuss continuous mapping theorem and illustrate how we ensure convergence. Later we will combine the `ggdibbler`, $V(X)$, and the `ggdist`, $W(x)$, approaches and integrate them into the Grammar of Graphics as a single cohesive framework for uncertainty visualisation.
-
-Since (c) will converge to (a), as $var(X) \xrightarrow{} 0$, (c) is a valid uncertainty visualisation of (a) and we name it $V(X)$. On the other hand, (b) will not converge to (a) as $var(X) \xrightarrow{} 0$, so we would not consider it a valid uncertainty visualisation of (c). Since we defined $X$ and $x$ such that $X_n \xrightarrow{p} x$, the distinction must be coming from the visualisation function itself. While the visualisation is still of random variables, it is not the same visualisation function that was applied to (c), therefore we refer to this plot as $W(X)$. This doesn't mean that the `ggdist` graphic is an "incorrect" uncertainty visualisation, but rather that it is following difference principles to `ggdibbler` and is not built in relation to a deterministic $V(x)$. Interestingly, the main difference between $T(X)$ and $W(X)$ is in the grouping structure, a property which we will discuss later.
-
-This relationship is communicated through the software design of `ggdibbler`. The code that makes a particular `ggdibbler` plot will be nearly identical to the code that makes it's limiting `ggplot2`. For example, the code used to make the `ggplot2` code in @fig-dist-example is `ggplot(data = density_data) + geom_density(aes(x = xmean))` while its random counterpart can be made using the `ggdibbler` code `ggplot(data = density_data) + geom_density_sample(aes(x=xdist))`. The only variation, other than the random variable input, is the `*_sample` suffix in the function name.
- 
-While the `ggdibbler` plot made a correct uncertainty visualisation in this case, the system should always work for it to be a valid uncertainty visualisation system. Since we made no restrictions to the visualisation function $V$ a system that fulfils the visual CMT needs to be flexible enough such that *any* visualisation could accept random variable inputs. 
-
-
-
-To avoid divergence from the original visual function, we must ensure that any changes we make to the underlying functions maintain the properties outlined in this definition. That is, if we define a new statistic as $S^* = S \circ S_{dist}$, then $S_{dist}$ and, by extension $S^*$ must also be transformation that map from $R$ to $R$.
-
-
-### Visualising uncertianty
-
-If we want to try and describe both the `ggdist` system, as well as the `ggdibbler` system in the grammar of graphics, how should we do it?  The "correct" method depends on what we think a "distribution" truly is. 
-
+### Maybe cut?
 While the Grammar of Graphics is supposed to be an orthogonal system, it is not always clear where new elements should be implemented, and in practice elements of the grammar regularly bump up against each other. There are three locations we can transform our variables; we can transform the variables themselves, transform the scales, or transform the coordinate system. @Leland2005 argues that these transformations are all slightly different, as a variable/scale transformation is on the data itself, while a coordinate transformation is on the geometric object. The intimate melding of geometric objects and statistics leaves these boundaries fuzzy, if not devoid of meaning. In developing interactive visualisation systems, @Bartonicek2025 argued that statistics and the geometries we used to display them are not nearly as distinct as we would like to think, an issue we have repeated run into in developing this uncertainty visualisation system. As @Wickham2011 noted, both probability and geometry are rooted in measure theory, which implies there is likely an underlying mechanism that would make for a more elegant connection between the two. This problem is well beyond the scope of this paper, but it does imply the grammar of graphics system, while useful, is not "complete" or the most efficient description of statistical graphics. There are three stages we could change our distribution from a theoretical concept to data that can be visualised:
 
 - Data: We can consider a distribution a fundamental case of an abstract "object" being fed into our object orientated visualisation system, an explicit case mentioned by @Leland2005.
@@ -259,10 +233,6 @@ While the Grammar of Graphics is supposed to be an orthogonal system, it is not 
 
 In his formalisation of uncertainty visualisation, @Kay2023 took the "chained statistic" route, but sidestepped the problem of scaling distribution objects by creating entirely new inputs (e.g. `x` becomes `xdist`). We agree that the statistic is the best location for transforming the distribution object, but a turely flexibility will require us to define scaling for random variables (as the scale occurs before the statistic) and edit the geometry so that these adjusted statistics can always be visualised. @fig-gog shows the three stages of the grammar that need to be changed for a seamless integration of random variables.
 
-
-## Infastructure of `ggdibbler`
-In the second chapter of the textbook, @Leland2005 goes through the construction of a pie chart to illustrate how the system works. We will illustrate the same process, but instead make a pie chart that has a random input. This will allow us to simultaneously see how the process works and that we can implement uncertainty visualisation with zero concessions on the flexibility of the existing system.
-
 ### Object-oriented uncertainty visualisation
 - define object-oriented programming
 This question is important, because if we can come up with some basic rules as to how a visualisation system should respond to a random variable input, we can replace any deterministic input with in a current visual function with a random variable and get an uncertainty visualisation system that is flexible enough to use for EDA.
@@ -270,6 +240,8 @@ This question is important, because if we can come up with some basic rules as t
 The most flexible visualisation systems make no assumptions about our data's underlying structure, but rather offer an object orientated interface which is used for the initial mapping [@Leland2005]. Therefore, achieving flexibility centres on establishing the input object of an uncertainty visualisation, and defining how the system should react to this object. 
 
 ### Scaling random variables
+To avoid divergence from the original visual function, we must ensure that any changes we make to the underlying functions maintain the properties outlined in this definition. That is, if we define a new statistic as $S^* = S \circ S_{dist}$, then $S_{dist}$ and, by extension $S^*$ must also be transformation that map from $R$ to $R$.
+
 Getting a distribution to the statistics step first requires us to scale it. Scaling a deterministic variable is straight forward, we just translate individual values to their numerical counterpart. Random variables do not have a realised value, so their scaling is not as direct, although can still be easily implemented.
 
 **Definition 2: Random Variable Scales** Let the scale, $M$ be a mapping from the sample space $\Omega$ to the space of real numbers, $R$. Let $P$ be the probability triple $(\Omega, N, P)$. Then $M(P) = (M(\Omega), M(N), P)$
@@ -594,6 +566,9 @@ This brings us to our last point, which is that we are not sure jitter is a good
 
 
 ## Emergent Aesthetics
+In this final section, we will explain how failing to obey the rules of visual statistics is not mathematical pedantry, as I am sure some of our friends in information visualisation might think, but rather a requirement to avoid creating  a graphics that are misleading, or downright wrong.
+
+
 Keen viewers may have noticed, that despite only using samples to depict uncertainty in this paper, several aesthetics aligned with uncertainty have appeared. This paper, as well as the `ggdibbler` documentation are littered with examples of blur, fuzziness, colour lightness, and shape/size being used to display uncertainty, despite never being manually mapped to any aesthetic, which we refer to at the top-down approach. Instead, these aesthetics occur naturally in the plots from the resampling and position adjustment system. 
 
 This implies that some aesthetics are "emergent" aesthetics, as they can be generated through the combination of other mappings and variation in our data, while other aesthetics are primary aesthetics and will only appear in our plot if directly mapped. While a in depth investigation into primary vs emergent aesthetics is beyond the scope of this paper we have noticed some interesting variations when making `ggdibbler`. We can see the these emergent aesthetics in action in @fig-fuzzy-blur, which depicts two examples from the `ggdibbler` documentation. It is interesting to note that blur and fuzziness seem to have an unexpected distinction. It appears as though blur is the combination of transparency and a variation in position, while fuzziness is the combination of transparency and a variation in size. Additionally, true blur or fuzziness can only appear when we have continuous random variables, in discrete cases they will have more of a staircase appearance. Information about discrete and continuous random variables is often difficult to maintain with top-down approaches, and other authors have had difficulty adding it back in post [@Kay2023]
