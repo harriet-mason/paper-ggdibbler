@@ -130,10 +130,10 @@
 \floatname{codelisting}{Listing}
 \newcommand*\listoflistings{\listof{codelisting}{List of Listings}}
 \usepackage{amsthm}
-\theoremstyle{plain}
-\newtheorem{theorem}{Theorem}[section]
 \theoremstyle{definition}
 \newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
 \theoremstyle{remark}
 \AtBeginDocument{\renewcommand*{\proofname}{Proof}}
 \newtheorem*{remark}{Remark}
@@ -178,7 +178,7 @@
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\date{February 12, 2026}
+\date{February 13, 2026}
 \title{\bf A Functional Framework for Uncertainty Visualisation}
 \author{
 Harriet Mason\\
@@ -344,27 +344,32 @@ of inference, and therefore EDA, a descriptive approach with no specific
 inference, has no uncertainty. If this is the case, then we must ask,
 where is the uncertainty in this ``flexible uncertainty visualisation
 system'' coming from? Well, if it is not coming from the inference
-performed by viewing the plot, it must come from the data itself. We can
-have uncertain data if our data itself is product of statistical
+performed by viewing the plot, it must come from the data itself.
+
+We can have uncertain data if our data itself is product of statistical
 inference. That is to say, the only possible source of uncertainty in
-EDA is in the inputs.
+EDA is in the inputs. We would actually argue that any uncertainty, no
+matter how abstract. As uncertainty is always a by-product of
+statistical inference, it can always be quantified using a distribution,
+with the only distinction between ``quantified'' and ``unquantified''
+being a willingness to quantify it \citep{Mason2024}. Some authors
+believe that abstract concepts of uncertainty, such as credibility
+\citep{Thomson2005}; forecaster confidence \citep{Padilla2021}; or
+uncertainty about uncertainty \citep{Hadjimichael2024} cannot be
+quantified. This is simply untrue, as abstract concepts such as human
+belief are regularly quantified by Bayesians, and hierarchical models
+can be used for uncertainty about uncertainty. We can technically nest
+distributions inside distributions for all eternity if we so wish. If
+there is uncertainty, it can be quantified by some sort of distribution
+structure, even if the process might be a little difficult.
 
-\subsection{Random variables as
-inputs}\label{random-variables-as-inputs}
-
-Uncertainty in EDA can only occur when the inference has already
-occurred in the analysis pipeline, and the data is in random variable
-``units''. We will not go through how this uncertainty is quantified,
-but instead will rely on the argument that any uncertainty, no matter
-how abstract, is always a by-product of inference that can be quantified
-by a random variable \citep{Mason2024}. Viewing the input to an
-uncertainty visualisation as a distribution is hardly new territory.
-\citet{Kay2023} originally suggested thinking about uncertainty
-visualisations with random variable inputs. He proposed a distribution
-input to replace the common uncertainty visualisation input of a mean
-and standard deviation as the later requires an assumed a Guassian
-distribution. We agree with this motivations since uncertainty is
-fundamentally characterised by random variables, representing it as
+Viewing the input to an uncertainty visualisation as a distribution is
+hardly new territory. \citet{Kay2023} originally suggested thinking
+about uncertainty visualisations with distribution inputs. He proposed a
+distribution input to replace the common uncertainty visualisation input
+of a mean and standard deviation as the later requires an assumed a
+Guassian distribution. We agree with this motivations since uncertainty
+is fundamentally characterised by distributions, representing it as
 anything else will result in a loss of information. However, the issue
 with alternative characterisations goes deeper than just a loss of
 information, it seems that alternative representations warp the way we
@@ -375,17 +380,17 @@ The conceptual issues from viewing uncertainty through the lens of a
 mean and standard error pop up frequently in the literature. For
 example, \citet{Hofman2020} compared interpretation of prediction
 intervals and confidence intervals around a mean, two intervals that
-represent fundamentally different random variables. While the authors
-were aware that the two visualisations were not equivalent, this
-comparison at all only makes sense to begin with if you view uncertainty
-through the lens of ``estimate and error''. In a distribution framework,
-we would view the confidence interval and prediction interval as
-completely different distributions, products of completely different
-inferences. Therefore representing uncertainty as distributions does not
-only make visualising uncertainty easier, as \citet{Kay2023} displayed,
-but it represents a necessary mental shift the in the field. This is
-also a problem frequently made by statisticians, as noted by the authors
-of \citet{distributional}, as computing the confidence interval or
+represent fundamentally different distributions. While the authors were
+aware that the two visualisations were not equivalent, this comparison
+at all only makes sense to begin with if you view uncertainty through
+the lens of ``estimate and error''. In a distribution framework, we
+would view the confidence interval and prediction interval as completely
+different distributions, products of completely different inferences.
+Therefore representing uncertainty as distributions does not only make
+visualising uncertainty easier, as \citet{Kay2023} displayed, but it
+represents a necessary mental shift the in the field. This is also a
+problem frequently made by statisticians, as noted by the authors of
+\citet{distributional}, as computing the confidence interval or
 prediction interval often results in errors. This is why software such
 as \citet{fable} outputs the correct distribution directly instead of a
 point estimate, with the exception that users calculate the uncertainty
@@ -406,8 +411,8 @@ visualisations \citep{ggplot2}.
 dichotomy}\label{the-signal-and-noise-dichotomy}
 
 We have established that uncertainty in EDA can only come from the
-inputs, and those inputs should be random variables, but what should our
-visualisation system \emph{do} with those random variables? Since
+inputs, and those inputs should be distributions, but what should our
+visualisation system \emph{do} with those distributions? Since
 uncertainty can have two roles in our analysis, acting as noise when it
 interferes in our ability to read an estimate, and signal when we want
 to estimate the noise itself \citep{Mason2024}, the answer is not always
@@ -420,19 +425,19 @@ that converts our data to a density plot, such as
 Hopefully this case is obvious, and the output of this function is shown
 in Figure~\ref{fig-dist-example}, plot (a). A density curve of our data
 is estimated, and plot using a line. This is a straightforward, but what
-happens when our input is a random variable? This can occur if, for
+happens when our input is a distribution? This can occur if, for
 example, we have measurement error in the device that is used to record
-the heights. Now, we have a vector, \(\underline{X}\) of random
-variables, where each height is a normally distributed random variable,
-\(X_i \sim N(x_i, \sigma_i)\), where \(x_i\) is the recorded value, and
-\(\sigma_i\) is an estimated variance based on the environmental
-conditions of the measurement. There are two routes we can take when it
-comes to visualising this estimate. Figure~\ref{fig-dist-example}, plot
-(b) is made using \texttt{ggdist} and it shows the case where we are
-interested in the distribution of each individual measurement. On the
-other hand, plot (c) is made using \texttt{ggdibbler} and it still shows
-the distribution of the entire dataet, \emph{but} carries forward the
-variation in the density that comes with having random variable inputs.
+the heights. Now, we have a vector, \(\underline{X}\) of distributions,
+where each height is normally distributed \(X_i \sim N(x_i, \sigma_i)\),
+where \(x_i\) is the recorded value, and \(\sigma_i\) is an estimated
+variance based on the environmental conditions of the measurement. There
+are two routes we can take when it comes to visualising this estimate.
+Figure~\ref{fig-dist-example}, plot (b) is made using \texttt{ggdist}
+and it shows the case where we are interested in the distribution of
+each individual measurement. On the other hand, plot (c) is made using
+\texttt{ggdibbler} and it still shows the distribution of the entire
+dataet, \emph{but} carries forward the variation in the density that
+comes with having distribution inputs.
 
 \begin{figure}
 
@@ -444,11 +449,11 @@ variation in the density that comes with having random variable inputs.
 
 \caption{\label{fig-dist-example}Three plots that show the alternative
 interpretations of how a density distribution should be drawn by
-plotting software when fed a set of random variables. Plot showing how
-(a) ggplot2 when fed 15 deterministic variables, (b) ggdist when fed 15
-random variables, (c) ggdibbler when fed 15 random variables. We can see
-how the role of uncertainty as noise or signal changes the appearance of
-the plot}
+plotting software when fed a set of distributions. Plot showing how (a)
+ggplot2 when fed 15 deterministic variables, (b) ggdist when fed 15
+distributions, (c) ggdibbler when fed 15 distributions. We can see how
+the role of uncertainty as noise or signal changes the appearance of the
+plot}
 
 \end{figure}%
 
@@ -463,12 +468,12 @@ interest in of itself, but rather, only included to see how it would
 as it depends on the goals of our analysis and what we are looking to
 find, but there is \emph{is} a correct answer to a slightly related
 question. If you want to know ``which plot is the output of
-\texttt{geom\_density} when it is fed a random variable,
-\(\underline{X}\), input'' the answer is, definitively, plot (c). That
-is the uncertain version of plot (a). Some of you might be surprised by
-this, but the reasoning is rooted in strong statistical foundations, we
-just need to extend a few statistical concepts to the context of
-visualisation for it to make sense.
+\texttt{geom\_density} when it is fed a distribution, \(\underline{X}\),
+input'' the answer is, definitively, plot (c). That is the uncertain
+version of plot (a). Some of you might be surprised by this, but the
+reasoning is rooted in strong statistical foundations, we just need to
+extend a few statistical concepts to the context of visualisation for it
+to make sense.
 
 \section{Visual statistics}\label{visual-statistics}
 
@@ -497,7 +502,7 @@ V = A \circ C \circ G \circ S \circ M
 \begin{itemize}
 \tightlist
 \item
-  \(M(.)\) is a metric that scales our data from the sample space,
+  \(M(.)\) is a functions that scales our data from the sample space,
   \(\Omega\) to the space of real numbers, \(R\)
 \item
   \(S(.)\) is a transformation from \(R\) to \(R\), that summarises our
@@ -582,48 +587,51 @@ respectively.
 What does this mean for our visual function? Well it means that if we
 can argue that it should map from a metric space to a metric space, then
 Theorem~\ref{thm-cmt} should apply. That is, we need to establish that
-both \(\Omega\) and \(\Psi\) are metric spaces. This fact is self
-evident when looking at \(\Omega\), which may not be a metric space by
-itself, but the (\(\Omega\), \(M\)) mapping \emph{certainty} is as our
-scale is, by definition a metric. This is not a requirement set by the
-Grammar of Graphics, but we will enforce it here. Therefore, whichever
-method we use to integrate uncertainty must maintain the same scale as
-our original plot. If we turn our attention to \(\Psi\), again, the
-sense of distance gets a little more abstract. The lineup protocol
-described by \citet{Buja2009} and formalised by \citet{Majumder2013}
-uses the notion of visual differentiability by a human observer to
-define distance in \(\Psi\), which we will refer to as \(d\). This
-metric is measurable and relies on human perceptual properties such as
-Gestalt Principles and colour theory, but it is technically measurable
-and anecdotally adheres to the concept of a metric space. While this is
-an insufficient to formally claim (\(\Psi\), \(d\)) is a metric space,
-doing so would require us to formally define the abstract function,
-\(d\), and then prove that it meets the definition of a metric, a task
-that is well beyond the scope of this paper. For the time being, we will
-assume \(d\) is a metric and therefore (\(\Psi\), \(d\)) is a metric
-space, but readers should keep in mind that we have made no formal proof
-of this concept.
+both \(\Omega\) and \(\Psi\) are metric spaces. This is not a terribly
+out there concept, as one of the core tenants of statistical graphics is
+that they maintain the link between data and visual aesthetic
+\citep{Leland2005}, a point made rather comically by
+\citet{Bartonicek2025} who pointed out that two rectangles stacked on
+top of each other are not a stacked bar chart, despite looking like one.
+Even if we do not consider \(\Omega\) itself to be a metric space, \(R\)
+certainly is as it has the default distance metric of Euclidean
+distance. Since the scale function \(M\) maintains the meaning, any
+visualisation that has a different scale can map to a similar looking
+visualisation, but the meaning of the variable would be fundamentally
+different. If we turn our attention to \(\Psi\), our sense of distance
+gets a little more abstract. There is technically a distance metric that
+is already used in visualisation, implemented by the lineup protocol
+described by \citet{Buja2009} and formalised by \citet{Majumder2013}.
+The line-up has an implied metric that is used to define distance in
+\(\Psi\), visual differentiability by a human observer. We will refer to
+this visual distance function as \(d\). Metaphorical distances are not
+outside the scope of distance metrics, and \(d\) does, at least
+intuitively, fit into the concept of a metric. This framing is also
+useful as gives us a formal connection between the mathematical concepts
+of data, and the human perceptual principles. While this discussion is
+wildly insufficient to formally claim (\(\Psi\), \(d\)) is a metric
+space, we are going to have to leave this argument here as formally
+defining \(d\) and proving that it meets the definition of a metric is
+well beyond the scope of this paper. For the time being, we will assume
+\(d\) is a metric and therefore (\(\Psi\), \(d\)) is a metric space, but
+readers should keep in mind that we have made no formal proof of this
+concept.
 
 All these metric space assertions might make one uneasy, but they are
-not restrictive, after all, every graphic made using \texttt{ggplot2}
-already follows these assumptions. These metric space assumptions
-require us to maintain the link between data and visual aesthetic, which
-is a core tenant of statistical graphics \citep{Leland2005}, a point
-made rather comically by \citet{Bartonicek2025} who pointed out that two
-rectangles stacked on top of each other doth not a stacked bar chart
-make. However, if you still want to make ``non-metric space abiding
-visualisations'' we could consider these assumptions to be a
-mathematical formalisation of the core distinction between statistical
-graphics and infoviz discussed by \citet{Gelman2013}. Statistical
-graphics must maintain the connection between data and visualisation by
-requiring (\(\Omega\), \(M\)) and (\(\Psi\), \(d\)) to be metric spaces,
-while information visualisations do not. That is to say, there is a
-large space of visualisations we could make, but not all graphics are
-statistical graphics. Although if you are even remotely concerned about
-misleading your audience, you should keep your feet firmly planted in
-the domain of statistical graphics, as any divergence will always be for
-the worse (as least as far as the transfer of information transfer
-goes).
+not actually that restrictive. As a matter of fact, every graphic made
+using \texttt{ggplot2} already follows these assumptions. However, if
+you still want to make ``non-metric space abiding visualisations'' we
+could consider these assumptions to be a mathematical formalisation of
+the core distinction between statistical graphics and infoviz discussed
+by \citet{Gelman2013}. Statistical graphics must maintain the connection
+between data and visualisation by requiring (\(\Omega\), \(M\)) and
+(\(\Psi\), \(d\)) to be metric spaces, while information visualisations
+do not. That is to say, there is a large space of visualisations we
+could make, but not all graphics are statistical graphics. Although if
+you are even remotely concerned about misleading your audience, you
+should keep your feet firmly planted in the domain of statistical
+graphics, as any divergence will always be for the worse (as least as
+far as the transfer of information transfer goes).
 
 So, returning to Figure~\ref{fig-dist-example}, how should the visual
 function \(V(.)\) act when it is fed \(\underline{X}\)? It needs act in
@@ -642,8 +650,8 @@ put this more formally as:
 convergence]\protect\hypertarget{def-visualfunc}{}\label{def-visualfunc}
 
 Let \(X_n\), \(X\) be random elements defined on the sample space,
-\(\Omega\), and let \(V\) be the visual function \(V\):
-\(\Omega\xrightarrow{} \Psi\), and let \(d\) be a measure of visual
+\(\Omega\). Let \(V\) be the visual function \(V\):
+\(\Omega\xrightarrow{} \Psi\). Let \(d\) be a measure of visual
 differentiability \(d\): \(\Psi\xrightarrow{} R\). We say that
 \(V(X_n)\) has converged to \(V(X)\) when \(d[V(X_n), V(X)] = 0\).
 
@@ -659,15 +667,23 @@ that that obeys continuous mapping theorem. Since we defined
 \(\underline{X}\xrightarrow{p}\underline{x}\) and therefore
 \(V_a(X)\xrightarrow{p}V_a(x)\). Looking at the plots it is clear that
 \(V_c(X)\xrightarrow{p}V_a(x)\) but \(V_b(X)\nrightarrow V_a(x)\),
-therefore \(V_a = V_c\).
+therefore \(V_a = V_c\) and \(V_b \neq V_a\). Again, this does not mean
+\(V_b(X)\) is ``wrong'', but rather that it's ``different''.
 
-Again, this does not mean \(V_b(X)\) is ``wrong'', but rather that it's
-``different'' as \(V_b \neq V_a\). It may not be immediately obvious,
-but the source of this divergence is in the statistic, as
-\(S_c \neq S_b\), but the technicalities of how the statistic diverges
-require some more formalisation. The grammar of graphics is only well
-defined for deterministic inputs, so allowing for random variable inputs
-will require us to redefine visual functions for random variable inputs.
+The divergence of \(V_b\) from \(V_a\) highlights an issue we need to
+remain mindful of. To make sure Theorem~\ref{thm-cmt} always holds, we
+must ensure that we want to make as few changes to the visual function
+as possible when redefining them to allow random element inputs. It is
+also important that any changes to \(V\) will maintain the properties of
+that specific component. That is, if we define a new ``distribution
+statistic'' function as \(S^* = S \circ S_{dist}\), then \(S_{dist}\)
+and, by extension \(S^*\) must also be transformation that map from
+\(R\) to \(R\). It may not be immediately obvious, but the source of
+this divergence is in the statistic, as \(S_c \neq S_b\), but the
+technicalities of how the statistic diverges require some more
+formalisation. The grammar of graphics is only well defined for
+deterministic inputs, so allowing for random element inputs will require
+us to redefine visual functions.
 
 \section{\texorpdfstring{Infastructure of
 \texttt{ggdibbler}}{Infastructure of ggdibbler}}\label{infastructure-of-ggdibbler}
@@ -675,118 +691,129 @@ will require us to redefine visual functions for random variable inputs.
 \subsection{Object-oriented uncertainty
 visualisation}\label{object-oriented-uncertainty-visualisation}
 
-\begin{itemize}
-\tightlist
-\item
-  define object-oriented programming The most flexible visualisation
-  systems make no assumptions about our data's underlying structure, but
-  rather offer an object orientated interface which is used for the
-  initial mapping \citep{Leland2005}. Therefore, achieving flexibility
-  centres on establishing the input object of an uncertainty
-  visualisation, and defining how the system should react to this
-  object.
-\end{itemize}
+The formalisation of uncertainty visualisations might be screaming
+``object-oriented programming (OOP)'' to anyone who is familiar with the
+concept. For the uninitiated, OOP is a programming paradigm that links
+classes and functions together and sees them as a single ``object''. The
+main reason to use OOP is polymorphisms, which allow us to use the same
+function on different types on inputs \citep{Wickham2019}. For example,
+this paradigm would allow us to create a \texttt{draw} function can
+accept a \texttt{Point} or \texttt{line} object and draw each one,
+without needing object specific information from the user. This is
+useful as it can hide unnecessary complexity (and room for error) from
+the user.
 
-Achieving this ideal object orientated program is not obvious. While the
-Grammar of Graphics is supposed to be an orthogonal system, it is not
-always clear where new elements should be implemented. There are three
-stages we could implement a polymorphism to allow for random variable
-inputs:
+The OOP approach is the natural way to implement uncertainty
+visualisation as we have already established, the function, \(V\) is the
+same function and should be perceived as the same function due to
+continuous mapping theorem.
 
-\begin{itemize}
-\tightlist
-\item
-  Data: We can consider a distribution a fundamental case of an abstract
-  ``object'' being fed into our object orientated visualisation system,
-  an explicit case mentioned by \citet{Leland2005}.
-\item
-  \(M\) (Scale): We can consider our distrbution representation to be a
-  mapping of the abstract ``distribution'' space to the concrete data
-  space, and therefore it is simply a mapping function that should be
-  handled by the scale.
-\item
-  \(S\) (Statistic): We can consider the way we represent a distribution
-  (e.g.~as a sample, mean, quantile, etc) to be our ``distribution''
-  level statistics, and have a \texttt{stat\ =\ distribution.general}
-  statistic, where the distribution and general plot statistic are
-  chained together.
-\end{itemize}
+From the perspective of the user, the function should be the same
+whether we input \(\underline{x}\) or \(\underline{X}\). The
+object-oriented approach was also the ideal interface envisioned by
+\citet{Leland2005} when describing the Grammar of Graphics, as he
+asserted that the most flexible systems makes no assumptions about our
+data's underlying structure, but rather react to the passed in objects
+to determine the initial mapping. Some of this OOP carries through to
+\texttt{ggplot2}, where categorical, continuous, discrete, or time
+variables each use a different scale function to make sure they are
+mapped correctly \citep{ggplot2}. However, a scale function alone will
+be insufficient for our implementation.
 
-In his formalisation of uncertainty visualisation, \citet{Kay2023} took
-the ``chained statistic'' route, but sidestepped the problem of scaling
-distribution objects by creating entirely new inputs (e.g.~\texttt{x}
-becomes \texttt{xdist}). We agree that the statistic is the best
-location for transforming the distribution object, but a truely
-flexibility will require us to define scaling for random variables (as
-the scale occurs before the statistic) and edit the geometry so that
-these adjusted statistics can always be visualised. Figure~\ref{fig-gog}
-shows the three stages of the grammar that need to be changed for a
-seamless integration of random variables.
-
-One core element of the design of \texttt{ggdibbler} is that any
-visualisation made using the software will always maintain continuous
-mapping theorem as the visual functions maintain equivalency to their
-\texttt{ggplot2} counterparts. This relationship is communicated through
-the software design of \texttt{ggdibbler}. The code that makes a
-particular \texttt{ggdibbler} plot will be nearly identical to the code
-that makes it's limiting \texttt{ggplot2}. For example, the code used to
-make the \texttt{ggplot2} code in Figure~\ref{fig-dist-example} is
+The implicit relationship between \texttt{ggdibbler} and
+\texttt{ggplot2} code is maintained with the syntax of the code.
+Ideally, we would simply create distribution variations of the
+\texttt{ggplot2} code, so users could pass distributions to
+\texttt{ggplot2} without any concern for \texttt{ggdibbler} specific
+syntax. That is, \texttt{geom\_density(aes(x\ =\ X))} would be the
+\texttt{ggdibbler} variation of \texttt{geom\_density(aes(x\ =\ x))}
+from \texttt{ggplot2}. Unfortunately, we cannot implement this system as
+ggplot2 is not designed to allow for object orientated design that needs
+to alter functions beyond the scale, \(M\), function. Instead, we opted
+for as minimal of an adjustment as possible with a \texttt{*\_sample}
+suffix in the function name. For example, in
+Figure~\ref{fig-dist-example}, the code used to make the
+\texttt{ggplot2} plot (a) is
 \texttt{ggplot(data\ =\ density\_data)\ +\ geom\_density(aes(x\ =\ xmean))}
-while its random counterpart can be made using the \texttt{ggdibbler}
-code
+while the \texttt{ggdibbler} plot (c) was made with
 \texttt{ggplot(data\ =\ density\_data)\ +\ geom\_density\_sample(aes(x=xdist))}.
-The only variation, other than the random variable input, is the
-\texttt{*\_sample} suffix in the function name.
+The goal of this design is to communicate that the visual function is
+identical, it is only the input that has changed.
 
-In the second chapter of the textbook, \citet{Leland2005} goes through
-the construction of a pie chart to illustrate how the system works. We
-will illustrate the same process, but instead make a pie chart that has
-a random input. This will allow us to simultaneously see how the process
-works and that we can implement uncertainty visualisation with zero
-concessions on the flexibility of the existing system.
-
-\subsection{Scaling random variables}\label{scaling-random-variables}
+Now that we know how we want the visual functions, and by extension the
+our visualisation software, to behave, we need to actually work out how
+to implement it. In his formalisation of uncertainty visualisation,
+\citet{Kay2023} went down the ``distribution statistic'' route, where he
+transformed the distribution into a representative statistic as the
+``statistic'' \(S\), stage of the visual function. However, transforming
+the the distribution at the statistic stage requires us to also define a
+statistic for the scale function, \(M\). Kay sidestepped this problem by
+defining entirely new inputs (e.g.~\texttt{x} becomes \texttt{xdist})
+but this solution is not feasible in our implementation. A fundamental
+requirement for continuous mapping theorem is the mutual metric space
+shared by the random element and deterministic inputs, which includes
+the scale function. Therefore, we must define a distribution variation
+of the scale function in order to get a distribution statistic.
+Therefore, to implement our visual function, at a minimum, we will need
+to redefine the \(M\) and \(S\) functions for distribution inputs.
 
 To avoid divergence from the original visual function, we must ensure
 that any changes we make to the underlying functions maintain the
-properties outlined in this definition. That is, if we define a new
-statistic as \(S^* = S \circ S_{dist}\), then \(S_{dist}\) and, by
+properties outlined in Definition~\ref{def-vfunc}. That is, if we define
+a new statistic as \(S^* = S \circ S_{dist}\), then \(S_{dist}\) and, by
 extension \(S^*\) must also be transformation that map from \(R\) to
 \(R\).
 
+In the second chapter of The Grammar of Graphics, \citet{Leland2005}
+goes through the construction of a pie chart to illustrate how data
+input moves through the system to create a simple pie chart. We will
+illustrate the same process, but instead make a pie chart that has a
+random input. This will allow us to simultaneously see how the process
+works and directly compare it with the deterministic implementation of
+the Grammar of Graphics. Ultimately, we should end up with a system that
+is so well defined that performing EDA with distribution inputs will be
+as easy as visualising deterministic variables themsevles.
+
+\subsection{Scaling distributions}\label{scaling-distributions}
+
 Getting a distribution to the statistics step first requires us to scale
 it. Scaling a deterministic variable is straight forward, we just
-translate individual values to their numerical counterpart. Random
-variables do not have a realised value, so their scaling is not as
-direct, although can still be easily implemented.
+translate individual values to their numerical counterpart. Scaling
+distributions is not so direct, but can be done with a relatively simple
+change.
 
-\textbf{Definition 2: Random Variable Scales} Let the scale, \(M\) be a
-mapping from the sample space \(\Omega\) to the space of real numbers,
-\(R\). Let \(P\) be the probability triple \((\Omega, N, P)\). Then
-\(M(P) = (M(\Omega), M(N), P)\)
+\begin{definition}[Scales for
+distributions]\protect\hypertarget{def-scale}{}\label{def-scale}
+
+Let \(\Omega\) be a sample space and \(M\): \(\Omega\xrightarrow{} R\)
+be a scale function. Let \(X\) be a distribution on \(\Omega\), then
+\(M(X)\) will map the domain of \(X\) to \(R\) such that \(X\) is a
+distribution on \(M(\Omega)\).
+
+\end{definition}
 
 This basically means, that when we pass our random variable through a
 scale function, we are just going to keep it as a random variable, but
 we will scale the domain of the distribution. An illustration of this
 process is shown in Figure~\ref{fig-scale}. Occasionally the random
-variables will have names, e.g.~scaling a binary categorical random
-variable to {[}0,1{]} converts it into a Bernoulli random variable. With
-this small change, random variables can easily be passed through a
-graphics scale function.
+variables will have names, e.g.~scaling the domain of a binary
+categorical distribution to {[}0,1{]} converts it into a Bernoulli
+distribution. With this small change, distributions can easily be passed
+through a graphics scale function.
 
 \begin{figure}
 
 \centering{
 
-\includegraphics{drawings/scale.jpeg}
+\includegraphics[width=0.8\textwidth,height=\textheight]{drawings/scale.jpeg}
 
 }
 
 \caption{\label{fig-scale}An illustration that highlights the difference
-between scaling random variables and scaling deterministic variables.
+between scaling distributions and scaling deterministic variables.
 Scaling deterministic variables only requires us to map individual
-values, but scaling a random variable requires us to scale the random
-variable's domain}
+values, but scaling a distribution requires us to scale the
+distribution's domain}
 
 \end{figure}%
 
@@ -802,10 +829,10 @@ samples}\label{ensuring-flexibility-with-samples}
 }
 
 \caption{\label{fig-stat}An illustration that shows how we apply
-statistics to random variables in comparison to deterministic variables.
-In the case of ggdibbler, we represent out data as a sample, and then
-split the data on the draw variable to ensure the statistic displayed by
-the graphic remains the same as the statistic displayed by the plots
+statistics to distributions in comparison to deterministic variables. In
+the case of ggdibbler, we represent out data as a sample, and then split
+the data on the draw variable to ensure the statistic displayed by the
+graphic remains the same as the statistic displayed by the plots
 deterministic counterpart.}
 
 \end{figure}%
@@ -813,11 +840,11 @@ deterministic counterpart.}
 Once we have fed a distribution into our visualisation function, we need
 to identify some way of visualising it. There are many ways of
 representing a distribution, some more intuitive and informative than
-others. The system should allow for multiple random variables at once
+others. The system should allow for multiple distributions at once
 passed to any number of aesthetics, and it should work in every
 circumstance where a point estimate can currently be used. That is, for
 the system to be adoped, users must be able to replace any and all point
-estimates in a graphic with random variables.
+estimates in a graphic with distributions.
 
 When we look at existing work \citet{Kay2023} suggested a type of
 chained statistic approach in his development of \texttt{ggdist}, the
@@ -835,8 +862,8 @@ out representations like a statistical potato head, but it can limit us
 in the available visual representations. This is largely because of
 space transforations.
 
-We typically work with three spaces when dealing with random variables.
-Our original data exists on the sample space \(S\), the random variable
+We typically work with three spaces when dealing with distributions. Our
+original data exists on the sample space \(S\), the distribution
 transforms values from \(S\) to the measurable space \(M\) and our
 probability density/mass function transform our values from \(M\) to the
 probability space \(P\). Sometimes our original data is already on a
@@ -867,8 +894,8 @@ There are other issues with transforming our input space beyond
 viability however.
 
 When we transform the space of our input object users of the graphics
-software can unintentionally . For example, if we represent our random
-variable as a PDF and then apply a non-linear transformation, users
+software can unintentionally . For example, if we represent our
+distribution as a PDF and then apply a non-linear transformation, users
 would expect the transformation to be made on \(S\), but they are
 instead made on \(P\) as scale transformation are made after the
 statistic, so without the proper correction (i.e.~if \(Y = g(X)\), then
@@ -891,25 +918,25 @@ the second we go beyond that (even without realising it) our plots
 quickly become\ldots{} questionable.
 
 This is clearly visible in Figure~\ref{fig-circle-line}, which shows
-three different cases of uniform random variables passed to the slope or
+three different cases of uniform distributions passed to the slope or
 intercept of a \texttt{geom\_abline}. In the case of plot (a), where the
-the the only random variable is the intercept, the quantiles would be
-well defined as the x intercept is ordered, however, it is usually the
-case that we have a random intercept \emph{and} our slope. This is
-hardly an unusual scenario as it appears as early as a simple linear
-regression in a statistics edcation. As we can see in plot (b), where
-our intercept and slope have uniform distributions, any concept of
-ordering quickly goes out the window. Even if we tried to define our
-quantile by number of pixel or simulated plot, we wouldn't be able to
-draw the boundaries using an \texttt{abline}, which is one of the key
-requirements of our apporach. We don't even need multiple random
-variables for the quantile approach to fall apart. Plot (c) depicts an
-abline made using an epirical distribution where the sample has values
-ranging from -ininity to + infinity. While the numeric values of the
-slope have an ordering as they are on a standard metric space
-(i.e.~\(-\infty<x<\infty\)) that ordering becomes far less intuitive as
-the lines seem to take on an implicit polar coordinate, where \(-inf\)
-is visibly closer to \(+inf\) than any of the numbers inbetween.
+the the only distribution is the intercept, the quantiles would be well
+defined as the x intercept is ordered, however, it is usually the case
+that we have a random intercept \emph{and} our slope. This is hardly an
+unusual scenario as it appears as early as a simple linear regression in
+a statistics edcation. As we can see in plot (b), where our intercept
+and slope have uniform distributions, any concept of ordering quickly
+goes out the window. Even if we tried to define our quantile by number
+of pixel or simulated plot, we wouldn't be able to draw the boundaries
+using an \texttt{abline}, which is one of the key requirements of our
+apporach. We don't even need multiple distributions for the quantile
+approach to fall apart. Plot (c) depicts an abline made using an
+epirical distribution where the sample has values ranging from -ininity
+to + infinity. While the numeric values of the slope have an ordering as
+they are on a standard metric space (i.e.~\(-\infty<x<\infty\)) that
+ordering becomes far less intuitive as the lines seem to take on an
+implicit polar coordinate, where \(-inf\) is visibly closer to \(+inf\)
+than any of the numbers inbetween.
 
 \begin{figure}
 
@@ -919,8 +946,8 @@ is visibly closer to \(+inf\) than any of the numbers inbetween.
 
 }
 
-\caption{\label{fig-circle-line}Thee ablines with different random
-variables}
+\caption{\label{fig-circle-line}Thee ablines with different
+distributions}
 
 \end{figure}%
 
@@ -934,12 +961,12 @@ boring solution is boring and well known \emph{because} it is the most
 practical.
 
 The final question to address is the number of resamples to apply. If we
-think of visualisations as random variables, then it would not be
-uncommon for them to have bias and variance. We do not have the space
-here to properly delve into ideas of bias and variance in visual
-graphics, but there is one part that is closely related to the
-resampling of uncertainty visualisation, the times argument. Every time
-a \texttt{ggdibbler} plot is generated, it is simply a random sample of
+think of visualisations as distributions, then it would not be uncommon
+for them to have bias and variance. We do not have the space here to
+properly delve into ideas of bias and variance in visual graphics, but
+there is one part that is closely related to the resampling of
+uncertainty visualisation, the times argument. Every time a
+\texttt{ggdibbler} plot is generated, it is simply a random sample of
 outcomes from every distribution. By default, the \texttt{times}
 argument is set to 10 across every graphic. Sometimes this is
 appropriate, sometimes it is not, it depends on the variance of the
@@ -1140,14 +1167,14 @@ Additionally, the most appropriate position adjustment can depend on the
 type of plot and be a little finicky. Look at the two series of plots
 depicted in Figure~\ref{fig-rightposition}. One is a
 \texttt{geom\_text\_sample()} showing the true/false outcome of a
-binomial random variable, while the other is a
+binomial distribution, while the other is a
 \texttt{geom\_tile\_sample()} where the colours are mapped to a normal
-random variable. The variance in the random variables decrease as the
-plots move from left to right. We can see that transparency works quite
-well for text, although anecdotally, position adjustments such as jitter
-can make the text easier/harder to read if there is any overlapping,
-regardless of the variance in the random variables. Additionally,
-colours fare better with jitter or a subdivision of the area as the
+distribution. The variance in the distributions decrease as the plots
+move from left to right. We can see that transparency works quite well
+for text, although anecdotally, position adjustments such as jitter can
+make the text easier/harder to read if there is any overlapping,
+regardless of the variance in the distributions. Additionally, colours
+fare better with jitter or a subdivision of the area as the
 \texttt{position\ =\ identity\_dodge} shows in the tile plots. Managing
 colour with transparency can lead to an unreadable dark blob. Even
 though colours that cannot be matched to the colour scale would indicate
@@ -1226,9 +1253,9 @@ and fuzziness seem to have an unexpected distinction. It appears as
 though blur is the combination of transparency and a variation in
 position, while fuzziness is the combination of transparency and a
 variation in size. Additionally, true blur or fuzziness can only appear
-when we have continuous random variables, in discrete cases they will
-have more of a staircase appearance. Information about discrete and
-continuous random variables is often difficult to maintain with top-down
+when we have continuous distributions, in discrete cases they will have
+more of a staircase appearance. Information about discrete and
+continuous distributions is often difficult to maintain with top-down
 approaches, and other authors have had difficulty adding it back in post
 \citep{Kay2023}
 
@@ -1309,12 +1336,11 @@ trying multiple difference encoding and iterating on their design
 their purposes, was to size. Interestingly, uncertainty in position can
 also be mapped to size, as seen in Figure~\ref{fig-correct-times}, where
 each distribution can end up taking its own shape and size, determined
-by the shape/size of the underlying random variable. In that sense,
-larger shapes are, in fact, more uncertain. This tells us that
-visualisation approaches that go against the emergent aesthetic
-principles are likely to be met with confusion and misinterpretation by
-users. Although misinterpretation is not the only concern with the top
-down approach.
+by the shape/size of the underlying distribution. In that sense, larger
+shapes are, in fact, more uncertain. This tells us that visualisation
+approaches that go against the emergent aesthetic principles are likely
+to be met with confusion and misinterpretation by users. Although
+misinterpretation is not the only concern with the top down approach.
 
 If authors still want to visualise variables through these top down
 approaches, there can actually be more issues beyond just difficulty of
@@ -1357,6 +1383,12 @@ aesthetic mappings; emergent aesthetics.
 
 \section{Conclusions and future
 research}\label{conclusions-and-future-research}
+
+\begin{itemize}
+\tightlist
+\item
+  add in define D and proove that it is a metric space
+\end{itemize}
 
 This paper set out to formalise uncertainty visualisation by defining a
 visualisation as a function and leverging the results of continuous
@@ -1429,7 +1461,7 @@ https://github.com/harriet-mason/paper-ggdibbler.
 
 \section{Notation Dictionary}\label{notation-dictionary}
 
-\({X_{n,m}}\): random elements in nxm matrix \(\Omega\): sample space
+\({X_{n,m}}\): distributions in nxm matrix \(\Omega\): sample space
 \(V\): Visual function \(V(X)\): Visual statistic V = visual function
 omega = sample space A = aesthetic function C = coordinate function G =
 geometry S = statistic M = scale (mapping)

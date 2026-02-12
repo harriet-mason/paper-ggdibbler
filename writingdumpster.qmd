@@ -129,6 +129,14 @@ Now, a list of examples is helpful, but not exactly sufficient to describe the g
 - z axis is captured when we plot geometries on top of one another - Random vs deterministic position 
 
 # random paragraphs
+If we let $\psi \in \Psi$, then, our function $d$ would need to fulfil the axioms of a metric. That is:
+  1. The distance from a point to itself is zero. That is, two identical graphics should be visually identical, $d(\psi, \psi)=0$.
+  2. (Positivity) The distance between two distinct points is always positive. That is, plots with different visual functions or input data look visually distinct, if $\psi_1 \neq \psi_2$ then $d(\psi_1, \psi_2)>0$.
+  3. (Symmetry) The distance from x to y is always the same as the distance from y to x. That is, two distinct plots should always look equally different, whether you are comparing plot $\psi_1$ to $\psi_2$, or vice versa. Written formally as $d(\psi_1, \psi_2)=d(\psi_2, \psi_1)$
+  4. The triangle inequality holds. $d(\psi_1, \psi_3)\leq d(\psi_1, \psi_2) + d(\psi_2, \psi_3)$
+
+
+
 While the Grammar of Graphics helped us develop a nice definition of a visual function, it is not nearly as helpful when we are trying to work out where new elements should be implemented. There are three stages we could leverage polymorphisms to make a "random variable" version of the function. The correct choice depends on what we think a distribution actually is.
 
 1. $X_{n,m}$Data: We can consider a distribution a fundamental case of an abstract "object" being fed into our object orientated visualisation system, an explicit case mentioned by @Leland2005.
