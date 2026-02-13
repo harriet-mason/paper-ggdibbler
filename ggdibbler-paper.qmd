@@ -101,16 +101,16 @@ This lack of structure appears in the literature as an overwhelming tsunami of n
 You might assume that these hyper specific naming convention do not extend to uncertainty visualisation software, after all, it is often said that the comuter clears the mind. That assumption would be wrong. Even just within the R ecosystem of `ggplot2` extensions there is an overwhelming number of choices. For example, a density plot can be made using `ggplot2`, `ggbeeswarm`, `ggridges`, `ggrain`, `ggdist`, `ggpointdensity`, and `ggdensity`, all packages with similar descriptions and overlapping designs, leaving users unclear when each package should be used and for what.
 And this example only highlights the problem in *one* software extension for *one* type of plot, this issue spans as far in the data analysis ecosystem as visualisation and uncertainty do. The point here is not to say these packages are pointless. Many of these packages have thousands of downloads per week and contribute *something* of value to the R ecosystem, a fundamental requirement for these packages to appear on CRAN. Rather, we want to highlight the lack of cohesive structure and design that named plots bring into our software ecosystem. 
 
-Software related chaos aside, you might assume this wealth of choices is, at very least, meeting the needs of the users. This assumption would, once again, be wrong. Despite this wealth of choice, there is still a cry for flexibility among the users of uncertainty visualisation software users. For a system to be effective, it would need to allow for exploration, which would simultaneously allow for uncertainty from multiple different sources, dimensions, and data types [@Hadjimichael2024; @geointerviews; @MacEachren2005]. This implies the real gap in uncertainty visualisation is not new plots or bespoke software, but flexibility and structure. Part of this structure was introduced by @Kay2023 for the `ggdist` extension to `ggplot2`, but the formalisation focused on univariate distributions, with Kay expressing hope for a single coherent uncertainty visualisation framework.
+Software related chaos aside, you might assume this wealth of choices is, at very least, meeting the needs of the users. This assumption would, once again, be wrong. Despite this wealth of choice, there is still a cry for flexibility among the users of uncertainty visualisation software users. For a system to be effective, it would need to allow for exploration, which would simultaneously allow for uncertainty from multiple different sources, dimensions, and data types [@Hadjimichael2024; @geointerviews; @MacEachren2005]. This implies the real gap in uncertainty visualisation is not new plots or bespoke software, but structure and the flexibility that comes with it. Part of this structure was introduced by @Kay2023 for the `ggdist` extension to `ggplot2`, but the formalisation focused on univariate distributions, with Kay expressing hope for a single coherent uncertainty visualisation framework.
 
 This single unified framework, along with it's implementation in `ggdibbler` is what will be discussed in the rest of this paper. 
 
 
-## Conceptual Background
-To make a flexible and uncertainty visualisation system, we need to get a few conceptual problems out of the way first. Specifically, we need to establish where the uncertainty is coming from and what our visual system should *do* with that uncertainty once it has it.
+## What is Uncertainty Visualisation?
+Flexibility is a natural consequence of generalisation. This should be obvious as creating a set of rules that always work means that we do not need to create bespoke software for every single individual case. This requires a concrete understanding of what an "uncertainty visualisation" actually is, or, more specifically, we need to identify where the uncertainty is coming from.
 
 ### Statistical inference and exploratory data analysis
-A flexible uncertainty visualisation system requires uncertainty visualisation to be concrete and well defined, so that it can behave predictably and without limitation, however this proven difficult due to uncertainty's abstract and omnipresent nature. Problems with the current conceptual framework were first noted by @Mason2024 who outlined the confusion caused by the fact that uncertainty often plays two roles in our analysis; one of noise and one of signal. Just as uncertainty can play two roles in our analysis, so does the tool of visualisation. Visualisations can simultaneously be used for exploratory data analysis (EDA) which is the process of searching for interesting hypothesis, and for confirmatory data analysis (CDA) the process of verifying hypothesis [@Tukey1977]. These two approaches are not neutral players the uncertainty game, which is why the noise & signal dichotomy is not the only issue we need to consider when trying to make uncertainty visulisations more concrete. The EDA versus CDA paradigm can, in of itself, create uncertainty that makes it hard to work out which uncertainty we should consider when creating visualisations.
+Creating a concrete and well define uncertainty visualisation system has proven difficult due to uncertainty's abstract and omnipresent nature. This was noted by @Mason2024 who outlined the confusion caused by the fact that uncertainty often plays two roles in our analysis; one of noise and one of signal. Just as uncertainty can play two roles in our analysis, so too can visualisations themselves. Visualisations can simultaneously be used for exploratory data analysis (EDA) which is the process of searching for interesting hypothesis, and for confirmatory data analysis (CDA) the process of verifying hypothesis [@Tukey1977]. These two approaches are not neutral players the uncertainty game, which is why the noise & signal dichotomy is not the only issue we need to consider when trying to make uncertainty visulisations more concrete. The EDA versus CDA paradigm can, in of itself, create uncertainty that makes it hard to work out which uncertainty we should consider when creating visualisations.
 
 While it is true that it is often difficult to draw a hard line between the flexibility of EDA and the certainty of CDA [@Hullman2021], this does not mean the dichotomy is false. Rather, the methods likely exist on a continuum, where we have an inherent trade off between the number of hypothesis we can look for and the certainty of any conclusions reached. This trade off is not unique to data analysis, and within formal logic, EDA versus CDA is better known by a different name, inductive versus deductive reasoning. Uncertainty in our conclusions is *inherrent* to inductive reasoning, which means it should be inherent to EDA as well. Therefore, if we wish to perform EDA, uncertainty in our conclusions is not a bug that we can fix, but a fundamental feature of the approach. This distinction wouldn't even be footnote in this paper were it not for the fact that this inductive uncertainty is often conflated with uncertainty in our input variables. 
 
@@ -162,14 +162,16 @@ p0 + p1 + p2
 The distinction between the two approaches presented in @fig-dist-example is the same signal, noise paradigm presented by @Mason2024. Uncertainty is visualised as signal in plot (b) as we are interested in the shape of the distribution itself, but it is visualised as noise in plot (c) as the uncertainty is not of interest in of itself, but rather, only included to see how it would *change our conclusions about plot (a)*. Which plot is the "correct" plot? Well, there isn't exactly an answer to this question, as it depends on the goals of our analysis and what we are looking to find, but there is *is* a correct answer to a slightly related question. If you want to know "which plot is the output of `geom_density` when it is fed a distribution, $\underline{X}$,  input" the answer is, definitively, plot (c). That is the uncertain version of plot (a). Some of you might be surprised by this, but the reasoning is rooted in strong statistical foundations, we just need to extend a few statistical concepts to the context of visualisation for it to make sense. 
 
 
-## Visual statistics
-How do we know that plot (c) from @fig-dist-example is the correct uncertainty visualisation of plot (a)? To prove this, we need to propose a few mathematical formalisations that will give us a concrete foundation on which we can build our flexible visual system. The Grammar of Graphics is a theoretical framework which characterises a visualisation as a series of composite functions. The relationship between plot (a), (b), and (c) is something we will get for free once we formalise uncertainty within The Grammar of Graphics [@Leland2005]. We are going to build on the formalisation developed in @Majumder2013 to propose the definition below. 
+## Visual Statistics
+When deciding how the uncertainty visualisation function *should* behave, we should look to make sure it always fulfils the broader purpose of the field. This purpose was discussed at length by @Mason2024 who concluded that the goal of uncertainty visualisation was to perform signal suppression. That is, we include the uncertainty as "noise" in such a way that the strength of the visual "signal" is directly proportional to the certainty of our conclusions. This realistically translates to a desire for visualisations to maintain the statistical properties of the underlying data. To translate this to statistics language, it is a request that our visualisations obey continuous mapping theorem. To achieve *this* we just need to be able to represent out visualisations as a continuous function from one metric space to another. 
+
+The Grammar of Graphics is a theoretical framework which characterises a visualisation as a series of composite functions. The relationship between plot (a), (b), and (c) is something we will get for free once we formalise uncertainty within The Grammar of Graphics [@Leland2005]. We are going to build on the formalisation developed in @Majumder2013 to propose the definition below. 
 
 ::: {#def-vfunc}
 
-## Visual functions
+## The deterministic visual function
 
-A visual function, $V$, is a function that maps our data from our sample space $\Omega$ to the space $\Psi$ where $V$ can be decomposed into the composite function: 
+A visual function, $V$, is a function that maps our data from our sample space $\Omega$ to the space $\Psi$. We refer to $V$ as a visual function, and $V(.)$ as a visual statistic. The visual function, $V$, can always be decomposed into the following composite function: 
 
 $$
 V = A \circ C \circ G \circ S \circ M
@@ -181,8 +183,6 @@ where:
 - $G(.)$ is a function that maps values from $R$ to a bounded plane, $B$ as points, lines or shapes.
 - $C(.)$ is a transformation from $B$ to $B$ that transforms our linear co-ordinates space to  a linear, polar or other co-ordinate space
 - $A(.)$ is a function that maps the bounded plane, $B$, to the space of visual statistics $\Psi$, by mapping the plane to visually perceivable aesthetics
-
-We refer to $V$ as a visual function, and $V(.)$ as a visual statistic.
 
 :::
 
@@ -234,42 +234,61 @@ Instead, we opted for as minimal of an adjustment as possible with a `*_sample` 
 
 Now that we know how we want the visual functions, and by extension the our visualisation software, to behave, we need to actually work out how to implement it. In his formalisation of uncertainty visualisation, @Kay2023 went down the "distribution statistic" route, where he transformed the distribution into a representative statistic as the "statistic" $S$, stage of the visual function. However, transforming the the distribution at the statistic stage requires us to also define a statistic for the scale function, $M$. Kay sidestepped this problem by defining entirely new inputs (e.g. `x` becomes `xdist`) but this solution is not feasible in our implementation. A fundamental requirement for continuous mapping theorem is the mutual metric space shared by the random element and deterministic inputs, which includes the scale function. Therefore, we must define a distribution variation of the scale function in order to get a distribution statistic. Therefore, to implement our visual function, at a minimum, we will need to redefine the $M$ and $S$ functions for distribution inputs.
 
-To avoid divergence from the original visual function, we must ensure that any changes we make to the underlying functions maintain the properties outlined in @def-vfunc. That is, if we define a new statistic as $S^* = S \circ S_{dist}$, then $S_{dist}$ and, by extension $S^*$ must also be transformation that map from $R$ to $R$. 
-
 In the second chapter of The Grammar of Graphics, @Leland2005 goes through the construction of a pie chart to illustrate how data input moves through the system to create a simple pie chart. We will illustrate the same process, but instead make a pie chart that has a random input. This will allow us to simultaneously see how the process works and directly compare it with the deterministic implementation of the Grammar of Graphics. Ultimately, we should end up with a system that is so well defined that performing EDA with distribution inputs will be as easy as visualising deterministic variables themsevles.
 
 
-### Scaling distributions
-Getting a distribution to the statistics step first requires us to scale it. Scaling a deterministic variable is straight forward, we just translate individual values to their numerical counterpart. Scaling distributions is not so direct, but can be done with a relatively simple change.
+### Scales
+In order to represent our distribution as a statistic, according to the visual function, it first needs to be scaled. Scaling a distribution is not as straight foward as scaling a random variable, but the $M$ function can be adjusted with realitve ease.
+
+Scaling a deterministic variable is straight forward, we just translate individual values to their numerical counterpart. Scaling distributions is not so direct, but can be done with a relatively simple change.
 
 ::: {#def-scale}
-
-## Scales for distributions
-
-Let $\Omega$ be a sample space and $M$: $\Omega\xrightarrow{} R$ be a scale function. Let $X$ be a distribution on $\Omega$, then $M(X)$ will map the domain of $X$ to $R$ such that $X$ is a distribution on $M(\Omega)$.
-
+## Distributional Scales
+Let $\Omega$ be a sample space and $M$: $\Omega\xrightarrow{} R$ be a scale function. Let $X$ be a distribution on $\Omega$, then $M(X)$ will map the domain of $X$ to $R$ such that $X$ is a distribution on $M(\Omega)$ and $P(M(\omega)) = P(\omega) \forall \omega \in \Omega$.
 :::
 
-This basically means, that when we pass our random variable through a scale function, we are just going to keep it as a random variable, but we will scale the domain of the distribution. An illustration of this process is shown in @fig-scale. Occasionally the random variables will have names, e.g. scaling the domain of a binary categorical distribution to [0,1] converts it into a Bernoulli distribution. With this small change, distributions can easily be passed through a graphics scale function.
+This basically means, that when we pass our distribution through the scale function, it will stay as a distribution, but we the domain of the distribution will be scaled. An illustration of this process is shown in @fig-scale. This occasionally means the name of the distribution will change, but the change in names does not represent any broader change to the distribution. For example, if we scale a binary categorical random variable to [0,1] the scaled variable has a Bernoulli distribution. 
 
 ![An illustration that highlights the difference between scaling distributions and scaling deterministic variables. Scaling deterministic variables only requires us to map individual values, but scaling a distribution requires us to scale the distribution's domain](drawings/scale.jpeg){#fig-scale width=80%}
 
-### Ensuring flexibility with samples
+### Statistics
+Distributions are abstract concepts that cannot be physically mapped to the real number plane. We can map *representations* of the random variables, such as their probability mass/density function, a sample, its variance, a confidence interval, etc. The way we represent our distribution is often treated as an interchangeable component of the visualisation function, where the the way we visualise the distribution is completely inconsequential to the way we are visualising it. While this might be true if we were making uncertainty visualisations in a vacuum, it is not true we are trying to perform signal suppression. @Mason2024 says that the goal of signal suppresion implies that uncertainty visualisations are, in a way, functions of existing deterministic graphics. Therefore, a flexible uncertainty visualisation system should be able to make an uncertain version of *any* deterministic visualisation, no matter the data type or visualisation method. It should even work for visualisations of distributions themselves. 
 
 
-![An illustration that shows how we apply statistics to distributions in comparison to deterministic variables. In the case of ggdibbler, we represent out data as a sample, and then split the data on the draw variable to ensure the statistic displayed by the graphic remains the same as the statistic displayed by the plots deterministic counterpart.](drawings/statistic.jpeg){#fig-stat}
 
-Once we have fed a distribution into our visualisation function, we need to identify some way of visualising it. There are many ways of representing a distribution, some more intuitive and informative than others. The system should allow for multiple distributions at once passed to any number of aesthetics, and it should work in every circumstance where a point estimate can currently be used. That is, for the system to be adoped, users must be able to replace any and all point estimates in a graphic with distributions.
 
-When we look at existing work @Kay2023 suggested a type of chained statistic approach in his development of `ggdist`, the idea being that the user define a sub-statistic for the distribution (e.g. PDF, CDF, mean, variance, etc) and feed that into the plotting function. This is a similar approach taken by @Leland2005 when discussing the "semantics" of uncertainty visualisation, although this work was closer to a long list of incohesive definitions and visualisations of uncertainty than @Kay2023 or the earlier chapters in the textbook. @Potter2010 also suggested visualising several representations at once, such as the mean, standard deviation, skew, kurtosis, and tailling on top of a violin plot. This approach can give us a complete view of the distribution where we are able to swap out representations like a statistical potato head, but it can limit us in the available visual representations. This is largely because of space transforations.
-
-We typically work with three spaces when dealing with distributions. Our original data exists on the sample space $S$, the distribution transforms values from $S$ to the measurable space $M$ and our probability density/mass function transform our values from $M$ to the probability space $P$. Sometimes our original data is already on a metric space (e.g. if we have a numeric measurement), but this is not always guarenteed (e.g. in the case of categorical data). All representations of our distribution do not exist on the same space. Here are some examples of different distribution representations and the spaces they are well defined on:
+We typically work with three spaces when dealing with distributions. Our original data exists on the sample space $\Omega$, the scale function transforms values from $\Omega$ to the measurable space $R$ and our probability density/mass function transform our values from $R$ to the probability space $P$. Sometimes our original data is already on a metric space (e.g. if we have a numeric measurement), but this is not always guarenteed (e.g. in the case of categorical data). All representations of our distribution do not exist on the same space. Here are some examples of different distribution representations and the spaces they are well defined on:
 
 - $S$: sample
 - $M$: mean, standard deviation, quantiles
 - $P$: PMF, PDF, CDF, 
 
 Now, since our visualisation is defined as a function from $S$ to $G$, this leaves samples as the only valid representation of our distribution that could pass through the same visualisation function, as it is the only representation that exists on the same space. Despire this limited choice, it is likely the best option. This also aligns well with the goal of signal supression outlined by @Mason2024, as it allows the variance to interfere with the signal statistic of the plot. There are other issues with transforming our input space beyond viability however.
+
+
+- $S(.)$ is a transformation from $R$ to $R$, that summarises our data as a statistic. 
+
+To avoid divergence from the original visual function, we must ensure that any changes we make to the underlying functions maintain the properties outlined in @def-vfunc. That is, if we define a new statistic as $S^* = S \circ S_{dist}$, then $S_{dist}$ and, by extension $S^*$ must also be transformation that map from $R$ to $R$. 
+
+It appears as though using any representation *other* than a sample causes our distribution representation to subsume the statistic. Specifically, it implies that we have tradeoff in the flexibility of the statistic we use to represent the distribution, and the flexibility of the statistic used in the original plot.
+
+This is realistically why the formalisation by @Kay2023 was limited to univariate distributions, and prevented 
+
+. We see this approach pop up quite frequently, even within the uncertainty visualisation chapter of the grammar of graphics itself [@Leland2005]. The solution to representing random variables is often to express multiple statistics, such as the mean, standard deviation, skew together on the same plot [@Potter2010; @Kay2023]. This approach is what @Mason2024 calls a visualisation of uncertainty as "signal" and argues that these plots should not be considered "uncertainty visualisation" at all as visualising an "uncertain statistic" is simply visualising a statistic. Therefore these graphics are already appropriately described by the Grammar of Graphics and not worth discussing.
+
+
+When we look at existing work @Kay2023 suggested a type of chained statistic approach in his development of `ggdist`, the idea being that the user define a sub-statistic for the distribution (e.g. PDF, CDF, mean, variance, etc) and feed that into the plotting function. This is a similar approach taken by
+
+
+
+
+The system should allow for multiple distributions at once passed to any number of aesthetics, and it should work in every circumstance where a point estimate can currently be used. That is, for the system to be adoped, users must be able to replace any and all point estimates in a graphic with distributions.
+
+
+
+
+
+
 
 When we transform the space of our input object users of the graphics software can unintentionally  . For example, if we represent our distribution as a PDF and then apply a non-linear transformation, users would expect the transformation to be made on $S$, but they are instead made on $P$ as scale transformation are made after the statistic, so without the proper correction (i.e. if $Y = g(X)$, then the proper correction is $f_y(y) = f_x(g^{-1}(y))*g^{-1'}(y)$, not $f_y(y) = g(f(x))$ which is what the user is applying) the plot provides a misleading graphic [@Kay2023]. The authors suggestion was to make the scale of the plot aware of the preprocessing that previously occured. While we cannot stop users from doing nonsensical transformations in their own data pre-processing (as much as we would like to), we can prevent ourselves from designing software that makes it easy to, by avoiding space transformations all together.
 
@@ -367,7 +386,10 @@ p3 <- ggplot(uncertain_mpg, aes(displ, hwy)) +
 p2 + p3
 ```
 
-### Maintaing visibility with positions
+
+![An illustration that shows how we apply statistics to distributions in comparison to deterministic variables. In the case of ggdibbler, we represent out data as a sample, and then split the data on the draw variable to ensure the statistic displayed by the graphic remains the same as the statistic displayed by the plots deterministic counterpart.](drawings/statistic.jpeg){#fig-stat}
+
+### Geometries
 - Mention between and within position adjustments
 
 ![CAPTION](drawings/position.jpeg){#fig-pos}
@@ -567,11 +589,12 @@ This brings us to our last point, which is that we are not sure jitter is a good
 
 - add in plot with several different plots to show flexibility
 
-
+### The generlised visual function
+- Have random variable variation
+- Show flexibility of the approach
 
 ## Emergent Aesthetics
-In this final section, we will explain how failing to obey the rules of visual statistics is not mathematical pedantry, as I am sure some of our friends in information visualisation might think, but rather a requirement to avoid creating  a graphics that are misleading, or downright wrong.
-
+In this final section, we will explain how the rules of visual statistics is not mathematical pedantry, but rather a requirement to avoid creating  a graphics that are misleading, or downright wrong.
 
 Keen viewers may have noticed, that despite only using samples to depict uncertainty in this paper, several aesthetics aligned with uncertainty have appeared. This paper, as well as the `ggdibbler` documentation are littered with examples of blur, fuzziness, colour lightness, and shape/size being used to display uncertainty, despite never being manually mapped to any aesthetic, which we refer to at the top-down approach. Instead, these aesthetics occur naturally in the plots from the resampling and position adjustment system. 
 
