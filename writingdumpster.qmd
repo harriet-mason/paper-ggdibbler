@@ -129,6 +129,46 @@ Now, a list of examples is helpful, but not exactly sufficient to describe the g
 - z axis is captured when we plot geometries on top of one another - Random vs deterministic position 
 
 # random paragraphs
+```{r positions}
+#| label: fig-positions
+#| fig-cap: "The overplotting problem of resampling"
+
+p0 <- ggplot(mpg, aes(class)) + 
+  geom_bar() +
+  theme(legend.position="none")+
+  ggtitle("limiting plot") +
+  theme(aspect.ratio = 1)
+
+p1 <- ggplot(uncertain_mpg, aes(class)) + 
+  geom_bar_sample(times=100,
+                  position = "stack")+
+  theme(legend.position="none")+
+  ggtitle("stack") +
+  theme(aspect.ratio = 1)
+
+
+p2 <- ggplot(uncertain_mpg, aes(class)) + 
+  geom_bar_sample(alpha=0.015, times=100,
+                  position = "identity")+
+  theme(legend.position="none")+
+  ggtitle("transparency") +
+  theme(aspect.ratio = 1)
+
+p3 <- ggplot(uncertain_mpg, aes(class)) + 
+  geom_bar_sample(times=100,
+                  position = "dodge")+
+  theme(legend.position="none")+
+  ggtitle("dodge") +
+  theme(aspect.ratio = 1)
+
+
+p1 | p2 | p3
+```
+
+This brings us to our last point, which is that we are not sure jitter is a good position adjustment for visualising variance. Jitter can generate plots that look similar to those in @fig-correct-times, even though the uniform appearance of the points is due to an underlying uniform distribution in the position, rather than any jitter applied to the points. We think that deterministic position adjustments, such as the sobol sequence implemented by (jitter2D)[https://natydasilva.github.io/jitter2D/] are preferable, as they ensure any visualisation of variance is due to the data, rather than the position adjustment.
+
+Interestingly, this split of appropriate versus inappropriate position adjustments is opposite to those use for interactivity [@Bartonicek2025] which suggests some orthogonal relationship between uncertainty and interactivity in statistical graphics. 
+
 This may seem counterintuitive relative to the existing evidence. Many uncertainty visualisation experiments notice an interaction between sample size and graphic effectiveness [@Kale2018; @Newburger2022; @Hofmann2012], an effect that is likely caused by a difference in human perception of mass versus sample. However, many of these studies evaluate uncertainty visualisation on their ability to be used for decision making, *not* on the ability of the plot to obfuscate noise. Another benefit to the increased samples is that we want to prevent readers from drawing conclusions about the power of their conclusions based on the appearance of "lots of data" which would be an illusion created by the resampling process. In this sense, users should resample enough to have the distributions appear as units in of themselves, rather than a sample of outcomes from real data. Conclusions within each sample should be impossible to read, we want to encourage conclusions *between* each sample. Ultimately these plots can end up looking like rectangular plots used to visualise interval data, which is no mistake. We would argue the connection between size and uncertainty comes from this aspect of resampling, which is discussed at length in the section on emergent aesthetics.
 
 So then is that it? We just draw samples and always get an uncertainty visualisation that obeys CMT, it was that easy? Well, not quite. If we take a sample with no other changes we just get an artificially large sample. 

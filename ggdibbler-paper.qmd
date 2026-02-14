@@ -257,7 +257,7 @@ This basically means, that when we pass our distribution through the scale funct
 #### Representing the distribution
 Distributions are abstract concepts that cannot be physically mapped to the real number plane. We can map *representations* of the random variables, such as their probability mass/density function, a sample, its variance, a confidence interval, etc. The way we represent our distribution is often treated as an interchangeable component of the visualisation function, where the the way we visualise the distribution is completely inconsequential to the way we are visualising it. We see this approach pop up quite frequently, even within the uncertainty visualisation chapter of the grammar of graphics itself [@Leland2005]. The solution to representing random variables is often to express multiple statistics, such as the mean, standard deviation, skew together on the same plot [@Potter2010; @Kay2023]. There are several problems with this approach both in theory and in practical application.
 
-The first problem is that some representations will not maintain the continuity of the visual function. This can be seen with the simple example. @fig-continuity shows four plots, the first two represent the distribution with a mean, and the bottom two represent the distribution as a sample of 300 values. The plots in the left column share the same data, while the plots in the right column have had a change in their mean such that the upward trend is now a downward trend. There is a significant visible difference between the two plots showing the mean, but little visible distinction in the plots showing sample. This is because the change in the mean, relative to the variance in the estimates, incredibly small. For our plots to maintain continuity, the visual difference between the plots should remain small.
+The first problem is that some representations will not maintain the feeling of continuity of the visual function. Note, we do not strictly say "continuity" becauseThis can be seen with the simple example. @fig-continuity shows four plots, the first two represent the distribution with a mean, and the bottom two represent the distribution as a sample of 300 values. The plots in the left column share the same data, while the plots in the right column have had a change in their mean such that the upward trend is now a downward trend. There is a significant visible difference between the two plots showing the mean, but little visible distinction in the plots showing sample. This is because the change in the mean, relative to the variance in the estimates, incredibly small. For our plots to maintain the feeling continuity, the visual difference between the plots should remain small.
 
 ```{r}
 #| label: fig-continuity
@@ -273,7 +273,8 @@ scatter_data <- data.frame(xmean = 1:5,
          zdist = distributional::dist_normal(zmean, xse),
          ydist = distributional::dist_normal(ymean, yse))
 
-
+scatter_data$xdist
+scatter_data$ydist
 # ggplot
 p1 <- ggplot(data = scatter_data) + 
   geom_point(aes(x = xmean, y=ymean), colour="royalblue4",size = 2)+
@@ -287,12 +288,12 @@ p2 <- ggplot(data = scatter_data) +
 
 # ggdibber
 p3 <- ggplot(data = scatter_data) + 
-  geom_point_sample(aes(x = xdist, y = ydist), seed=5,
+  geom_point_sample(aes(x = xdist, y = ydist), 
               colour="royalblue1", size = 0.1, times=300)+
   theme_few()
 
 p4 <- ggplot(data = scatter_data) + 
-  geom_point_sample(aes(x = zdist, y = ydist), seed=5,
+  geom_point_sample(aes(x = zdist, y = ydist),
               colour="royalblue1", size = 0.1, times=300)+
   theme_few()
 
@@ -367,7 +368,7 @@ We can see the full process of this sampling and grouping procedure illustrated 
 The requirement for samples and *only* samples as our distribution representation is why the formalisation by @Kay2023, despite having the insight to have distributional inputs, did not have the full flexibility required for EDA of a random matrix. By allowing flexible distribution representations the system is focused on looking at distribution as values in their own right, rather than integrating uncertainty into existing visualisation systems. This is also why `ggdist` and `ggdibbler`, as @Mason2024 would put it, `ggdist` is for looking at uncertainty as signal, while `ggdibbler` is for incorporating uncertainty as noise. 
 
 #### Choice of sample size
-The Bayesians out there might read this section and think "haven't you just reinvented the Monte Carlo (MC) methods and applied them to a visual function?". To which we would reply, "yes, yes we have". This statistic approach is basically the MC method, with the final aggregation of the data performed visually rather than computationally. This means that `ggdibbler` has similar issues to the MC method. 
+The Bayesians out there might read this section and think "haven't you just reinvented the Monte Carlo (MC) methods and applied them to a visual function?". To which we would reply, "yes, yes we have". This approach to uncertainty visualisation is functionally the MC method, with the final aggregation of the data performed visually rather than computationally. This means that `ggdibbler` has similar issues to the MC method. 
 
 When selecting sample size, we need to consider a few things, specifically the trade-off in computational cost and accuracy, as well as the curse of dimensionality. This means that the more random variables you feed into the plot, the bigger the sample size needs to be. But the bigger the sample size gets, the more computationally expensive the plots become to make. In `ggdibbler` this sample size is controlled by the `times` argument, which is set to 10 by default. Sometimes this is appropriate, sometimes it is not, it depends on the variance of the distributions, the particular plot type, the number of random variables fed in, etc. We cannot set a reliable and sensible times argument that works for every plot in every situation, so instead we advise you pick a sample size that allows your plot to converge. This is a different convergence to the convergence to the deterministic `ggplot2` plot, but rather convergence to the visualisation of the full distribution. Specifically if $V(X)_i$ is the $i^{th}$ regeneration of a `ggdibbler` plot, then any regeneration should visually converge to each other, which indicates visual convergence to the visualised distribution. That is, we have $V(X)_i=V(X) \forall i$. This visual convergence is shown in @fig-correct-times. We can see that the full shape of the distribution becomes more visible as the `times` argument increases (the input is a scatter plot of uniform distributions).
 
@@ -412,120 +413,50 @@ where:
 :::
 
 ### Geometries
-- Mention between and within position adjustments
+There is one final change we need to make to our visual function to ensure it always works, and that is ensuring all our samples are visible and equally weighted such that the graphic conveys the full distribution. By displaying each distribution as a sample, we are able to boil the problem of uncertainty visualisation down to an over plotting problem. 
 
-![CAPTION](drawings/position.jpeg){#fig-pos}
+Overplotting is usually mitigated in the geometry stage of the pipeline with position adjustments such as dodging or transparency [@Cook2016; @ggplot2; @Leland2005], solutions we will leverage to fix our overplotting problem in uncertainty visualisation. Position adjustments are exactly what they sound like, changes to the position of a geometric object. To make each plot visible we can either place them beside each other (dodging), stack them on top of each other (stacking), place them in front of each other and make them see through (transparency), or show them one after each other in quick succession (time). These options make up the four dimensions that we have available for position adjustments, x (dodge), y (stack), z (transparency), and t (animation). 
 
-Now that we have a way to reliably create samples, we have a different visualisation problem, a big data problem. Since we have just resampled over and over, we likely have a lot of over plotting, and `times` as much data as was in the original plot. All this data needs to be visible and equally weighted for it to effectively convey the distribution at its limit. 
+This framework runs into a small snag if our plot already has a position adjustment, but unlike the statistics, (most) position adjustments do not meaningfully change the plot. This allows us to nest the position adjustment for the sample inside any existing position adjustment. @fig-positions shows a stacked bar chart where the position adjustment for the sampling uses stacking, transparency, and dodging respectively.  It should be immediately obvious that  stacking is not a viable option as the sampling process artificially inflates the scale. This makes sense, as stacking is only a viable position adjustment when the sum of the stacked groups holds meaning [@Leland2005].  This is likely why @Leland2005 did not discuss positions relative to the axis of x-y-z-t, but rather specified position adjustments as being on the measured scale (stack) or in the the spare space (dodge). We opted for x-y-z-t to show that transparency and animation are also position adjustments, even though uncertainty visualisation literature does not treat them as such. In this plot, the measurement axis is y, so we would expect dodging, transparency and animation (not shown) to work well, which @fig-positions shows they do.
 
-Since we have effectively boiled uncertainty visualisation down to a big data problem, we can leverage big data solutions to fix it. Common solutions to overplotting are transparency or position adjustments (aka collision modifiers) [@Cook2016; @ggplot2; @Leland2005] and we will make ample use of them here. 
-
-
-
-```{r positions}
+```{r dodgebarchart, fig.height=12}
 #| label: fig-positions
-#| fig-cap: "The overplotting problem of resampling"
+#| fig-cap: "The problem with using the default positions without nesting"
+
 
 p0 <- ggplot(mpg, aes(class)) + 
-  geom_bar() +
-  theme(legend.position="none")+
-  ggtitle("limiting plot") +
-  theme(aspect.ratio = 1)
-
-p1 <- ggplot(uncertain_mpg, aes(class)) + 
-  geom_bar_sample(times=100,
+  geom_bar_sample(aes(fill = drv), 
                   position = "stack")+
   theme(legend.position="none")+
-  ggtitle("stack") +
-  theme(aspect.ratio = 1)
+  ggtitle("ggplot2: stack")
+
+p1 <- ggplot(uncertain_mpg, aes(class)) + 
+  geom_bar_sample(aes(fill = drv), 
+                  position = "stack")+
+  theme(legend.position="none")+
+  ggtitle("ggdibbler: stack")
 
 
 p2 <- ggplot(uncertain_mpg, aes(class)) + 
-  geom_bar_sample(alpha=0.015, times=100,
-                  position = "identity")+
+  geom_bar_sample(aes(fill = drv),
+                  position = "stack_dodge")+
   theme(legend.position="none")+
-  ggtitle("transparency") +
-  theme(aspect.ratio = 1)
+  ggtitle("ggdibbler: stack_dodge")
 
 p3 <- ggplot(uncertain_mpg, aes(class)) + 
-  geom_bar_sample(times=100,
-                  position = "dodge")+
+  geom_bar_sample(aes(fill = drv), alpha=0.15,
+                  position = "stack_identity")+
   theme(legend.position="none")+
-  ggtitle("dodge") +
-  theme(aspect.ratio = 1)
+  ggtitle("ggdibbler: stack_identity")
 
 
-p0  | p1 | p2 | p3
+
+p0 | p1 | p2 | p3
 ```
 
-The effect of using stacking, transparency (i.e. setting `alpha=1/times`), and dodging to see all the outcomes of the distributions are shown alongside this data sets limiting plot in @fig-positions. The limiting plot has no randomness and it displays the deterministic point prediction we would expect our the other three plots to approach as their variance goes to zero. It should be immediately obvious that stacking is not a viable option as the scale is arbitrarily inflated by the resampling process and, without any bias, it will convey an identical visual message to the original (point prediction) plot. This was always going to be true, as stacking is only a viable option if the sum of the stacked groups holds meaning [@Leland2005] which is not true when our groups are an arbitrary number of samples from a distribution. Using transparency and dodging do seem to work well, giving us the ability to see all the samples, make the values harder to read as variance goes up, and will become visually indistinguishable from the limiting plot as the variance shrinks to zero. Interestingly, this split of appropriate versus inappropriate position adjustments is opposite to those use for interactivity [@Bartonicek2025] which suggests some orthogonal relationship between uncertainty and interactivity in statistical graphics. 
+Using this framework, we find that a lot of plots with distinct names can actually be described by a single plot with different position adjustments. For example if we have a map with the fill of each area represented by a random variable, then we could capture this uncertainty using a HOPs [@Hullman2015], a pixel map [@Vizumap], or a value suppressing uncertainty palette [@Correll2018] which is just a `geom_sf_sample` using an animation, subdivide (a simultaneous dodge and stack), or transparency position adjustment respectively. Using position adjustments to differentiate plots goes beyond the standard uncertainty visualisation literature. If we consider the  x-y-z-t position adjustments we have discussed so far to be "within plot" position adjustments, then we can extend this idea to "between plot" position adjustments and include concepts like faceting. Under this framework, the uncertainty visualisations that map a null distribution with an alternative on the same plot [@Guo2024; @Hullman2021; @Savvides2019; @McNutt2020] are just the line-up protocol [@Buja2009] without the "between plot" position adjustment.
 
-While this is useful, it is not technically the full picture of positions adjustments. Technically, even though plots are abstract objects that can exist in n-dimensions, we are but bodies of flesh and bone that are trapped in space and time, so graphics must be projected down into our 4-dimensional space for us to be able to read them. @Leland2005 did not make the distinction between x,y,z, and time positions, but rather specified position adjustments as being on the measured scale (stack) or in the the spare space (dodge). While the measured and spare axis system makes sense as a distinction (it is why stacking the resamples produces nonsense) we position adjustments over time, as that is technically what give us animated draws, otherwise known as a HOPs [@Hullman2015]. Even the pixel maps made in `Vizumap` are are just showing resamples, except the position adjustment is on the x and y axis as a subdivision of area [@Vizumap]. As a matter of fact, every single uncertainty visualisation that shows a set of outcomes can be boiled down to a sample and a position adjustment. It's shockingly simple.
-
-Position adjustments do not work without adjustment. Similar to the sub-stats implemented in `ggdist`, `ggdibbler` needs sub-positions. Without sub-positions, the postion applied to the original grouping and the position applied to the draws would be the same, and we want to be able to separately control them.  @fig-catdog shows a bar chart with the number of dog owners in a survey, coloured by the number of cat owners in a survey with a stack or dodge position. The limiting plots show our goal plots, each with a dodged or stacked postition. Implementing position adjustment without nesting results in problematic plots that will not obey CMT. The dodged problem could be mitigated by ensuring the grouping for the resampling is always nested inside the other groupings, but this can be difficult to implement internally in code. This also would not fix the stacking problem. The simplest solution is to allow for nested positioning and separate management of the resamples and the other groups. This allows us to reliably maintain the CMT property even if the original plot has position adjustments.
-
-```{r dodgebarchart, fig.height=12}
-#| label: fig-catdog
-#| fig-cap: "The problem with using the default positions without nesting"
-
-set.seed(10)
-catdog <- tibble(
-    DogOwner = sample(c(TRUE, FALSE), 25, replace=TRUE),
-    CatOwner = sample(c(TRUE, FALSE), 25, replace=TRUE))
-
-random_catdog <- catdog |>
-  mutate(
-    DogOwner = dist_bernoulli(0.1 + 0.8*DogOwner),
-  )
-    
-
-p1a <- ggplot(catdog, aes(DogOwner)) + 
-  geom_bar_sample(aes(fill = CatOwner), 
-                  position = position_dodge(preserve="single"))+
-  theme_few() +
-  theme(legend.position="top", aspect.ratio = 1)+
-  ggtitle("Limiting plot: dodge")
-
-p1b <- ggplot(catdog, aes(DogOwner)) + 
-  geom_bar_sample(aes(fill = CatOwner), 
-                  position = "stack")+
-  theme_few() +
-  theme(legend.position="top", aspect.ratio = 1)+
-  ggtitle("Limiting plot: stack")
-
-
-p2a <- ggplot(random_catdog, aes(DogOwner)) + 
-  geom_bar_sample(aes(fill = CatOwner), times=30,
-                  position = position_dodge(preserve="single")) +
-  theme_few() +
-  theme(legend.position="top", aspect.ratio = 1)+
-  ggtitle("Standard dodge")
-
-p2b <- ggplot(random_catdog, aes(DogOwner)) + 
-  geom_bar_sample(aes(fill = CatOwner), times=30,
-                  position = "stack") +
-  theme_few() +
-  theme(legend.position="top", aspect.ratio = 1)+
-  ggtitle("Standard stack")
-
-p3a <- ggplot(random_catdog, aes(DogOwner)) + 
-  geom_bar_sample(aes(fill = CatOwner),  times=30, alpha=1/30,
-                  position = "dodge_identity") +
-  theme_few() +
-  theme(legend.position="top", aspect.ratio = 1)+
-  ggtitle("Nested dodge_identity")
-
-p3b <- ggplot(random_catdog, aes(DogOwner)) + 
-  geom_bar_sample(aes(fill = CatOwner),  times=30,
-                  position = "stack_dodge") +
-  theme_few() +
-  theme(legend.position="top", aspect.ratio = 1)+
-  ggtitle("Nested stack_dodge")
-
-(p1a | p3a | p2a ) / (p1b | p3b | p2b )
-```
-
-Additionally, the most appropriate position adjustment can depend on the type of plot and be a little finicky. Look at the two series of plots depicted in @fig-rightposition. One is a `geom_text_sample()` showing the true/false outcome of a binomial distribution, while the other is a `geom_tile_sample()` where the colours are mapped to a normal distribution. The variance in the distributions decrease as the plots move from left to right. We can see that transparency works quite well for text, although anecdotally, position adjustments such as jitter can make the text easier/harder to read if there is any overlapping, regardless of the variance in the distributions. Additionally, colours fare better with jitter or a subdivision of the area as the `position = identity_dodge` shows in the tile plots. Managing colour with transparency can lead to an unreadable dark blob. Even though colours that cannot be matched to the colour scale would indicate high variance and colour mixing through layering, it is likely to cause trust issues with users if they cannot see the full sample. This conflict can cause problems when we have multiple sources of uncertainty, and we cannot always select the best position adjustment for each, although the plot generated will always be a correct reflection of the uncertainty, even it can produce rather ugly plots. It would be interested to do a perceptual experiment to investigate which aesthetics are suited to which position adjustments so we have a more concrete idea of when to use what, but that is well beyond the scope of this paper.  
+It is important to remember that the most appropriate position adjustment can depend on the type of plot and be a little finicky. Look at the two series of plots depicted in @fig-rightposition. One is a `geom_text_sample()` showing the true/false outcome of a binomial distribution, while the other is a `geom_tile_sample()` where the colours are mapped to a normal distribution. The variance in the distributions decrease as the plots move from left to right. We can see that transparency works quite well for text, although anecdotally, position adjustments such as jitter can make the text easier/harder to read if there is any overlapping, regardless of the variance in the distributions. Additionally, colours fare better with jitter or a subdivision of the area as the `position = identity_dodge` shows in the tile plots. Managing colour with transparency can lead to an unreadable dark blob. Even though colours that cannot be matched to the colour scale would indicate high variance and colour mixing through layering, it is likely to cause trust issues with users if they cannot see the full sample. This conflict can cause problems when we have multiple sources of uncertainty, and we cannot always select the best position adjustment for each, although the plot generated will always be a correct reflection of the uncertainty, even it can produce rather ugly plots. It would be interested to do a perceptual experiment to investigate which aesthetics are suited to which position adjustments so we have a more concrete idea of when to use what, but that is well beyond the scope of this paper.  
 
 ```{r rightposition, fig.height=12, fig.align='center'}
 #| label: fig-rightposition
@@ -607,16 +538,19 @@ p8 <- ggplot(tiledata, aes(x=x, y=y)) +
 ```
 
 
-This brings us to our last point, which is that we are not sure jitter is a good position adjustment for visualising variance. Jitter can generate plots that look similar to those in @fig-correct-times, even though the uniform appearance of the points is due to an underlying uniform distribution in the position, rather than any jitter applied to the points. We think that deterministic position adjustments, such as the sobol sequence implemented by (jitter2D)[https://natydasilva.github.io/jitter2D/] are preferable, as they ensure any visualisation of variance is due to the data, rather than the position adjustment.
 
-- add in plot with several different plots to show flexibility
+
+![CAPTION](drawings/position.jpeg){#fig-pos}
 
 ### The generlised visual function
-- Have random variable variation
-- Show flexibility of the approach
+Combining the visual function from @def-vfunc with the changes we made in our sample allow us to define a generalised visual function. In this generalised visual function, the deterministic graphics made by @def-vfunc are simply a special case, where every cell is a degenerate distribution.
+
+**DEF HERE**
+
+ 
 
 ## Emergent Aesthetics
-In this final section, we will explain how the rules of visual statistics is not mathematical pedantry, but rather a requirement to avoid creating  a graphics that are misleading, or downright wrong.
+It is all well and good to suggest that this mathematical framework and show that it allows for more flexible uncertainty visualisation, but isn't this all mathematical pedantry? For us lay-folk who care little for continuity or random matrices, surely we can just keep mapping uncertainty as a separate variable with manually computed aesthetics? To answer this question bluntly, no, no you can't. In this final section, we will explain how the rules of visual statistics is not mathematical pedantry, but rather a requirement to avoid creating  a graphics that are misleading, or downright wrong.
 
 Keen viewers may have noticed, that despite only using samples to depict uncertainty in this paper, several aesthetics aligned with uncertainty have appeared. This paper, as well as the `ggdibbler` documentation are littered with examples of blur, fuzziness, colour lightness, and shape/size being used to display uncertainty, despite never being manually mapped to any aesthetic, which we refer to at the top-down approach. Instead, these aesthetics occur naturally in the plots from the resampling and position adjustment system. 
 
@@ -662,6 +596,7 @@ What does all this mean? Well, it means that our three goals of uncertainty visu
 
 ## Conclusions and future research
 - add in define D and proove that it is a metric space
+- changes to software including
 
 This paper set out to formalise uncertainty visualisation by defining a visualisation as a function and leverging the results of continuous mapping theorem. In doing so, we showed that the graphics made by `ggdibbler` are the only possible uncertain counterparts to the graphics made by `ggplot2`, as they are the only visualisations that maintain these properties. By ensuring these properties, we are able to create an uncertainty visualisation system that is just as flexible as `ggplot2`, and therefore useful for EDA with uncertain data, a goal that has remained elusive to uncertainty visualisation for many years. 
 
