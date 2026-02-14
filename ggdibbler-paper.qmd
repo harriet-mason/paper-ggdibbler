@@ -234,6 +234,8 @@ Instead, we opted for as minimal of an adjustment as possible with a `*_sample` 
 
 Now that we know how we want the visual functions, and by extension the our visualisation software, to behave, we need to actually work out how to implement it. In his formalisation of uncertainty visualisation, @Kay2023 went down the "distribution statistic" route, where he transformed the distribution into a representative statistic as the "statistic" $S$, stage of the visual function. However, transforming the the distribution at the statistic stage requires us to also define a statistic for the scale function, $M$. Kay sidestepped this problem by defining entirely new inputs (e.g. `x` becomes `xdist`) but this solution is not feasible in our implementation. A fundamental requirement for continuous mapping theorem is the mutual metric space shared by the random element and deterministic inputs, which includes the scale function. Therefore, we must define a distribution variation of the scale function in order to get a distribution statistic. Therefore, to implement our visual function, at a minimum, we will need to redefine the $M$ and $S$ functions for distribution inputs.
 
+To avoid divergence from the original visual function, we must ensure that any changes we make to the underlying functions maintain the properties outlined in @def-vfunc. That is, if we define a new statistic as $S^* = S \circ S_{dist}$, then $S_{dist}$ and, by extension $S^*$ must also be transformation that map from $R$ to $R$. 
+
 In the second chapter of The Grammar of Graphics, @Leland2005 goes through the construction of a pie chart to illustrate how data input moves through the system to create a simple pie chart. We will illustrate the same process, but instead make a pie chart that has a random input. This will allow us to simultaneously see how the process works and directly compare it with the deterministic implementation of the Grammar of Graphics. Ultimately, we should end up with a system that is so well defined that performing EDA with distribution inputs will be as easy as visualising deterministic variables themsevles.
 
 
@@ -243,7 +245,7 @@ In order to represent our distribution as a statistic, according to the visual f
 Scaling a deterministic variable is straight forward, we just translate individual values to their numerical counterpart. Scaling distributions is not so direct, but can be done with a relatively simple change.
 
 ::: {#def-scale}
-## Distributional Scales
+## Generalised Scale
 Let $\Omega$ be a sample space and $M$: $\Omega\xrightarrow{} R$ be a scale function. Let $X$ be a distribution on $\Omega$, then $M(X)$ will map the domain of $X$ to $R$ such that $X$ is a distribution on $M(\Omega)$ and $P(M(\omega)) = P(\omega) \forall \omega \in \Omega$.
 :::
 
@@ -252,46 +254,56 @@ This basically means, that when we pass our distribution through the scale funct
 ![An illustration that highlights the difference between scaling distributions and scaling deterministic variables. Scaling deterministic variables only requires us to map individual values, but scaling a distribution requires us to scale the distribution's domain](drawings/scale.jpeg){#fig-scale width=80%}
 
 ### Statistics
-Distributions are abstract concepts that cannot be physically mapped to the real number plane. We can map *representations* of the random variables, such as their probability mass/density function, a sample, its variance, a confidence interval, etc. The way we represent our distribution is often treated as an interchangeable component of the visualisation function, where the the way we visualise the distribution is completely inconsequential to the way we are visualising it. While this might be true if we were making uncertainty visualisations in a vacuum, it is not true we are trying to perform signal suppression. @Mason2024 says that the goal of signal suppression implies that uncertainty visualisations are, in a way, functions of existing deterministic graphics. Therefore, a flexible uncertainty visualisation system should be able to make an uncertain version of *any* deterministic visualisation, no matter the data type or visualisation method. When we view our distribution representation as an interchangeable aspect of our graphic, we hurt the systems ability to perform 
+#### Representing the distribution
+Distributions are abstract concepts that cannot be physically mapped to the real number plane. We can map *representations* of the random variables, such as their probability mass/density function, a sample, its variance, a confidence interval, etc. The way we represent our distribution is often treated as an interchangeable component of the visualisation function, where the the way we visualise the distribution is completely inconsequential to the way we are visualising it. We see this approach pop up quite frequently, even within the uncertainty visualisation chapter of the grammar of graphics itself [@Leland2005]. The solution to representing random variables is often to express multiple statistics, such as the mean, standard deviation, skew together on the same plot [@Potter2010; @Kay2023]. There are several problems with this approach both in theory and in practical application.
+
+The first problem is that some representations will not maintain the continuity of the visual function. This can be seen with the simple example. @fig-continuity shows four plots, the first two represent the distribution with a mean, and the bottom two represent the distribution as a sample of 300 values. The plots in the left column share the same data, while the plots in the right column have had a change in their mean such that the upward trend is now a downward trend. There is a significant visible difference between the two plots showing the mean, but little visible distinction in the plots showing sample. This is because the change in the mean, relative to the variance in the estimates, incredibly small. For our plots to maintain continuity, the visual difference between the plots should remain small.
+
+```{r}
+#| label: fig-continuity
+#| fig-cap: "A visualisation of the loss of continuity in a visual function if we do not select the correct distributional representation. The plots on the left both share the same input data, as do the plots on the right, with the only difference between the two columns being the representation of the distribution. We can see that visualising the full sample of the distribution will maintain continuity, as minute changes to the input data lead to minute changes in the visualisation. This property is not maintained by the visualisation of the mean, which shows a complete reversal of the linear trend."
+
+set.seed(2)
+scatter_data <- data.frame(xmean = 1:5,
+                           zmean = 5:1,
+                           ymean = c(1.5, 2, 2.5, 3.5, 4.5),
+                           xse = 10*c(1, 2, 5, 4, 3),
+                           yse = 10*c(1, 0.5, 1, 1.5, 0.75)) |>
+  mutate(xdist = distributional::dist_normal(xmean, xse),
+         zdist = distributional::dist_normal(zmean, xse),
+         ydist = distributional::dist_normal(ymean, yse))
 
 
-We typically work with three spaces when dealing with distributions. Our original data exists on the sample space $\Omega$, the scale function transforms values from $\Omega$ to the measurable space $R$ and our probability density/mass function transform our values from $R$ to the probability space $P$. Sometimes our original data is already on a metric space (e.g. if we have a numeric measurement), but this is not always guarenteed (e.g. in the case of categorical data). All representations of our distribution do not exist on the same space. Here are some examples of different distribution representations and the spaces they are well defined on:
+# ggplot
+p1 <- ggplot(data = scatter_data) + 
+  geom_point(aes(x = xmean, y=ymean), colour="royalblue4",size = 2)+
+  labs(x = "X Mean", y = "Y Mean") +
+  theme_few()
 
-- $S$: sample
-- $M$: mean, standard deviation, quantiles
-- $P$: PMF, PDF, CDF, 
+p2 <- ggplot(data = scatter_data) + 
+  geom_point(aes(x = zmean, y=ymean), colour="royalblue4",size = 2)+
+  labs(x = "X Mean", y = "Y Mean") +
+  theme_few()
 
-Now, since our visualisation is defined as a function from $S$ to $G$, this leaves samples as the only valid representation of our distribution that could pass through the same visualisation function, as it is the only representation that exists on the same space. Despire this limited choice, it is likely the best option. This also aligns well with the goal of signal supression outlined by @Mason2024, as it allows the variance to interfere with the signal statistic of the plot. There are other issues with transforming our input space beyond viability however.
+# ggdibber
+p3 <- ggplot(data = scatter_data) + 
+  geom_point_sample(aes(x = xdist, y = ydist), seed=5,
+              colour="royalblue1", size = 0.1, times=300)+
+  theme_few()
 
+p4 <- ggplot(data = scatter_data) + 
+  geom_point_sample(aes(x = zdist, y = ydist), seed=5,
+              colour="royalblue1", size = 0.1, times=300)+
+  theme_few()
 
-- $S(.)$ is a transformation from $R$ to $R$, that summarises our data as a statistic. 
+(p1 | p2) / (p3 | p4)
+```
 
-To avoid divergence from the original visual function, we must ensure that any changes we make to the underlying functions maintain the properties outlined in @def-vfunc. That is, if we define a new statistic as $S^* = S \circ S_{dist}$, then $S_{dist}$ and, by extension $S^*$ must also be transformation that map from $R$ to $R$. 
+The second problem with this approach is that *every* deterministic graphic should have an uncertain counterpart, even ones that have a pre-defined statistic. This becomes impossible when we allow any choice of distribution representation. If we have a statistic, $S$ that is used in our original plot it should be defined on the original sample space, $\Omega$. Any statistic that can be calculated after the scale that could not be calculated beforehand has no meaningful interpretation and should not be performed. For example, scaling would allows us to take the average of unordered categorical data. The distinction between $\Omega$ and $R$ can be blurred as our original data is often a numerical measurement, but they are certainly distinct spaces. To prevent this, $S$ should probably occur before $M$, but reordering the visual function is beyond the scope of this paper.
 
-It appears as though using any representation *other* than a sample causes our distribution representation to subsume the statistic. Specifically, it implies that we have tradeoff in the flexibility of the statistic we use to represent the distribution, and the flexibility of the statistic used in the original plot.
+Unlike our original data, a distribution also operates in two other spaces. A distribution has a random variable, which transforms values from $\Omega$ to the measurable space $R$ (this is a scale in our visual function), and a probability function that transforms values from $R$ to the probability space $P$. Of our many distribution representations, the only ones that exists on $\Omega$ are samples and quantiles. Our mean, or standard deviation are defined on $R$ and all probabilities are defined on $P$. If $S$ is defined on $Omega$, changing the space of our will often make the function impossible to compute, or incoherent. 
 
-This is realistically why the formalisation by @Kay2023 was limited to univariate distributions, and prevented 
-
-. We see this approach pop up quite frequently, even within the uncertainty visualisation chapter of the grammar of graphics itself [@Leland2005]. The solution to representing random variables is often to express multiple statistics, such as the mean, standard deviation, skew together on the same plot [@Potter2010; @Kay2023]. This approach is what @Mason2024 calls a visualisation of uncertainty as "signal" and argues that these plots should not be considered "uncertainty visualisation" at all as visualising an "uncertain statistic" is simply visualising a statistic. Therefore these graphics are already appropriately described by the Grammar of Graphics and not worth discussing.
-
-
-When we look at existing work @Kay2023 suggested a type of chained statistic approach in his development of `ggdist`, the idea being that the user define a sub-statistic for the distribution (e.g. PDF, CDF, mean, variance, etc) and feed that into the plotting function. This is a similar approach taken by
-
-
-
-
-The system should allow for multiple distributions at once passed to any number of aesthetics, and it should work in every circumstance where a point estimate can currently be used. That is, for the system to be adoped, users must be able to replace any and all point estimates in a graphic with distributions.
-
-
-
-
-
-
-
-When we transform the space of our input object users of the graphics software can unintentionally  . For example, if we represent our distribution as a PDF and then apply a non-linear transformation, users would expect the transformation to be made on $S$, but they are instead made on $P$ as scale transformation are made after the statistic, so without the proper correction (i.e. if $Y = g(X)$, then the proper correction is $f_y(y) = f_x(g^{-1}(y))*g^{-1'}(y)$, not $f_y(y) = g(f(x))$ which is what the user is applying) the plot provides a misleading graphic [@Kay2023]. The authors suggestion was to make the scale of the plot aware of the preprocessing that previously occured. While we cannot stop users from doing nonsensical transformations in their own data pre-processing (as much as we would like to), we can prevent ourselves from designing software that makes it easy to, by avoiding space transformations all together.
-
-Another less obvious issue with space transformation is that graphical visualisation can be somewhat abstract and and statistic that was well defined when put in as an input variable can lose meaning in the context of the graphic. For examples, quantiles are often suggested as an alternative to samples as they appear to essentially be an ordered sample, but they are only well defined on univariate metric spaces, and the second we go beyond that (even without realising it) our plots quickly become... questionable.
-
+We may think that this leaves quantiles and samples as the only viable representatins, but quantiles have one other problem that makes them non-viable. Quantiles require $\Omega$ to have an inherent ordering, and are less well defined for multivariate distributions. The second we go beyond these well defined cases (even without realising it) our plots can quckly become... questionable.
 This is clearly visible in @fig-circle-line, which shows three different cases of uniform distributions passed to the slope or intercept of a `geom_abline`. In the case of plot (a), where the the the only distribution is the intercept, the quantiles would be well defined as the x intercept is ordered, however, it is usually the case that we have a random intercept *and* our slope. This is hardly an unusual scenario as it appears as early as a simple linear regression in a statistics edcation. As we can see in plot (b), where our intercept and slope have uniform distributions, any concept of ordering quickly goes out the window. Even if we tried to define our quantile by number of pixel or simulated plot, we wouldn't be able to draw the boundaries using an `abline`, which is one of the key requirements of our apporach. We don't even need multiple distributions for the quantile approach to fall apart. Plot (c) depicts an abline made using an epirical distribution where the sample has values ranging from -ininity to + infinity. While the numeric values of the slope have an ordering as they are on a standard metric space (i.e. $-\infty<x<\infty$) that ordering becomes far less intuitive as the lines seem to take on an implicit polar coordinate, where $-inf$ is visibly closer to $+inf$ than any of the numbers inbetween.
 
 ```{r}
@@ -322,8 +334,10 @@ p3 <- ggplot() +
 
 p1 + p2 + p3
 ```
+ 
+This is realistically why the formalisation by @Kay2023, despite being designed around distribution inputs, did not have the full flexibility of an EDA system. The allowance for flexible distribution representations makes a system better for looking at distribution as values in their own right, but worse at integrating uncertainty into existing visualisation systems.
 
-Other discussions of using samples rarely recognise the versatility of the approach. For example, @Leland2005 mentions resampling as an approach, but he only seems to suggest it in the case of bootstrapped data, rather than as a universal approach. This might be because spending a large amount of time researching a problem, only to land on "resampling" can feel rather anticlimactic, but sometimes the most boring solution is boring and well known *because* it is the most practical.
+#### Sampling: Number and Grouping
 
 The final question to address is the number of resamples to apply. If we think of visualisations as distributions, then it would not be uncommon for them to have bias and variance. We do not have the space here to properly delve into ideas of bias and variance in visual graphics, but there is one part that is closely related to the resampling of uncertainty visualisation, the times argument. Every time a `ggdibbler` plot is generated, it is simply a random sample of outcomes from every distribution. By default, the `times` argument is set to 10 across every graphic. Sometimes this is appropriate, sometimes it is not, it depends on the variance of the distributions, the particular plot time, any aggregation that occurs in the stats, etc. Ideally, the times argument should be selected so that the visualisations converge, that is, so that conclusions or patterns noticed in one plot do not change with regenerations. That is, we would like a plot with low variance. The effect of the `times` argument is shown in @fig-correct-times. We can see that the full shape of the distribution becomes more visible as the `times` argument increases (a scatter plot of uniform distributed values).
 

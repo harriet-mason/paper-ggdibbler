@@ -129,6 +129,16 @@ Now, a list of examples is helpful, but not exactly sufficient to describe the g
 - z axis is captured when we plot geometries on top of one another - Random vs deterministic position 
 
 # random paragraphs
+Other discussions of using samples rarely recognise the versatility of the approach. For example, @Leland2005 mentions resampling as an approach, but he only seems to suggest it in the case of bootstrapped data, rather than as a universal approach. This might be because spending a large amount of time researching a problem, only to land on "resampling" can feel rather anticlimactic, but sometimes the most boring solution is boring and well known *because* it is the most practical.
+
+
+When we transform the space of our input object users of the graphics software can unintentionally. For example, if we represent our distribution as a PDF and then apply a non-linear transformation, users would expect the transformation to be made on $S$, but they are instead made on $P$ as scale transformation are made after the statistic, so without the proper correction (i.e. if $Y = g(X)$, then the proper correction is $f_y(y) = f_x(g^{-1}(y))*g^{-1'}(y)$, not $f_y(y) = g(f(x))$ which is what the user is applying) the plot provides a misleading graphic [@Kay2023]. The authors suggestion was to make the scale of the plot aware of the preprocessing that previously occured. While we cannot stop users from doing nonsensical transformations in their own data pre-processing (as much as we would like to), we can prevent ourselves from designing software that makes it easy to, by avoiding space transformations all together.
+
+
+While we might be able to chop and change our distribution representations in a vacuum, this is only possible if we are not working with a plot with a pre-defined statistic
+
+This approach is what @Mason2024 calls a visualisation of uncertainty as "signal" and argues that this is not an integration of uncertainty as noise. The goal of signal suppression implies that uncertainty visualisations are, in a way, functions of existing deterministic graphics. Therefore *every* deterministic graphic should have an uncertain counterpart, even ones that have a *different* pre-defined statistic.
+
 If we let $\psi \in \Psi$, then, our function $d$ would need to fulfil the axioms of a metric. That is:
   1. The distance from a point to itself is zero. That is, two identical graphics should be visually identical, $d(\psi, \psi)=0$.
   2. (Positivity) The distance between two distinct points is always positive. That is, plots with different visual functions or input data look visually distinct, if $\psi_1 \neq \psi_2$ then $d(\psi_1, \psi_2)>0$.
