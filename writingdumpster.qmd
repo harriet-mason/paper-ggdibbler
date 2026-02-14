@@ -129,6 +129,25 @@ Now, a list of examples is helpful, but not exactly sufficient to describe the g
 - z axis is captured when we plot geometries on top of one another - Random vs deterministic position 
 
 # random paragraphs
+
+
+
+
+
+We can see the full process of this sampling and grouping procedure illustrated in our bar chart example in @fig-stat. 
+
+![An illustration that shows how we apply statistics to distributions in comparison to deterministic variables. In the case of ggdibbler, we represent out data as a sample, and then split the data on the draw variable to ensure the statistic displayed by the graphic remains the same as the statistic displayed by the plots deterministic counterpart.](drawings/statistic.jpeg){#fig-stat}
+
+We can see the full process of this sampling and grouping procedure illustrated in our bar chart example in @fig-pos. We can tie these ideas together into a new
+
+![An illustration that shows how we apply the position adjustment to distributions relative to deterministic variables. We have two position adjustments in ggdibbler, one for the existing grouping, and another for the sample prodecude.](drawings/position.jpeg){#fig-pos}
+
+If authors still want to visualise variables through these top down approaches, there can actually be more issues beyond just difficulty of interpretation. If we have three variables, and one is mapped to transparency, another to position, and a third to some blurring aesthetic, then the manually mapped blur will interefere with the emerging blur (and vice-versa). If these three variables are independent, we want them to be visually separatable, and this property would not hold, despite each variable being "mapped" to a different aesthetic.  
+
+Another problem with top-down mapping is the common issues that arrise with mapping 1D vectors to multi-dimensional aesthetic spaces. If emergent aesthetics, such as blur, are actually two dimensional aesthetics (i.e. a combination of variation in position and transparency) then mapping an aesthetic to "blur" requires us to map a single linear variable to a multi-dimensional non-linear space. This is a recipe for more unexpected perceptual problems. Colour is commonly cited as the main multidimensional aesthetic problem child, with 1D palettes often mapped to the 3D perceptual colour space of hue, saturation, and lightness, requiring entire R packages to naviage basic palette selection [@Zeileis2009]. Colour is not the only aesthetic that faces this issue. A similar problem was discussed by @Sterzik2023, where they identified the pattern textures of stippling and hatching to be 1D manifolds in 2D space. That is to say, adding more and more hatching texture to a plot will not necessarily move the perception of that area further and further away, as the aesthetics we seem to be interpreting is a combination of "contrast in use of space" and "light/darkness". When we are able to separately control these primary perceptual aesthetics there is less risk of accidentally conveying the wrong information due to your perceptual space wrapping back around on itself, which is a risk when mapping a 1D variable to multidimensional space.
+
+Additionally, true blur or fuzziness can only appear when we have continuous distributions, in discrete cases they will have more of a staircase appearance. This distinction between continuous and discrete variables is naturally maintained by emergent aesthetics, but it is often difficult to maintain with top-down approaches, and other authors have noted difficulty adding it back in post [@Kay2023]
+
 ```{r positions}
 #| label: fig-positions
 #| fig-cap: "The overplotting problem of resampling"
@@ -164,6 +183,8 @@ p3 <- ggplot(uncertain_mpg, aes(class)) +
 
 p1 | p2 | p3
 ```
+
+
 
 This brings us to our last point, which is that we are not sure jitter is a good position adjustment for visualising variance. Jitter can generate plots that look similar to those in @fig-correct-times, even though the uniform appearance of the points is due to an underlying uniform distribution in the position, rather than any jitter applied to the points. We think that deterministic position adjustments, such as the sobol sequence implemented by (jitter2D)[https://natydasilva.github.io/jitter2D/] are preferable, as they ensure any visualisation of variance is due to the data, rather than the position adjustment.
 

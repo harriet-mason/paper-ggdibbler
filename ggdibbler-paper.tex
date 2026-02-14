@@ -178,7 +178,7 @@
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\date{February 14, 2026}
+\date{February 15, 2026}
 \title{\bf A Functional Framework for Uncertainty Visualisation}
 \author{
 Harriet Mason\\
@@ -268,15 +268,15 @@ uncertainty visualisation framework.
 This single unified framework, along with it's implementation in
 \texttt{ggdibbler} is what will be discussed in the rest of this paper.
 
-\section{What is Uncertainty
-Visualisation?}\label{what-is-uncertainty-visualisation}
+\section{What is uncertainty
+visualisation?}\label{what-is-uncertainty-visualisation}
 
-Flexibility is a natural consequence of generalisation. This should be
-obvious as creating a set of rules that always work means that we do not
-need to create bespoke software for every single individual case. This
-requires a concrete understanding of what an ``uncertainty
-visualisation'' actually is, or, more specifically, we need to identify
-where the uncertainty is coming from.
+Flexibility is a natural consequence of generalisation. By establishing
+a set of rules that always work we save ourselves from having to design
+bespoke software for every single individual case. Developing these
+rules requires a concrete understanding of what an ``uncertainty
+visualisation'' actually is. Specifically, this means identifying where
+the uncertainty is coming from.
 
 \subsection{Statistical inference and exploratory data
 analysis}\label{statistical-inference-and-exploratory-data-analysis}
@@ -509,7 +509,7 @@ function, \(V\), can always be decomposed into the following composite
 function:
 
 \[
-V = A \circ C \circ G \circ S \circ M
+V = A \circ C \circ G^* \circ S^* \circ M^*
 \] where:
 
 \begin{itemize}
@@ -539,7 +539,7 @@ To assist with understanding the definition, we have also provided
 Figure~\ref{fig-gog}, which is a visual diagram of the composite
 function in Definition~\ref{def-visualfunc}. The figure illustrates the
 composite function, with highlighted sections indicating the components
-for which we will need to define polymorphs to implement uncertainty
+for which we will need to redefine to implement uncertainty
 visualisation.
 
 \begin{figure}
@@ -611,21 +611,24 @@ visualisation, but the meaning of the variable would be fundamentally
 different. If we turn our attention to \(\Psi\), our sense of distance
 gets a little more abstract. There is technically a distance metric that
 is already used in visualisation, implemented by the lineup protocol
-described by \citet{Buja2009} and formalised by \citet{Majumder2013}.
-The line-up has an implied metric that is used to define distance in
-\(\Psi\), visual differentiability by a human observer. We will refer to
-this visual distance function as \(d\). Metaphorical distances are not
-outside the scope of distance metrics, and \(d\) does, at least
-intuitively, fit into the concept of a metric. This framing is also
-useful as gives us a formal connection between the mathematical concepts
-of data, and the human perceptual principles. While this discussion is
-wildly insufficient to formally claim (\(\Psi\), \(d\)) is a metric
-space, we are going to have to leave this argument here as formally
-defining \(d\) and proving that it meets the definition of a metric is
-well beyond the scope of this paper. For the time being, we will assume
-\(d\) is a metric and therefore (\(\Psi\), \(d\)) is a metric space, but
-readers should keep in mind that we have made no formal proof of this
-concept.
+described by \citet{Buja2009} and further formalised by
+\citet{Majumder2013}. The line-up protocol gives \(\Psi\) an implied
+metric, visual differentiability by a human observer. The ability to
+pick the target plot out from the sample of plots technically measures
+the Mahalanobis Distance on that space. We will not be using a
+specialised distance metric like Mahalanobis distance, but instead we we
+will refer to visual differentiability, \(d\), as our metric for
+\(\Psi\). Metaphorical distances are not outside the scope of distance
+metrics, and \(d\) does, at least intuitively, fit into the concept of a
+metric. This framing is also useful as gives us a formal connection
+between the mathematical concepts of data, and the human perceptual
+principles. While this discussion is wildly insufficient to formally
+claim (\(\Psi\), \(d\)) is a metric space, we are going to have to leave
+this argument here as formally defining \(d\) and proving that it meets
+the definition of a metric is well beyond the scope of this paper. For
+the time being, we will assume \(d\) is a metric and therefore
+(\(\Psi\), \(d\)) is a metric space, but readers should keep in mind
+that we have made no formal proof of this concept.
 
 All these metric space assertions might make one uneasy, but they are
 not actually that restrictive. As a matter of fact, every graphic made
@@ -852,17 +855,18 @@ There are several problems with this approach both in theory and in
 practical application.
 
 The first problem is that some representations will not maintain the
-continuity of the visual function. This can be seen with the simple
-example. Figure~\ref{fig-continuity} shows four plots, the first two
-represent the distribution with a mean, and the bottom two represent the
+feeling of continuity of the visual function. Note, we do not strictly
+say ``continuity'' becauseThis can be seen with the simple example.
+Figure~\ref{fig-continuity} shows four plots, the first two represent
+the distribution with a mean, and the bottom two represent the
 distribution as a sample of 300 values. The plots in the left column
 share the same data, while the plots in the right column have had a
 change in their mean such that the upward trend is now a downward trend.
 There is a significant visible difference between the two plots showing
 the mean, but little visible distinction in the plots showing sample.
 This is because the change in the mean, relative to the variance in the
-estimates, incredibly small. For our plots to maintain continuity, the
-visual difference between the plots should remain small.
+estimates, incredibly small. For our plots to maintain the feeling
+continuity, the visual difference between the plots should remain small.
 
 \begin{figure}
 
@@ -964,11 +968,6 @@ grouping, the standard error on the \texttt{geom\_smooth} artificially
 shrink to zero and we cannot see the variability in the line, we need to
 send one draw at a time through the visualisation pipeline.
 
-\begin{verbatim}
-`geom_smooth()` using method = 'gam' and formula = 'y ~ s(x, bs = "cs")'
-`geom_smooth()` using method = 'loess' and formula = 'y ~ x'
-\end{verbatim}
-
 \begin{figure}
 
 \centering{
@@ -981,26 +980,6 @@ send one draw at a time through the visualisation pipeline.
 grouping on the statistic of the plot. We can see that we need to pass
 our samples through the visual function in batches to ensure that the
 statistics are not artificially changed by the sample size.}
-
-\end{figure}%
-
-We can see the full process of this sampling and grouping procedure
-illustrated in our bar chart example in Figure~\ref{fig-stat}.
-
-\begin{figure}
-
-\centering{
-
-\includegraphics{drawings/statistic.jpeg}
-
-}
-
-\caption{\label{fig-stat}An illustration that shows how we apply
-statistics to distributions in comparison to deterministic variables. In
-the case of ggdibbler, we represent out data as a sample, and then split
-the data on the draw variable to ensure the statistic displayed by the
-graphic remains the same as the statistic displayed by the plots
-deterministic counterpart.}
 
 \end{figure}%
 
@@ -1020,9 +999,10 @@ it, \texttt{ggdist} is for looking at uncertainty as signal, while
 The Bayesians out there might read this section and think ``haven't you
 just reinvented the Monte Carlo (MC) methods and applied them to a
 visual function?''. To which we would reply, ``yes, yes we have''. This
-statistic approach is basically the MC method, with the final
-aggregation of the data performed visually rather than computationally.
-This means that \texttt{ggdibbler} has similar issues to the MC method.
+approach to uncertainty visualisation is functionally the MC method,
+with the final aggregation of the data performed visually rather than
+computationally. This means that \texttt{ggdibbler} has similar issues
+to the MC method.
 
 When selecting sample size, we need to consider a few things,
 specifically the trade-off in computational cost and accuracy, as well
@@ -1067,7 +1047,7 @@ We can bring these concepts together redefine our statistic function for
 distribution inputs.
 
 \begin{definition}[Generalised
-Statistic]\protect\hypertarget{def-scale}{}\label{def-scale}
+Statistic]\protect\hypertarget{def-statistic}{}\label{def-statistic}
 
 Les \(S\): \(R\xrightarrow{} R\) be a our statistic function that maps
 our data from \(R\) to \(R\). The statistic, \(S\) be decomposed into
@@ -1086,36 +1066,44 @@ statistical summary
 
 \subsection{Geometries}\label{geometries}
 
-\begin{itemize}
-\tightlist
-\item
-  Mention between and within position adjustments
-\end{itemize}
+There is one final change we need to make to our visual function to
+ensure it always works, and that is ensuring all our samples are visible
+and equally weighted such that the graphic conveys the full
+distribution. By displaying each distribution as a sample, we are able
+to boil the problem of uncertainty visualisation down to an over
+plotting problem.
 
-\begin{figure}
+Overplotting is usually mitigated in the geometry stage of the pipeline
+with position adjustments such as dodging or transparency
+\citep{Cook2016, ggplot2, Leland2005}, solutions we will leverage to fix
+our overplotting problem in uncertainty visualisation. Position
+adjustments are exactly what they sound like, changes to the position of
+a geometric object. To make each plot visible we can either place them
+beside each other (dodging), stack them on top of each other (stacking),
+place them in front of each other and make them see through
+(transparency), or show them one after each other in quick succession
+(time). These options make up the four dimensions that we have available
+for position adjustments, x (dodge), y (stack), z (transparency), and t
+(animation).
 
-\centering{
-
-\includegraphics{drawings/position.jpeg}
-
-}
-
-\caption{\label{fig-pos}CAPTION}
-
-\end{figure}%
-
-Now that we have a way to reliably create samples, we have a different
-visualisation problem, a big data problem. Since we have just resampled
-over and over, we likely have a lot of over plotting, and \texttt{times}
-as much data as was in the original plot. All this data needs to be
-visible and equally weighted for it to effectively convey the
-distribution at its limit.
-
-Since we have effectively boiled uncertainty visualisation down to a big
-data problem, we can leverage big data solutions to fix it. Common
-solutions to overplotting are transparency or position adjustments (aka
-collision modifiers) \citep{Cook2016, ggplot2, Leland2005} and we will
-make ample use of them here.
+This framework runs into a small snag if our plot already has a position
+adjustment, but unlike the statistics, (most) position adjustments do
+not meaningfully change the plot. This allows us to nest the position
+adjustment for the sample inside any existing position adjustment.
+Figure~\ref{fig-positions} shows a stacked bar chart where the position
+adjustment for the sampling uses stacking, transparency, and dodging
+respectively. It should be immediately obvious that stacking is not a
+viable option as the sampling process artificially inflates the scale.
+This makes sense, as stacking is only a viable position adjustment when
+the sum of the stacked groups holds meaning \citep{Leland2005}. This is
+likely why \citet{Leland2005} did not discuss positions relative to the
+axis of x-y-z-t, but rather specified position adjustments as being on
+the measured scale (stack) or in the the spare space (dodge). We opted
+for x-y-z-t to show that transparency and animation are also position
+adjustments, even though uncertainty visualisation literature does not
+treat them as such. In this plot, the measurement axis is y, so we would
+expect dodging, transparency and animation (not shown) to work well,
+which Figure~\ref{fig-positions} shows they do.
 
 \begin{figure}
 
@@ -1125,110 +1113,48 @@ make ample use of them here.
 
 }
 
-\caption{\label{fig-positions}The overplotting problem of resampling}
+\caption{\label{fig-positions}The problem with using the default
+positions without nesting}
 
 \end{figure}%
 
-The effect of using stacking, transparency (i.e.~setting
-\texttt{alpha=1/times}), and dodging to see all the outcomes of the
-distributions are shown alongside this data sets limiting plot in
-Figure~\ref{fig-positions}. The limiting plot has no randomness and it
-displays the deterministic point prediction we would expect our the
-other three plots to approach as their variance goes to zero. It should
-be immediately obvious that stacking is not a viable option as the scale
-is arbitrarily inflated by the resampling process and, without any bias,
-it will convey an identical visual message to the original (point
-prediction) plot. This was always going to be true, as stacking is only
-a viable option if the sum of the stacked groups holds meaning
-\citep{Leland2005} which is not true when our groups are an arbitrary
-number of samples from a distribution. Using transparency and dodging do
-seem to work well, giving us the ability to see all the samples, make
-the values harder to read as variance goes up, and will become visually
-indistinguishable from the limiting plot as the variance shrinks to
-zero. Interestingly, this split of appropriate versus inappropriate
-position adjustments is opposite to those use for interactivity
-\citep{Bartonicek2025} which suggests some orthogonal relationship
-between uncertainty and interactivity in statistical graphics.
+Using this framework, we find that a lot of plots with distinct names
+can actually be described by a single plot with different position
+adjustments. For example if we have a map with the fill of each area
+represented by a random variable, then we could capture this uncertainty
+using a HOPs \citep{Hullman2015}, a pixel map \citep{Vizumap}, or a
+value suppressing uncertainty palette \citep{Correll2018} which is just
+a \texttt{geom\_sf\_sample} using an animation, subdivide (a
+simultaneous dodge and stack), or transparency position adjustment
+respectively. Using position adjustments to differentiate plots goes
+beyond the standard uncertainty visualisation literature. If we consider
+the x-y-z-t position adjustments we have discussed so far to be ``within
+plot'' position adjustments, then we can extend this idea to ``between
+plot'' position adjustments and include concepts like faceting. Under
+this framework, the uncertainty visualisations that map a null
+distribution with an alternative on the same plot
+\citep{Guo2024, Hullman2021, Savvides2019, McNutt2020} are just the
+line-up protocol \citep{Buja2009} without the ``between plot'' position
+adjustment.
 
-While this is useful, it is not technically the full picture of
-positions adjustments. Technically, even though plots are abstract
-objects that can exist in n-dimensions, we are but bodies of flesh and
-bone that are trapped in space and time, so graphics must be projected
-down into our 4-dimensional space for us to be able to read them.
-\citet{Leland2005} did not make the distinction between x,y,z, and time
-positions, but rather specified position adjustments as being on the
-measured scale (stack) or in the the spare space (dodge). While the
-measured and spare axis system makes sense as a distinction (it is why
-stacking the resamples produces nonsense) we position adjustments over
-time, as that is technically what give us animated draws, otherwise
-known as a HOPs \citep{Hullman2015}. Even the pixel maps made in
-\texttt{Vizumap} are are just showing resamples, except the position
-adjustment is on the x and y axis as a subdivision of area
-\citep{Vizumap}. As a matter of fact, every single uncertainty
-visualisation that shows a set of outcomes can be boiled down to a
-sample and a position adjustment. It's shockingly simple.
-
-Position adjustments do not work without adjustment. Similar to the
-sub-stats implemented in \texttt{ggdist}, \texttt{ggdibbler} needs
-sub-positions. Without sub-positions, the postion applied to the
-original grouping and the position applied to the draws would be the
-same, and we want to be able to separately control them.
-Figure~\ref{fig-catdog} shows a bar chart with the number of dog owners
-in a survey, coloured by the number of cat owners in a survey with a
-stack or dodge position. The limiting plots show our goal plots, each
-with a dodged or stacked postition. Implementing position adjustment
-without nesting results in problematic plots that will not obey CMT. The
-dodged problem could be mitigated by ensuring the grouping for the
-resampling is always nested inside the other groupings, but this can be
-difficult to implement internally in code. This also would not fix the
-stacking problem. The simplest solution is to allow for nested
-positioning and separate management of the resamples and the other
-groups. This allows us to reliably maintain the CMT property even if the
-original plot has position adjustments.
-
-\begin{figure}
-
-\centering{
-
-\includegraphics{ggdibbler-paper_files/figure-pdf/fig-catdog-1.png}
-
-}
-
-\caption{\label{fig-catdog}The problem with using the default positions
-without nesting}
-
-\end{figure}%
-
-Additionally, the most appropriate position adjustment can depend on the
-type of plot and be a little finicky. Look at the two series of plots
-depicted in Figure~\ref{fig-rightposition}. One is a
-\texttt{geom\_text\_sample()} showing the true/false outcome of a
-binomial distribution, while the other is a
-\texttt{geom\_tile\_sample()} where the colours are mapped to a normal
-distribution. The variance in the distributions decrease as the plots
-move from left to right. We can see that transparency works quite well
-for text, although anecdotally, position adjustments such as jitter can
-make the text easier/harder to read if there is any overlapping,
-regardless of the variance in the distributions. Additionally, colours
-fare better with jitter or a subdivision of the area as the
-\texttt{position\ =\ identity\_dodge} shows in the tile plots. Managing
-colour with transparency can lead to an unreadable dark blob. Even
-though colours that cannot be matched to the colour scale would indicate
-high variance and colour mixing through layering, it is likely to cause
-trust issues with users if they cannot see the full sample. This
-conflict can cause problems when we have multiple sources of
-uncertainty, and we cannot always select the best position adjustment
-for each, although the plot generated will always be a correct
-reflection of the uncertainty, even it can produce rather ugly plots. It
-would be interested to do a perceptual experiment to investigate which
-aesthetics are suited to which position adjustments so we have a more
-concrete idea of when to use what, but that is well beyond the scope of
-this paper.
-
-\begin{verbatim}
-Warning in geom_tile(aes(fill = z0), times = 30): Ignoring unknown parameters:
-`times`
-\end{verbatim}
+The most appropriate position adjustment can depend on the aesthetic the
+random variable is mapped to, and different position adjustment have
+different impacts on our ability to read a plot.
+Figure~\ref{fig-rightposition} shows two different plots, one with a
+random variable mapped to text, and another with a random variable
+mapped to colour. We can see that transparency works quite well for
+text, while a position adjustments such as jitter would make the
+overlapping text harder to read regardless of the uncertainty in the
+estimate. The colour plot has a dodged position, as colour seems to fare
+better with a jitter, dodge, or subdivision. Managing colour with
+transparency will still produce a technically correct plot, but it can
+lead to high variance colours looking completely different from their
+colour scale due to a mixing of wildly different colours. The difference
+in the most appropriate position adjustment can cause conflict when we
+have multiple sources of uncertainty in a plot. It would be interested
+to investigate this further with a perceptual experiment to test the
+effectiveness of different position adjustments for different
+aesthetics, but that is well beyond the scope of this paper.
 
 \begin{figure}
 
@@ -1242,67 +1168,86 @@ Warning in geom_tile(aes(fill = z0), times = 30): Ignoring unknown parameters:
 
 \end{figure}%
 
-This brings us to our last point, which is that we are not sure jitter
-is a good position adjustment for visualising variance. Jitter can
-generate plots that look similar to those in
-Figure~\ref{fig-correct-times}, even though the uniform appearance of
-the points is due to an underlying uniform distribution in the position,
-rather than any jitter applied to the points. We think that
-deterministic position adjustments, such as the sobol sequence
-implemented by (jitter2D){[}https://natydasilva.github.io/jitter2D/{]}
-are preferable, as they ensure any visualisation of variance is due to
-the data, rather than the position adjustment.
+\begin{definition}[Generalised
+Geometry]\protect\hypertarget{def-geom}{}\label{def-geom}
+
+Les \(G\): \(R\xrightarrow{} B\) be a our geometry function that maps
+our data from \(R\) to \(B\). The geometry, \(G\) can be decomposed into
+the following composite function:
+
+\[
+G = G^* \circ P_{sample} \\\\
+G = E\circ P \circ P_{sample}
+\] Where
 
 \begin{itemize}
 \tightlist
 \item
-  add in plot with several different plots to show flexibility
+  \(G^*\): \(R\xrightarrow{} B\) is our original geometry function.
+  \(G^*\) can be further decomposed into \(G^*  = E\circ P\), where
+
+  \begin{itemize}
+  \tightlist
+  \item
+    \(E\) is a functions that maps our data from \(R\) to \(B\),
+    converting the data into positions on our plane, grouped by
+    geometric object, and
+  \item
+    \(P^*\) checks for collisions within each sample, and transforms
+    geometries that have a collision in the original variables by
+    transforming the data from \(B\) to \(B\)
+  \end{itemize}
+\item
+  \(P_{sample}\)checks for collisions within group, and transforms
+  geometries that have a collision in the sample by transforming the
+  data from \(B\) to \(B\)
 \end{itemize}
 
-\subsection{The generlised visual
-function}\label{the-generlised-visual-function}
+\end{definition}
 
-\begin{itemize}
-\tightlist
-\item
-  Have random variable variation
-\item
-  Show flexibility of the approach
-\end{itemize}
+\subsection{The generalised visual
+function}\label{the-generalised-visual-function}
+
+Combining the visual function from Definition~\ref{def-vfunc} with the
+changes we made in our sample allow us to define a generalised visual
+function that accepts random variable inputs. In this generalised visual
+function, the deterministic graphics made by Definition~\ref{def-vfunc}
+are simply a special case, where every cell is a degenerate
+distribution.
+
+\begin{definition}[The visual
+function]\protect\hypertarget{def-vgeneral}{}\label{def-vgeneral}
+
+get from other visual function when formalised
+
+\end{definition}
 
 \section{Emergent Aesthetics}\label{emergent-aesthetics}
 
-In this final section, we will explain how the rules of visual
-statistics is not mathematical pedantry, but rather a requirement to
-avoid creating a graphics that are misleading, or downright wrong.
+Some may read the previous sections and be amazed by the power formalism
+through mathematics can bring to visualisation, others may be upset by
+what they perceive as an exercise in mathematical pedantry. After all,
+what do mathematical definitions have to do with the pursuit of beauty
+and truth in visualisation? In this final section, we will explain how
+the rules of visual statistics is not mathematical pedantry, but rather
+a requirement to avoid creating a graphics that are misleading, or
+downright wrong.
 
-Keen viewers may have noticed, that despite only using samples to depict
-uncertainty in this paper, several aesthetics aligned with uncertainty
-have appeared. This paper, as well as the \texttt{ggdibbler}
-documentation are littered with examples of blur, fuzziness, colour
-lightness, and shape/size being used to display uncertainty, despite
-never being manually mapped to any aesthetic, which we refer to at the
-top-down approach. Instead, these aesthetics occur naturally in the
-plots from the resampling and position adjustment system.
-
-This implies that some aesthetics are ``emergent'' aesthetics, as they
-can be generated through the combination of other mappings and variation
-in our data, while other aesthetics are primary aesthetics and will only
-appear in our plot if directly mapped. While a in depth investigation
-into primary vs emergent aesthetics is beyond the scope of this paper we
-have noticed some interesting variations when making \texttt{ggdibbler}.
-We can see the these emergent aesthetics in action in
-Figure~\ref{fig-fuzzy-blur}, which depicts two examples from the
-\texttt{ggdibbler} documentation. It is interesting to note that blur
-and fuzziness seem to have an unexpected distinction. It appears as
-though blur is the combination of transparency and a variation in
-position, while fuzziness is the combination of transparency and a
-variation in size. Additionally, true blur or fuzziness can only appear
-when we have continuous distributions, in discrete cases they will have
-more of a staircase appearance. Information about discrete and
-continuous distributions is often difficult to maintain with top-down
-approaches, and other authors have had difficulty adding it back in post
-\citep{Kay2023}
+Despite only using samples to depict uncertainty this paper, as well as
+the \texttt{ggdibbler} documentation are littered with plots that appear
+to have mapped uncertainty to aesthetics that are intuitively used to
+represent uncertainty. Blur, fuzziness, colour lightness, and shape/size
+frequently appear despite never being controlled through the aesthetics.
+We call these aesthetics ``emergent'' aesthetics, as they can be
+generated through the combination of other mappings and variation in our
+data, while other aesthetics are primary aesthetics and will only appear
+in our plot if directly mapped. An example of the emergent aesthetics is
+shown in Figure~\ref{fig-fuzzy-blur}, which depicts two examples from
+the \texttt{ggdibbler} documentation. In this plot we can see that blur
+and fuzziness seem to have an unexpected distinction. Both blur and
+fuzziness use a transparent position adjustment but blur is created
+through uncertainty in position, while fuzziness is created through
+uncertainty in size.
 
 \begin{figure}
 
@@ -1316,156 +1261,108 @@ approaches, and other authors have had difficulty adding it back in post
 
 \end{figure}%
 
-The emerging aesthetics properties is also what allows
-\texttt{ggdibbler} to convey multiple sources of uncertainty at once, an
-issue that is frequently cited as a problem in implementing flexible
-uncertainty visualisation approaches
-\citep{geointerviews, Hadjimichael2024, MacEachren2005}. Emergent
-aestehtics are what ensure that any difficulty in reading the plot is
-directly tied to what is uncertainty in the plot. Blur makes it more
-difficult to read the position of the aesthetics and it is created by
-uncertainty in position. Fuzziness makes it difficult to see the size of
-the variable, and it is generated from uncertainty in the size. Blur
-does not seem to interfere with our ability to see the size, and
-fuzziness does not seem to interfere with our ability to read position.
-This could change if tested in a perceptual study, but it has remained
-somewhat consistent when generating examples for \texttt{ggdibler}.
+The emerging aesthetics is also what allows the sampling methods
+implemented in \texttt{ggdibbler} to translate to a visual notion of
+uncertainty. Because the emergent aesthetics do not seem to interfere
+with each other we can convey multiple types of uncertainty at once.
+Blur makes it more difficult to read the position but does not affect
+our ability to read the size, and vice versa for fuzziness. The
+inability to convey multiple types of uncertainty is the most common
+difficulty faced by uncertainty visualisation approaches
+\citep{geointerviews, Hadjimichael2024, MacEachren2005}. Utilising
+emergent aesthetics allows us to add multiple types of uncertainty and
+ensure that any signal suppression in the plot is directly tied to a
+specific source of uncertainty.
 
 The aesthetic value of resampling may seem obvious to a viewer
-unfarmiliar to the field of uncertainty visualisation, but top-down
-aesthetic control is not only the standard in uncertainty visualisation,
-it is the assumed method. In their summary of the perceptual literature
-\citet{MacEachren2005} seemded to hold the implicit assumption that
-uncertainty visualisation always involved measuring variance, and then
-explicitly mapping that variance to an aesthetic. The same sentiments
-were expressed by \citet{Leland2005}. Even \citet{Kay2023}, a usualy
-proponent of resampling approaches, suggested making a ``fuzzygram'',
-where the blurr in a bar chart is manually controlled to ``look'' like
-resampling with transparency without explaining why we wouldn't just
-resample with transparency if that is the desired look. The problem with
-these top down approaches, is that they run the risk of making
-``nonsense'' visualisations where the visual encoding of an aesthetic
-becomes disconnected from the data and generates a plot that is
-confusing at best and misinformative at worst.
+unfamiliar with the field of uncertainty visualisation but emergent
+aesthetics are far from the standard approach. Manually controlling the
+aesthetics, which we refer to as the ``top-down approach'' is not only
+the standard, it is the assumed method. In their summary of the
+perceptual literature \citet{MacEachren2005} seemded to hold the
+implicit assumption that uncertainty visualisation always involved
+measuring variance, and then explicitly mapping that variance to an
+aesthetic. The same sentiments were expressed by \citet{Leland2005}.
+Even \citet{Kay2023}, an advocate of resampling approaches within the
+field, suggested making a ``fuzzygram'', where the blurr in a bar chart
+is manually controlled to ``look'' like sampling with a transparent bar
+chart without actually performing resampling. The reasoning might be due
+to the computational cost, but there is very little justification
+provided as to why we don't just generate the plots through resampling
+rather than trying to mimic the look.
 
-Take the blur dot plot given as an option in \texttt{ggdist}. A
-\texttt{ggdibbler} variation of a \texttt{ggdist} plot would look like
-the \texttt{ggdibbler} plot in Figure~\ref{fig-fuzzy-blur}, however, the
-\texttt{ggdist} plot looks slightly different. Uncertainty in any
-individual dot is not possible given the way that the visualisation
-works. Since dots must be on top of other dots when mapped, blur that
-extends over its lower down dots, creating the blurred cliff effect we
-see in the plot would simply not be possible, so it is unclear how the
-blur should be interpreted. This indicates some kind of breakdown in the
-relationship between the data and its visusal representation in the
-graphic, a problem that we can also see come up in perception
-experiments.
+The top-down approaches also frequently run into issues that are
+completely absent from the emergent aesthetics approach. For example,
+\citet{Kay2023} noted having difficulty trying to ensure continuous and
+discrete visualisations had distinct appearances in \texttt{ggdist}, a
+distinction that would appear with no additional coding by us for
+\texttt{ggdibbler}. If the plots in Figure~\ref{fig-fuzzy-blur} were
+instead mapped using discrete distributions, we would get a staircase or
+jolted appearance, rather than the blur or fuzziness we get from
+continuous variables. Another risk of the top down approaches is that
+authors often make ``nonsense'' visualisations where the visual encoding
+of an aesthetic becomes disconnected from the data. We can see this
+aesthetic problem in the final plot Figure~\ref{fig-fuzzy-blur}, that
+depicts a \texttt{ggdist} plot with a blur applied using the standard
+error. If we make a \texttt{ggdibbler} variation of a \texttt{ggdist}
+plot it would look like the blury \texttt{ggdibbler} plot in
+Figure~\ref{fig-fuzzy-blur}, however, the \texttt{ggdist} plot looks
+slightly different, the \texttt{ggdist} plot has blur on the individual
+dots rather than on the whole column. Since dots must be stack on top of
+each other blur that extends over its lower down dots, creating the
+blurred cliff effect we see in the plot would simply not be possible.
+This makes it unclear as to how the blur should be interpreted, and it
+indicates some kind of breakdown in the relationship between the data
+and its visual representation. Unintelligible graphics is an incredibly
+rare problem for \texttt{ggdist} (the blurry dot plot might be the only
+example in the entire package), but they are a relatively frequent
+occurrence in the rest of the uncertainty visualisation literature.
 
-Not only are uncertainty visualisations made using top-down approaches
-more likely to be misinterpreted, but emergent aesthetic are also often
-the ``natural'' interpretation that readers jump to when viewing these
-plots. For example, \citet{Boukhelifa2012} tried to quantify the
-strength of the intuitive connection between a line attribute called
-``sketchiness'' and uncertainty on a network diagram, and found that
-when the users did view it as a source of uncertainty (and not another
-variable entirely), they assumed it was caused by uncertainty in the
-spatial location. The authors used these results to concluded that
-sketchiness was not suitable for spatial contexts because changes in
-geometry tend to be perceived as related to the actual underlying
-spatial features even though, following the principles of emergent
-aesthetics, sketchiness on a map can \emph{only} occur through
-uncertainty in the underlying spatial features. Another common finding
-is that size is a sensible display of uncertainty on maps. Despite
-trying multiple difference encoding and iterating on their design
-\citet{geointerviews} found that the best mapping of uncertainty, for
-their purposes, was to size. Interestingly, uncertainty in position can
-also be mapped to size, as seen in Figure~\ref{fig-correct-times}, where
-each distribution can end up taking its own shape and size, determined
-by the shape/size of the underlying distribution. In that sense, larger
-shapes are, in fact, more uncertain. This tells us that visualisation
-approaches that go against the emergent aesthetic principles are likely
-to be met with confusion and misinterpretation by users. Although
-misinterpretation is not the only concern with the top down approach.
-
-If authors still want to visualise variables through these top down
-approaches, there can actually be more issues beyond just difficulty of
-interpretation. If we have three variables, and one is mapped to
-transparency, another to position, and a third to some blurring
-aesthetic, then the manually mapped blur will interefere with the
-emerging blur (and vice-versa). If these three variables are
-independent, we want them to be visually separatable, and this property
-would not hold, despite each variable being ``mapped'' to a different
-aesthetic.
-
-Another problem with top-down mapping is the common issues that arrise
-with mapping 1D vectors to multi-dimensional aesthetic spaces. If
-emergent aesthetics, such as blur, are actually two dimensional
-aesthetics (i.e.~a combination of variation in position and
-transparency) then mapping an aesthetic to ``blur'' requires us to map a
-single linear variable to a multi-dimensional non-linear space. This is
-a recipe for more unexpected perceptual problems. Colour is commonly
-cited as the main multidimensional aesthetic problem child, with 1D
-palettes often mapped to the 3D perceptual colour space of hue,
-saturation, and lightness, requiring entire R packages to naviage basic
-palette selection \citep{Zeileis2009}. Colour is not the only aesthetic
-that faces this issue. A similar problem was discussed by
-\citet{Sterzik2023}, where they identified the pattern textures of
-stippling and hatching to be 1D manifolds in 2D space. That is to say,
-adding more and more hatching texture to a plot will not necessarily
-move the perception of that area further and further away, as the
-aesthetics we seem to be interpreting is a combination of ``contrast in
-use of space'' and ``light/darkness''. When we are able to separately
-control these primary perceptual aesthetics there is less risk of
-accidentally conveying the wrong information due to your perceptual
-space wrapping back around on itself, which is a risk when mapping a 1D
-variable to multidimensional space.
-
-What does all this mean? Well, it means that our three goals of
-uncertainty visualisation fundamentally align. A plot that follows
-continuous mapping theorem, intuitive interpretations of aesthetics in
-plots, and signal suppression, all align to suggest the same system of
-aesthetic mappings; emergent aesthetics.
+Not only do emergent aesthetics maintain the data mapping, but they also
+seem to be the ``natural'' interpretation that readers jump to when
+viewing these plots. For example, \citet{Boukhelifa2012} found that
+``sketchiness'' when displayed on a map was attributed to uncertainty in
+spatial location, which they saw as a flaw in the use of sketchiness on
+a map. If you were to make the same graphic with emergent aesthetics,
+the possible way for ``sketchiness'' to appear is through uncertainty in
+\emph{the either the longitude or latitude of the spatial location}.
+Another common finding is that size is a good mapping that is
+intuitively connected to uncertainty
+\citep{geointerviews, Maceachren2012}. Size can appear as an emergent
+aesthetic in a map when we have uncertainty in \emph{both the longitude
+and latitude of the spatial location}. We can actually see what this
+would look like as Figure~\ref{fig-correct-times} as each distribution
+takes on the shape and size of the mapped distribution. In that sense,
+larger shapes are, in fact, more uncertain. Similar findings can be
+found time and time again in the visualisation literature, indicating
+that approaches that go against the emergent aesthetic principles are
+likely to be met with confusion and misinterpretation by users.
 
 \section{Conclusions and future
 research}\label{conclusions-and-future-research}
 
-\begin{itemize}
-\tightlist
-\item
-  add in define D and proove that it is a metric space
-\end{itemize}
+This paper set out to formalise uncertainty visualisation and better
+understand how we should design uncertainty visualisations so that they
+align with their overarching goal of acting as a visual hypothesis test.
 
-This paper set out to formalise uncertainty visualisation by defining a
-visualisation as a function and leverging the results of continuous
-mapping theorem. In doing so, we showed that the graphics made by
-\texttt{ggdibbler} are the only possible uncertain counterparts to the
-graphics made by \texttt{ggplot2}, as they are the only visualisations
-that maintain these properties. By ensuring these properties, we are
-able to create an uncertainty visualisation system that is just as
-flexible as \texttt{ggplot2}, and therefore useful for EDA with
-uncertain data, a goal that has remained elusive to uncertainty
-visualisation for many years.
-
-We have used the continuous mapping theorem to give us a lense under
-which we can evaluate the convergent properties of visual statistics,
-but there far more statistical concepts that could be applied to
-visualisation. For example, bias/variance trade off, statistical
-significance, or other convergent properties would all be interesting
-areas of future research. With all the discussion on convergent
-graphics, we do wonder if all plots with the same limiting visual
-statistic have some underlying computation in common. A curiosity that
-is quite similar to the question of visual uniqueness posed in the
-discussion of a layered grammar of graphics posed by \citet{ggplot2}. We
-do wonder, therefore, if there is a more ``axiomatic'' version of the
-grammar of graphics. In mathematics, all functions can essentially be
-broken down into a basic increment function (something akin to stacking
-in graphics) so we do wonder if a similar principle can be applied to
-plots. This is reminicent of the work done by \citet{Bartonicek2025},
-who also found underlying links between the mathematical functions we
-plot and their visual representations, and noted that identical plots
-objects can be constructed through multiple avenues. We wonder if there
-is a way to design some axioms of statistical graphics that allow us to
-create a completely orthogonal system.
+By defining the visual function, we were able to leverage the concept of
+a continuity to evaluate the behaviour of visual statistics, but this
+implies a wealth of other statistical concepts we could translate to
+statistical graphics. We should properly establish visual
+differentiability as a metric on \(\Psi\) and use it to investigate
+other concepts like bias/variance trade off, statistical significance,
+and other convergence properties. On the topic of convergent graphics,
+it would be interesting to find out if all plots with the same limiting
+visual statistic have some underlying computation in common. This
+curiosity is quite similar to the question of visual uniqueness posed by
+\citet{ggplot2}. When looking into interactive visualisations
+\citet{Bartonicek2025} also found underlying links between the
+mathematical functions we plot and their visual representations, so we
+wonder if there is a more ``fundamental'' version of the grammar of
+graphics that can make this link more explicit. In mathematics, all
+functions can essentially be broken down into a basic increment function
+(something akin to stacking in graphics) so we do wonder if a similar
+principle can be applied to plots.
 
 The motivation for a more fundamental building blocks of statistical
 graphics can also be found in our discussion on emergent aesthetics. The
@@ -1478,38 +1375,43 @@ aesthetics are emergent aesthetics. We would also need to understand the
 conditions under which each of these aesthetics arise and the position
 adjustments that lead to them.
 
-Position adjustments are an entirely different can of worms. They have
-historically been a somewhat secondary elements to building graphics,
-but this work, alongside the stacking properties of interactive graphics
-discussed by \citet{Bartonicek2025}, show they might be far more
-important to visualisation than the literature implies. It would be
-interesting to see the circumstances under which some positions
-adjustments outperform others. We discussed how text/shape work well
-with alpha, and dodging/subdividing is good for colour, but this is just
-anecdotal observation. A more formal theory on how position adjustments
-change our ability to read a plot is much needed. In this vein, we
-should also identify the minimum level of variance in a plot that is
-required for visual convergence, a concept that is related to the
-concept of ``just noticeable differences'' in the perception community.
+Position adjustments have historically been an afterthought when
+building graphics, but this work, alongside the work of
+\citet{Bartonicek2025} who leveraged positions in their interactive
+graphics framework, suggest they are more important that the
+visualisation literature has historically implied. We discussed how
+text/shape work well with alpha, and dodging/subdividing is good for
+colour, but this is just anecdotal observation. A more formal theory on
+how position adjustments change our ability to read a plot is much
+needed. In this vein, we should also identify the minimum level of
+variance in a plot that is required for visual convergence, a concept
+that is related to the concept of ``just noticeable differences'' in the
+perception community.
+
+Finally, the \texttt{ggdibbler} software always has room for
+improvement. Currently the software only accepts individual
+distributions and, if multiple distributions are passed, they are
+assumed to be independent. The \texttt{distributional} software allows
+for joint distributions, which are functionally a random matrix
+collapsed into a vector. Expanding \texttt{ggdibbler} to accept these
+joint distributions is a natural extension. Additionally,
+\texttt{ggdibbler} does not work with \texttt{ggplot2} extensions due to
+the way the software is implemented. We plan to extend the package to
+make this possible, but it is not currently available in the package. A
+full list of the planned changes is available with the source code in
+the \texttt{ggdibbler} github issues.
 
 All in all, this paper illustrates the value of formalising uncertainty
 visualisation in a functional framework. The value of this formalisation
 is not only in providing better understanding of our graphics, but it
 also gives us the power of a truly flexible system, and generates
-graphics that are inherrently linked to our data, and therefore easier
-for viewers to understand.
+graphics that haven a strong link to the underlying data, making the
+plots easy for viewers to interpret.
 
-Acknowledgements {[}-{]}
+\section{Acknowledgements {[}-{]}}\label{acknowledgements--}
 
 This paper is fully reproducible using materials at
 https://github.com/harriet-mason/paper-ggdibbler.
-
-\section{Notation Dictionary}\label{notation-dictionary}
-
-\({X_{n,m}}\): distributions in nxm matrix \(\Omega\): sample space
-\(V\): Visual function \(V(X)\): Visual statistic V = visual function
-omega = sample space A = aesthetic function C = coordinate function G =
-geometry S = statistic M = scale (mapping)
 
 
   \bibliography{paper.bib}
