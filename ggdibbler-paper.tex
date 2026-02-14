@@ -178,7 +178,7 @@
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\date{February 13, 2026}
+\date{February 14, 2026}
 \title{\bf A Functional Framework for Uncertainty Visualisation}
 \author{
 Harriet Mason\\
@@ -259,36 +259,37 @@ exploration, which would simultaneously allow for uncertainty from
 multiple different sources, dimensions, and data types
 \citep{Hadjimichael2024, geointerviews, MacEachren2005}. This implies
 the real gap in uncertainty visualisation is not new plots or bespoke
-software, but flexibility and structure. Part of this structure was
-introduced by \citet{Kay2023} for the \texttt{ggdist} extension to
-\texttt{ggplot2}, but the formalisation focused on univariate
-distributions, with Kay expressing hope for a single coherent
+software, but structure and the flexibility that comes with it. Part of
+this structure was introduced by \citet{Kay2023} for the \texttt{ggdist}
+extension to \texttt{ggplot2}, but the formalisation focused on
+univariate distributions, with Kay expressing hope for a single coherent
 uncertainty visualisation framework.
 
 This single unified framework, along with it's implementation in
 \texttt{ggdibbler} is what will be discussed in the rest of this paper.
 
-\section{Conceptual Background}\label{conceptual-background}
+\section{What is Uncertainty
+Visualisation?}\label{what-is-uncertainty-visualisation}
 
-To make a flexible and uncertainty visualisation system, we need to get
-a few conceptual problems out of the way first. Specifically, we need to
-establish where the uncertainty is coming from and what our visual
-system should \emph{do} with that uncertainty once it has it.
+Flexibility is a natural consequence of generalisation. This should be
+obvious as creating a set of rules that always work means that we do not
+need to create bespoke software for every single individual case. This
+requires a concrete understanding of what an ``uncertainty
+visualisation'' actually is, or, more specifically, we need to identify
+where the uncertainty is coming from.
 
 \subsection{Statistical inference and exploratory data
 analysis}\label{statistical-inference-and-exploratory-data-analysis}
 
-A flexible uncertainty visualisation system requires uncertainty
-visualisation to be concrete and well defined, so that it can behave
-predictably and without limitation, however this proven difficult due to
-uncertainty's abstract and omnipresent nature. Problems with the current
-conceptual framework were first noted by \citet{Mason2024} who outlined
-the confusion caused by the fact that uncertainty often plays two roles
-in our analysis; one of noise and one of signal. Just as uncertainty can
-play two roles in our analysis, so does the tool of visualisation.
-Visualisations can simultaneously be used for exploratory data analysis
-(EDA) which is the process of searching for interesting hypothesis, and
-for confirmatory data analysis (CDA) the process of verifying hypothesis
+Creating a concrete and well define uncertainty visualisation system has
+proven difficult due to uncertainty's abstract and omnipresent nature.
+This was noted by \citet{Mason2024} who outlined the confusion caused by
+the fact that uncertainty often plays two roles in our analysis; one of
+noise and one of signal. Just as uncertainty can play two roles in our
+analysis, so too can visualisations themselves. Visualisations can
+simultaneously be used for exploratory data analysis (EDA) which is the
+process of searching for interesting hypothesis, and for confirmatory
+data analysis (CDA) the process of verifying hypothesis
 \citep{Tukey1977}. These two approaches are not neutral players the
 uncertainty game, which is why the noise \& signal dichotomy is not the
 only issue we need to consider when trying to make uncertainty
@@ -475,25 +476,37 @@ reasoning is rooted in strong statistical foundations, we just need to
 extend a few statistical concepts to the context of visualisation for it
 to make sense.
 
-\section{Visual statistics}\label{visual-statistics}
+\section{Visual Statistics}\label{visual-statistics}
 
-How do we know that plot (c) from Figure~\ref{fig-dist-example} is the
-correct uncertainty visualisation of plot (a)? To prove this, we need to
-propose a few mathematical formalisations that will give us a concrete
-foundation on which we can build our flexible visual system. The Grammar
-of Graphics is a theoretical framework which characterises a
+When deciding how the uncertainty visualisation function \emph{should}
+behave, we should look to make sure it always fulfils the broader
+purpose of the field. This purpose was discussed at length by
+\citet{Mason2024} who concluded that the goal of uncertainty
+visualisation was to perform signal suppression. That is, we include the
+uncertainty as ``noise'' in such a way that the strength of the visual
+``signal'' is directly proportional to the certainty of our conclusions.
+This realistically translates to a desire for visualisations to maintain
+the statistical properties of the underlying data. To translate this to
+statistics language, it is a request that our visualisations obey
+continuous mapping theorem. To achieve \emph{this} we just need to be
+able to represent out visualisations as a continuous function from one
+metric space to another.
+
+The Grammar of Graphics is a theoretical framework which characterises a
 visualisation as a series of composite functions. The relationship
 between plot (a), (b), and (c) is something we will get for free once we
 formalise uncertainty within The Grammar of Graphics \citep{Leland2005}.
 We are going to build on the formalisation developed in
 \citet{Majumder2013} to propose the definition below.
 
-\begin{definition}[Visual
-functions]\protect\hypertarget{def-vfunc}{}\label{def-vfunc}
+\begin{definition}[The deterministic visual
+function]\protect\hypertarget{def-vfunc}{}\label{def-vfunc}
 
 A visual function, \(V\), is a function that maps our data from our
-sample space \(\Omega\) to the space \(\Psi\) where \(V\) can be
-decomposed into the composite function:
+sample space \(\Omega\) to the space \(\Psi\). We refer to \(V\) as a
+visual function, and \(V(.)\) as a visual statistic. The visual
+function, \(V\), can always be decomposed into the following composite
+function:
 
 \[
 V = A \circ C \circ G \circ S \circ M
@@ -519,9 +532,6 @@ V = A \circ C \circ G \circ S \circ M
   space of visual statistics \(\Psi\), by mapping the plane to visually
   perceivable aesthetics
 \end{itemize}
-
-We refer to \(V\) as a visual function, and \(V(.)\) as a visual
-statistic.
 
 \end{definition}
 
@@ -774,32 +784,36 @@ the Grammar of Graphics. Ultimately, we should end up with a system that
 is so well defined that performing EDA with distribution inputs will be
 as easy as visualising deterministic variables themsevles.
 
-\subsection{Scaling distributions}\label{scaling-distributions}
+\subsection{Scales}\label{scales}
 
-Getting a distribution to the statistics step first requires us to scale
-it. Scaling a deterministic variable is straight forward, we just
-translate individual values to their numerical counterpart. Scaling
-distributions is not so direct, but can be done with a relatively simple
-change.
+In order to represent our distribution as a statistic, according to the
+visual function, it first needs to be scaled. Scaling a distribution is
+not as straight foward as scaling a random variable, but the \(M\)
+function can be adjusted with realitve ease.
 
-\begin{definition}[Scales for
-distributions]\protect\hypertarget{def-scale}{}\label{def-scale}
+Scaling a deterministic variable is straight forward, we just translate
+individual values to their numerical counterpart. Scaling distributions
+is not so direct, but can be done with a relatively simple change.
+
+\begin{definition}[Generalised
+Scale]\protect\hypertarget{def-scale}{}\label{def-scale}
 
 Let \(\Omega\) be a sample space and \(M\): \(\Omega\xrightarrow{} R\)
 be a scale function. Let \(X\) be a distribution on \(\Omega\), then
 \(M(X)\) will map the domain of \(X\) to \(R\) such that \(X\) is a
-distribution on \(M(\Omega)\).
+distribution on \(M(\Omega)\) and
+\(P(M(\omega)) = P(\omega) \forall \omega \in \Omega\).
 
 \end{definition}
 
-This basically means, that when we pass our random variable through a
-scale function, we are just going to keep it as a random variable, but
-we will scale the domain of the distribution. An illustration of this
-process is shown in Figure~\ref{fig-scale}. Occasionally the random
-variables will have names, e.g.~scaling the domain of a binary
-categorical distribution to {[}0,1{]} converts it into a Bernoulli
-distribution. With this small change, distributions can easily be passed
-through a graphics scale function.
+This basically means, that when we pass our distribution through the
+scale function, it will stay as a distribution, but we the domain of the
+distribution will be scaled. An illustration of this process is shown in
+Figure~\ref{fig-scale}. This occasionally means the name of the
+distribution will change, but the change in names does not represent any
+broader change to the distribution. For example, if we scale a binary
+categorical random variable to {[}0,1{]} the scaled variable has a
+Bernoulli distribution.
 
 \begin{figure}
 
@@ -817,117 +831,102 @@ distribution's domain}
 
 \end{figure}%
 
-\subsection{Ensuring flexibility with
-samples}\label{ensuring-flexibility-with-samples}
+\subsection{Statistics}\label{statistics}
+
+\subsubsection{Representing the
+distribution}\label{representing-the-distribution}
+
+Distributions are abstract concepts that cannot be physically mapped to
+the real number plane. We can map \emph{representations} of the random
+variables, such as their probability mass/density function, a sample,
+its variance, a confidence interval, etc. The way we represent our
+distribution is often treated as an interchangeable component of the
+visualisation function, where the the way we visualise the distribution
+is completely inconsequential to the way we are visualising it. We see
+this approach pop up quite frequently, even within the uncertainty
+visualisation chapter of the grammar of graphics itself
+\citep{Leland2005}. The solution to representing random variables is
+often to express multiple statistics, such as the mean, standard
+deviation, skew together on the same plot \citep{Potter2010, Kay2023}.
+There are several problems with this approach both in theory and in
+practical application.
+
+The first problem is that some representations will not maintain the
+continuity of the visual function. This can be seen with the simple
+example. Figure~\ref{fig-continuity} shows four plots, the first two
+represent the distribution with a mean, and the bottom two represent the
+distribution as a sample of 300 values. The plots in the left column
+share the same data, while the plots in the right column have had a
+change in their mean such that the upward trend is now a downward trend.
+There is a significant visible difference between the two plots showing
+the mean, but little visible distinction in the plots showing sample.
+This is because the change in the mean, relative to the variance in the
+estimates, incredibly small. For our plots to maintain continuity, the
+visual difference between the plots should remain small.
 
 \begin{figure}
 
 \centering{
 
-\includegraphics{drawings/statistic.jpeg}
+\includegraphics{ggdibbler-paper_files/figure-pdf/fig-continuity-1.png}
 
 }
 
-\caption{\label{fig-stat}An illustration that shows how we apply
-statistics to distributions in comparison to deterministic variables. In
-the case of ggdibbler, we represent out data as a sample, and then split
-the data on the draw variable to ensure the statistic displayed by the
-graphic remains the same as the statistic displayed by the plots
-deterministic counterpart.}
+\caption{\label{fig-continuity}A visualisation of the loss of continuity
+in a visual function if we do not select the correct distributional
+representation. The plots on the left both share the same input data, as
+do the plots on the right, with the only difference between the two
+columns being the representation of the distribution. We can see that
+visualising the full sample of the distribution will maintain
+continuity, as minute changes to the input data lead to minute changes
+in the visualisation. This property is not maintained by the
+visualisation of the mean, which shows a complete reversal of the linear
+trend.}
 
 \end{figure}%
 
-Once we have fed a distribution into our visualisation function, we need
-to identify some way of visualising it. There are many ways of
-representing a distribution, some more intuitive and informative than
-others. The system should allow for multiple distributions at once
-passed to any number of aesthetics, and it should work in every
-circumstance where a point estimate can currently be used. That is, for
-the system to be adoped, users must be able to replace any and all point
-estimates in a graphic with distributions.
+The second problem with this approach is that \emph{every} deterministic
+graphic should have an uncertain counterpart, even ones that have a
+pre-defined statistic. This becomes impossible when we allow any choice
+of distribution representation. If we have a statistic, \(S\) that is
+used in our original plot it should be defined on the original sample
+space, \(\Omega\). Any statistic that can be calculated after the scale
+that could not be calculated beforehand has no meaningful interpretation
+and should not be performed. For example, scaling would allows us to
+take the average of unordered categorical data. The distinction between
+\(\Omega\) and \(R\) can be blurred as our original data is often a
+numerical measurement, but they are certainly distinct spaces. To
+prevent this, \(S\) should probably occur before \(M\), but reordering
+the visual function is beyond the scope of this paper.
 
-When we look at existing work \citet{Kay2023} suggested a type of
-chained statistic approach in his development of \texttt{ggdist}, the
-idea being that the user define a sub-statistic for the distribution
-(e.g.~PDF, CDF, mean, variance, etc) and feed that into the plotting
-function. This is a similar approach taken by \citet{Leland2005} when
-discussing the ``semantics'' of uncertainty visualisation, although this
-work was closer to a long list of incohesive definitions and
-visualisations of uncertainty than \citet{Kay2023} or the earlier
-chapters in the textbook. \citet{Potter2010} also suggested visualising
-several representations at once, such as the mean, standard deviation,
-skew, kurtosis, and tailling on top of a violin plot. This approach can
-give us a complete view of the distribution where we are able to swap
-out representations like a statistical potato head, but it can limit us
-in the available visual representations. This is largely because of
-space transforations.
+Unlike our original data, a distribution also operates in two other
+spaces. A distribution has a random variable, which transforms values
+from \(\Omega\) to the measurable space \(R\) (this is a scale in our
+visual function), and a probability function that transforms values from
+\(R\) to the probability space \(P\). Of our many distribution
+representations, the only ones that exists on \(\Omega\) are samples and
+quantiles. Our mean, or standard deviation are defined on \(R\) and all
+probabilities are defined on \(P\). If \(S\) is defined on \(Omega\),
+changing the space of our will often make the function impossible to
+compute, or incoherent.
 
-We typically work with three spaces when dealing with distributions. Our
-original data exists on the sample space \(S\), the distribution
-transforms values from \(S\) to the measurable space \(M\) and our
-probability density/mass function transform our values from \(M\) to the
-probability space \(P\). Sometimes our original data is already on a
-metric space (e.g.~if we have a numeric measurement), but this is not
-always guarenteed (e.g.~in the case of categorical data). All
-representations of our distribution do not exist on the same space. Here
-are some examples of different distribution representations and the
-spaces they are well defined on:
-
-\begin{itemize}
-\tightlist
-\item
-  \(S\): sample
-\item
-  \(M\): mean, standard deviation, quantiles
-\item
-  \(P\): PMF, PDF, CDF,
-\end{itemize}
-
-Now, since our visualisation is defined as a function from \(S\) to
-\(G\), this leaves samples as the only valid representation of our
-distribution that could pass through the same visualisation function, as
-it is the only representation that exists on the same space. Despire
-this limited choice, it is likely the best option. This also aligns well
-with the goal of signal supression outlined by \citet{Mason2024}, as it
-allows the variance to interfere with the signal statistic of the plot.
-There are other issues with transforming our input space beyond
-viability however.
-
-When we transform the space of our input object users of the graphics
-software can unintentionally . For example, if we represent our
-distribution as a PDF and then apply a non-linear transformation, users
-would expect the transformation to be made on \(S\), but they are
-instead made on \(P\) as scale transformation are made after the
-statistic, so without the proper correction (i.e.~if \(Y = g(X)\), then
-the proper correction is \(f_y(y) = f_x(g^{-1}(y))*g^{-1'}(y)\), not
-\(f_y(y) = g(f(x))\) which is what the user is applying) the plot
-provides a misleading graphic \citep{Kay2023}. The authors suggestion
-was to make the scale of the plot aware of the preprocessing that
-previously occured. While we cannot stop users from doing nonsensical
-transformations in their own data pre-processing (as much as we would
-like to), we can prevent ourselves from designing software that makes it
-easy to, by avoiding space transformations all together.
-
-Another less obvious issue with space transformation is that graphical
-visualisation can be somewhat abstract and and statistic that was well
-defined when put in as an input variable can lose meaning in the context
-of the graphic. For examples, quantiles are often suggested as an
-alternative to samples as they appear to essentially be an ordered
-sample, but they are only well defined on univariate metric spaces, and
-the second we go beyond that (even without realising it) our plots
-quickly become\ldots{} questionable.
-
-This is clearly visible in Figure~\ref{fig-circle-line}, which shows
-three different cases of uniform distributions passed to the slope or
-intercept of a \texttt{geom\_abline}. In the case of plot (a), where the
-the the only distribution is the intercept, the quantiles would be well
-defined as the x intercept is ordered, however, it is usually the case
-that we have a random intercept \emph{and} our slope. This is hardly an
-unusual scenario as it appears as early as a simple linear regression in
-a statistics edcation. As we can see in plot (b), where our intercept
-and slope have uniform distributions, any concept of ordering quickly
-goes out the window. Even if we tried to define our quantile by number
-of pixel or simulated plot, we wouldn't be able to draw the boundaries
+We may think that this leaves quantiles and samples as the only viable
+representatins, but quantiles have one other problem that makes them
+non-viable. Quantiles require \(\Omega\) to have an inherent ordering,
+and are less well defined for multivariate distributions. The second we
+go beyond these well defined cases (even without realising it) our plots
+can quckly become\ldots{} questionable. This is clearly visible in
+Figure~\ref{fig-circle-line}, which shows three different cases of
+uniform distributions passed to the slope or intercept of a
+\texttt{geom\_abline}. In the case of plot (a), where the the the only
+distribution is the intercept, the quantiles would be well defined as
+the x intercept is ordered, however, it is usually the case that we have
+a random intercept \emph{and} our slope. This is hardly an unusual
+scenario as it appears as early as a simple linear regression in a
+statistics edcation. As we can see in plot (b), where our intercept and
+slope have uniform distributions, any concept of ordering quickly goes
+out the window. Even if we tried to define our quantile by number of
+pixel or simulated plot, we wouldn't be able to draw the boundaries
 using an \texttt{abline}, which is one of the key requirements of our
 apporach. We don't even need multiple distributions for the quantile
 approach to fall apart. Plot (c) depicts an abline made using an
@@ -951,83 +950,19 @@ distributions}
 
 \end{figure}%
 
-Other discussions of using samples rarely recognise the versatility of
-the approach. For example, \citet{Leland2005} mentions resampling as an
-approach, but he only seems to suggest it in the case of bootstrapped
-data, rather than as a universal approach. This might be because
-spending a large amount of time researching a problem, only to land on
-``resampling'' can feel rather anticlimactic, but sometimes the most
-boring solution is boring and well known \emph{because} it is the most
-practical.
-
-The final question to address is the number of resamples to apply. If we
-think of visualisations as distributions, then it would not be uncommon
-for them to have bias and variance. We do not have the space here to
-properly delve into ideas of bias and variance in visual graphics, but
-there is one part that is closely related to the resampling of
-uncertainty visualisation, the times argument. Every time a
-\texttt{ggdibbler} plot is generated, it is simply a random sample of
-outcomes from every distribution. By default, the \texttt{times}
-argument is set to 10 across every graphic. Sometimes this is
-appropriate, sometimes it is not, it depends on the variance of the
-distributions, the particular plot time, any aggregation that occurs in
-the stats, etc. Ideally, the times argument should be selected so that
-the visualisations converge, that is, so that conclusions or patterns
-noticed in one plot do not change with regenerations. That is, we would
-like a plot with low variance. The effect of the \texttt{times} argument
-is shown in Figure~\ref{fig-correct-times}. We can see that the full
-shape of the distribution becomes more visible as the \texttt{times}
-argument increases (a scatter plot of uniform distributed values).
-
-\begin{figure}
-
-\centering{
-
-\includegraphics{ggdibbler-paper_files/figure-pdf/fig-correct-times-1.png}
-
-}
-
-\caption{\label{fig-correct-times}Three different selection of the times
-argument. It should be set so that the distributions form cohesive
-units, rather than appearing as separate points with little connection.}
-
-\end{figure}%
-
-This may seem counterintuitive relative to the existing evidence. Many
-uncertainty visualisation experiments notice an interaction between
-sample size and graphic effectiveness
-\citep{Kale2018, Newburger2022, Hofmann2012}, an effect that is likely
-caused by a difference in human perception of mass versus sample.
-However, many of these studies evaluate uncertainty visualisation on
-their ability to be used for decision making, \emph{not} on the ability
-of the plot to obfuscate noise. Another benefit to the increased samples
-is that we want to prevent readers from drawing conclusions about the
-power of their conclusions based on the appearance of ``lots of data''
-which would be an illusion created by the resampling process. In this
-sense, users should resample enough to have the distributions appear as
-units in of themselves, rather than a sample of outcomes from real data.
-Conclusions within each sample should be impossible to read, we want to
-encourage conclusions \emph{between} each sample. Ultimately these plots
-can end up looking like rectangular plots used to visualise interval
-data, which is no mistake. We would argue the connection between size
-and uncertainty comes from this aspect of resampling, which is discussed
-at length in the section on emergent aesthetics.
-
-So then is that it? We just draw samples and always get an uncertainty
-visualisation that obeys CMT, it was that easy? Well, not quite. If we
-take a sample with no other changes we just get an artificially large
-sample. While this might not cause too much of an impact for a scatter
-plot like those shown in Figure~\ref{fig-correct-times}, this quickly
-becomes problematic if we are calculating any statistics as part of our
-graphic as we will artificially reduce the variance in the graphic. If
-we want a sample of each geometry, we need to create a \texttt{draw}
-variable and condition on it. This process of creating conditional units
-of data is grouping in ggplot2 \citep{ggplot2}, and splitting in the
-Grammar of Graphics \citep{Leland2005}. The difference in grouping is
-shown in Figure~\ref{fig-grouping-need}. Without the grouping, the
-standard error on the \texttt{geom\_smooth} artificially shrink to zero
-and we cannot see the variability in the line, we need to send one draw
-at a time through the visualisation pipeline.
+Of course, to get samples of the actual statistic we cannot just sample
+from our random matrix and pass the whole thing through the visual
+function. The final requirement is to make sure the samples are passed
+through in batches according to the draw. In practice, this means
+creating a \texttt{drawID} variable and computing each of our plots
+conditional on that variable. This translates to ``splitting'' on the
+\texttt{drawID} in the Grammar of Graphics \citep{Leland2005}, or
+updating the \texttt{group} variable to include the \texttt{drawID} in
+ggplot2 \citep{ggplot2}. We can see the difference between implementing
+the grouping or not in Figure~\ref{fig-grouping-need}. Without the
+grouping, the standard error on the \texttt{geom\_smooth} artificially
+shrink to zero and we cannot see the variability in the line, we need to
+send one draw at a time through the visualisation pipeline.
 
 \begin{verbatim}
 `geom_smooth()` using method = 'gam' and formula = 'y ~ s(x, bs = "cs")'
@@ -1043,12 +978,113 @@ at a time through the visualisation pipeline.
 }
 
 \caption{\label{fig-grouping-need}An illustration of the effect of
-grouping on the statistic of the plot. We can see}
+grouping on the statistic of the plot. We can see that we need to pass
+our samples through the visual function in batches to ensure that the
+statistics are not artificially changed by the sample size.}
 
 \end{figure}%
 
-\subsection{Maintaing visibility with
-positions}\label{maintaing-visibility-with-positions}
+We can see the full process of this sampling and grouping procedure
+illustrated in our bar chart example in Figure~\ref{fig-stat}.
+
+\begin{figure}
+
+\centering{
+
+\includegraphics{drawings/statistic.jpeg}
+
+}
+
+\caption{\label{fig-stat}An illustration that shows how we apply
+statistics to distributions in comparison to deterministic variables. In
+the case of ggdibbler, we represent out data as a sample, and then split
+the data on the draw variable to ensure the statistic displayed by the
+graphic remains the same as the statistic displayed by the plots
+deterministic counterpart.}
+
+\end{figure}%
+
+The requirement for samples and \emph{only} samples as our distribution
+representation is why the formalisation by \citet{Kay2023}, despite
+having the insight to have distributional inputs, did not have the full
+flexibility required for EDA of a random matrix. By allowing flexible
+distribution representations the system is focused on looking at
+distribution as values in their own right, rather than integrating
+uncertainty into existing visualisation systems. This is also why
+\texttt{ggdist} and \texttt{ggdibbler}, as \citet{Mason2024} would put
+it, \texttt{ggdist} is for looking at uncertainty as signal, while
+\texttt{ggdibbler} is for incorporating uncertainty as noise.
+
+\subsubsection{Choice of sample size}\label{choice-of-sample-size}
+
+The Bayesians out there might read this section and think ``haven't you
+just reinvented the Monte Carlo (MC) methods and applied them to a
+visual function?''. To which we would reply, ``yes, yes we have''. This
+statistic approach is basically the MC method, with the final
+aggregation of the data performed visually rather than computationally.
+This means that \texttt{ggdibbler} has similar issues to the MC method.
+
+When selecting sample size, we need to consider a few things,
+specifically the trade-off in computational cost and accuracy, as well
+as the curse of dimensionality. This means that the more random
+variables you feed into the plot, the bigger the sample size needs to
+be. But the bigger the sample size gets, the more computationally
+expensive the plots become to make. In \texttt{ggdibbler} this sample
+size is controlled by the \texttt{times} argument, which is set to 10 by
+default. Sometimes this is appropriate, sometimes it is not, it depends
+on the variance of the distributions, the particular plot type, the
+number of random variables fed in, etc. We cannot set a reliable and
+sensible times argument that works for every plot in every situation, so
+instead we advise you pick a sample size that allows your plot to
+converge. This is a different convergence to the convergence to the
+deterministic \texttt{ggplot2} plot, but rather convergence to the
+visualisation of the full distribution. Specifically if \(V(X)_i\) is
+the \(i^{th}\) regeneration of a \texttt{ggdibbler} plot, then any
+regeneration should visually converge to each other, which indicates
+visual convergence to the visualised distribution. That is, we have
+\(V(X)_i=V(X) \forall i\). This visual convergence is shown in
+Figure~\ref{fig-correct-times}. We can see that the full shape of the
+distribution becomes more visible as the \texttt{times} argument
+increases (the input is a scatter plot of uniform distributions).
+
+\begin{figure}
+
+\centering{
+
+\includegraphics{ggdibbler-paper_files/figure-pdf/fig-correct-times-1.png}
+
+}
+
+\caption{\label{fig-correct-times}Three different selection of the times
+argument. It should be set so that the distributions form cohesive
+units, rather than appearing as separate points with little connection.}
+
+\end{figure}%
+
+\subsubsection{Brining it together}\label{brining-it-together}
+
+We can bring these concepts together redefine our statistic function for
+distribution inputs.
+
+\begin{definition}[Generalised
+Statistic]\protect\hypertarget{def-scale}{}\label{def-scale}
+
+Les \(S\): \(R\xrightarrow{} R\) be a our statistic function that maps
+our data from \(R\) to \(R\). The statistic, \(S\) be decomposed into
+the following composite function:
+
+\[
+S = S_{sample} \circ S^*
+\] where: - \(S_{sample}\) is a functions that samples our random matrix
+gives us a \(n\times p \times t\) array where \(t\) is the number of
+samples we draw from our random matrix. If our matrix is deterministic,
+\(t=1\) - \(S^*\) is a function that transforms the deterministic
+\(n\times p \times t\) array into the \(n_2\times p_2 \times t\)
+statistical summary
+
+\end{definition}
+
+\subsection{Geometries}\label{geometries}
 
 \begin{itemize}
 \tightlist
@@ -1223,13 +1259,22 @@ the data, rather than the position adjustment.
   add in plot with several different plots to show flexibility
 \end{itemize}
 
+\subsection{The generlised visual
+function}\label{the-generlised-visual-function}
+
+\begin{itemize}
+\tightlist
+\item
+  Have random variable variation
+\item
+  Show flexibility of the approach
+\end{itemize}
+
 \section{Emergent Aesthetics}\label{emergent-aesthetics}
 
-In this final section, we will explain how failing to obey the rules of
-visual statistics is not mathematical pedantry, as I am sure some of our
-friends in information visualisation might think, but rather a
-requirement to avoid creating a graphics that are misleading, or
-downright wrong.
+In this final section, we will explain how the rules of visual
+statistics is not mathematical pedantry, but rather a requirement to
+avoid creating a graphics that are misleading, or downright wrong.
 
 Keen viewers may have noticed, that despite only using samples to depict
 uncertainty in this paper, several aesthetics aligned with uncertainty

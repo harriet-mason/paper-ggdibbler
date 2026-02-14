@@ -335,11 +335,41 @@ p3 <- ggplot() +
 p1 + p2 + p3
 ```
  
-This is realistically why the formalisation by @Kay2023, despite being designed around distribution inputs, did not have the full flexibility of an EDA system. The allowance for flexible distribution representations makes a system better for looking at distribution as values in their own right, but worse at integrating uncertainty into existing visualisation systems.
+Of course, to get samples of the actual statistic we cannot just sample from our random matrix and pass the whole thing through the visual function. The final requirement is to make sure the samples are passed through in batches according to the draw. In practice, this means creating a `drawID` variable and computing each of our plots conditional on that variable. This translates to "splitting" on the `drawID` in the Grammar of Graphics [@Leland2005], or updating the `group` variable to include the `drawID` in ggplot2 [@ggplot2]. We can see the difference between implementing the grouping or not in @fig-grouping-need. Without the grouping, the standard error on the `geom_smooth` artificially shrink to zero and we cannot see the variability in the line, we need to send one draw at a time through the visualisation pipeline. 
 
-#### Sampling: Number and Grouping
+```{r}
+#| label: fig-grouping-need
+#| fig-cap: "An illustration of the effect of grouping on the statistic of the plot. We can see that we need to pass our samples through the visual function in batches to ensure that the statistics are not artificially changed by the sample size."
 
-The final question to address is the number of resamples to apply. If we think of visualisations as distributions, then it would not be uncommon for them to have bias and variance. We do not have the space here to properly delve into ideas of bias and variance in visual graphics, but there is one part that is closely related to the resampling of uncertainty visualisation, the times argument. Every time a `ggdibbler` plot is generated, it is simply a random sample of outcomes from every distribution. By default, the `times` argument is set to 10 across every graphic. Sometimes this is appropriate, sometimes it is not, it depends on the variance of the distributions, the particular plot time, any aggregation that occurs in the stats, etc. Ideally, the times argument should be selected so that the visualisations converge, that is, so that conclusions or patterns noticed in one plot do not change with regenerations. That is, we would like a plot with low variance. The effect of the `times` argument is shown in @fig-correct-times. We can see that the full shape of the distribution becomes more visible as the `times` argument increases (a scatter plot of uniform distributed values).
+set.seed(4453)
+
+p2 <- uncertain_mpg |>
+  sample_expand(times=100) |>
+  ggplot(aes(displ, hwy)) +
+  geom_point(alpha=0.01) +
+  geom_smooth() +
+  ggtitle("No Grouping")
+
+p3 <- ggplot(uncertain_mpg, aes(displ, hwy)) +
+  geom_point_sample(alpha=0.01, seed = 22, times=100) +
+  geom_smooth_sample(linewidth=0.1, alpha=0.01, seed = 22, times=100) +
+  ggtitle("Correct Grouping")
+
+# p1 + 
+p2 + p3
+```
+
+We can see the full process of this sampling and grouping procedure illustrated in our bar chart example in @fig-stat. 
+
+![An illustration that shows how we apply statistics to distributions in comparison to deterministic variables. In the case of ggdibbler, we represent out data as a sample, and then split the data on the draw variable to ensure the statistic displayed by the graphic remains the same as the statistic displayed by the plots deterministic counterpart.](drawings/statistic.jpeg){#fig-stat}
+
+ 
+The requirement for samples and *only* samples as our distribution representation is why the formalisation by @Kay2023, despite having the insight to have distributional inputs, did not have the full flexibility required for EDA of a random matrix. By allowing flexible distribution representations the system is focused on looking at distribution as values in their own right, rather than integrating uncertainty into existing visualisation systems. This is also why `ggdist` and `ggdibbler`, as @Mason2024 would put it, `ggdist` is for looking at uncertainty as signal, while `ggdibbler` is for incorporating uncertainty as noise. 
+
+#### Choice of sample size
+The Bayesians out there might read this section and think "haven't you just reinvented the Monte Carlo (MC) methods and applied them to a visual function?". To which we would reply, "yes, yes we have". This statistic approach is basically the MC method, with the final aggregation of the data performed visually rather than computationally. This means that `ggdibbler` has similar issues to the MC method. 
+
+When selecting sample size, we need to consider a few things, specifically the trade-off in computational cost and accuracy, as well as the curse of dimensionality. This means that the more random variables you feed into the plot, the bigger the sample size needs to be. But the bigger the sample size gets, the more computationally expensive the plots become to make. In `ggdibbler` this sample size is controlled by the `times` argument, which is set to 10 by default. Sometimes this is appropriate, sometimes it is not, it depends on the variance of the distributions, the particular plot type, the number of random variables fed in, etc. We cannot set a reliable and sensible times argument that works for every plot in every situation, so instead we advise you pick a sample size that allows your plot to converge. This is a different convergence to the convergence to the deterministic `ggplot2` plot, but rather convergence to the visualisation of the full distribution. Specifically if $V(X)_i$ is the $i^{th}$ regeneration of a `ggdibbler` plot, then any regeneration should visually converge to each other, which indicates visual convergence to the visualised distribution. That is, we have $V(X)_i=V(X) \forall i$. This visual convergence is shown in @fig-correct-times. We can see that the full shape of the distribution becomes more visible as the `times` argument increases (the input is a scatter plot of uniform distributions).
 
 ```{r correct-times}
 #| label: fig-correct-times
@@ -366,40 +396,20 @@ p3 <- ggplot(data = uncertain_mtcars) +
 p1 + p2 + p3
 ```
 
-This may seem counterintuitive relative to the existing evidence. Many uncertainty visualisation experiments notice an interaction between sample size and graphic effectiveness [@Kale2018; @Newburger2022; @Hofmann2012], an effect that is likely caused by a difference in human perception of mass versus sample. However, many of these studies evaluate uncertainty visualisation on their ability to be used for decision making, *not* on the ability of the plot to obfuscate noise. Another benefit to the increased samples is that we want to prevent readers from drawing conclusions about the power of their conclusions based on the appearance of "lots of data" which would be an illusion created by the resampling process. In this sense, users should resample enough to have the distributions appear as units in of themselves, rather than a sample of outcomes from real data. Conclusions within each sample should be impossible to read, we want to encourage conclusions *between* each sample. Ultimately these plots can end up looking like rectangular plots used to visualise interval data, which is no mistake. We would argue the connection between size and uncertainty comes from this aspect of resampling, which is discussed at length in the section on emergent aesthetics.
+#### Brining it together
+We can bring these concepts together redefine our statistic function for distribution inputs.
 
-So then is that it? We just draw samples and always get an uncertainty visualisation that obeys CMT, it was that easy? Well, not quite. If we take a sample with no other changes we just get an artificially large sample. While this might not cause too much of an impact for a scatter plot like those shown in @fig-correct-times, this quickly becomes problematic if we are calculating any statistics as part of our graphic as we will artificially reduce the variance in the graphic. If we want a sample of each geometry, we need to create a `draw` variable and condition on it. This process of creating conditional units of data is grouping in ggplot2 [@ggplot2], and splitting in the Grammar of Graphics [@Leland2005]. The difference in grouping is shown in @fig-grouping-need. Without the grouping, the standard error on the `geom_smooth` artificially shrink to zero and we cannot see the variability in the line, we need to send one draw at a time through the visualisation pipeline. 
+::: {#def-scale}
+## Generalised Statistic
+Les $S$: $R\xrightarrow{} R$ be a our statistic function that maps our data from $R$ to $R$. The statistic, $S$ be decomposed into the following composite function: 
 
-
-```{r}
-#| label: fig-grouping-need
-#| fig-cap: "An illustration of the effect of grouping on the statistic of the plot. We can see"
-
-set.seed(4453)
-# 
-# p1 <- ggplot(mpg, aes(displ, hwy)) +
-#   geom_point() +
-#   geom_smooth() +
-#   ggtitle("Point prediction")
-
-p2 <- uncertain_mpg |>
-  sample_expand(times=100) |>
-  ggplot(aes(displ, hwy)) +
-  geom_point(alpha=0.01) +
-  geom_smooth() +
-  ggtitle("No Grouping")
-
-p3 <- ggplot(uncertain_mpg, aes(displ, hwy)) +
-  geom_point_sample(alpha=0.01, seed = 22, times=100) +
-  geom_smooth_sample(linewidth=0.1, alpha=0.01, seed = 22, times=100) +
-  ggtitle("Correct Grouping")
-
-# p1 + 
-p2 + p3
-```
-
-
-![An illustration that shows how we apply statistics to distributions in comparison to deterministic variables. In the case of ggdibbler, we represent out data as a sample, and then split the data on the draw variable to ensure the statistic displayed by the graphic remains the same as the statistic displayed by the plots deterministic counterpart.](drawings/statistic.jpeg){#fig-stat}
+$$
+S = S_{sample} \circ S^*
+$$ 
+where:
+- $S_{sample}$ is a functions that samples our random matrix gives us a $n\times p \times t$ array where $t$ is the number of samples we draw from our random matrix. If our matrix is deterministic, $t=1$ 
+- $S^*$ is a function that transforms the deterministic $n\times p \times t$ array into the $n_2\times p_2 \times t$ statistical summary
+:::
 
 ### Geometries
 - Mention between and within position adjustments
