@@ -96,14 +96,26 @@ theme_set( theme_gdocs() +
 
 > "Elegant design requires us to think about a theory of graphics, not charts" @Leland2005
 
-Uncertainty visualisation has suffered from a significant lack of formalisation in recent years. Standard statistical graphics have been formalised for decades within The Grammar of Graphics [@Leland2005; @ggplot2] but most discussions around uncertainty remain fragmented from this accepted framework. 
+Uncertainty visualisation has suffered from a significant lack of formalisation.
+This absence of structure materialises in the literature as an overwhelming tsunami of named plots.
+For example, a visualisations of an interval could be called a segment plot, rectangle plot, or dandilion plot [@Zhang2022]. 
+Visualisations of densities are called density plots, histograms, or dotplots [@Kay2023]. 
+Arbitrary aesthetic adjustments can also change the plot's name. 
+For example, if we want to visualise outcomes of a line plot, is a spaghetti plo and outcomes of a map are a pixel map [@Vizumap], *but*, if either of those maps are *animated* they are now called a hypothetical outcome plots (HOPs) [@Hullman2015]. 
+These naming conventions are absurd, and convey a field that is constructed from a mismatched hodgepodge of vaguely related ideas, rather than a cohesive unifying theory.
 
-This lack of structure appears in the literature as an overwhelming tsunami of named plots. For example, a visualisations of an interval could be called a segment plot, rectangle plot, or dandilion plot [@Zhang2022]. Alternatively, visualisations of densities are called density plots, histograms, or dotplots [@Kay2023]. The naming conventions go beyond just multiple names for plots made with the same statistics,  arbitrary aesthetic adjustments can also change the plot's name. If we want to visualise outcomes of a time series, its a spaghetti plot, and outcomes of a spatial model would be shown on a pixel map [@Vizumap], *but* if either of those maps are *animated* they are now called a hypothetical outcome plots (HOPs) [@Hullman2015]. These naming conventions are absurd, and convey that the field of uncertainty visualisation is a mismatched hodgepodge of vaguely related ideas.
-
-You might assume that these hyper specific naming convention do not extend to uncertainty visualisation software, after all, it is often said that the comuter clears the mind. That assumption would be wrong. Even just within the R ecosystem of `ggplot2` extensions there is an overwhelming number of choices. For example, a density plot can be made using `ggplot2`, `ggbeeswarm`, `ggridges`, `ggrain`, `ggdist`, `ggpointdensity`, and `ggdensity`, all packages with similar descriptions and overlapping designs, leaving users unclear when each package should be used and for what.
-And this example only highlights the problem in *one* software extension for *one* type of plot, this issue spans as far in the data analysis ecosystem as visualisation and uncertainty do. The point here is not to say these packages are pointless. Many of these packages have thousands of downloads per week and contribute *something* of value to the R ecosystem, a fundamental requirement for these packages to appear on CRAN. Rather, we want to highlight the lack of cohesive structure and design that named plots bring into our software ecosystem. 
+It is often said that the computer clears the mind, so you might assume that these hyper specific naming convention do not extend to uncertainty visualisation software. 
+This assumption would be wrong. 
+Even just within the R ecosystem of `ggplot2` extensions there is an overwhelming number of choices leaving users unclear when each package should be used and for what purposes.
+A density plot can be made using `ggplot2`, `ggbeeswarm`, `ggridges`, `ggrain`, `ggdist`, `ggpointdensity`, and `ggdensity`, all packages with similar descriptions and overlapping designs.
+While this may not seem like much, keep in mind that this is the problem focused in on *one* software extension for *one* type of plot.
+This issue spans as far in the data analysis ecosystem as visualisation and uncertainty themsevles. 
+The point here is not to say these packages are pointless, these packages have thousands of downloads per week and most of them are on CRAN, which requires a significant contribution to the R ecosystem. 
+Rather, we want to highlight the havoc that a culture of named plots can bring into our software ecosystem. 
 
 Software related chaos aside, you might assume this wealth of choices is, at very least, meeting the needs of the users. This assumption would, once again, be wrong. Despite this wealth of choice, there is still a cry for flexibility among the users of uncertainty visualisation software users. For a system to be effective, it would need to allow for exploration, which would simultaneously allow for uncertainty from multiple different sources, dimensions, and data types [@Hadjimichael2024; @geointerviews; @MacEachren2005]. This implies the real gap in uncertainty visualisation is not new plots or bespoke software, but structure and the flexibility that comes with it. Part of this structure was introduced by @Kay2023 for the `ggdist` extension to `ggplot2`, but the formalisation focused on univariate distributions, with Kay expressing hope for a single coherent uncertainty visualisation framework.
+
+A formalisation of statistical graphics has existed in Grammar of Graphics [@Leland2005; @ggplot2] for decades but uncertainty visualisation remains fragmented from this established framework. 
 
 This single unified framework, along with it's implementation in `ggdibbler` is what will be discussed in the rest of this paper. 
 
