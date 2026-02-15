@@ -129,6 +129,19 @@ Now, a list of examples is helpful, but not exactly sufficient to describe the g
 - z axis is captured when we plot geometries on top of one another - Random vs deterministic position 
 
 # random paragraphs
+The divergence of $V_b$ from $V_a$ highlights an issue we need to remain mindful of. 
+To make sure @thm-cmt always holds, we must ensure that we want to make as few changes to the visual function as possible when redefining them to allow random element inputs. It is also important that any changes to $V$ will maintain the properties of that specific component. That is, if we define a new "distribution statistic" function as $S^* = S \circ S_{dist}$, then $S_{dist}$ and, by extension $S^*$ must also be transformation that map from $R$ to $R$. It may not be immediately obvious, but the source of this divergence is in the statistic, as $S_c \neq S_b$, but the technicalities of how the statistic diverges require some more formalisation. The grammar of graphics is only well defined for deterministic inputs, so allowing for random element inputs will require us to redefine visual functions.
+
+
+These strict definitions of visualisation might make you uncomfortable if you want to have the freedom to do anything you want and still call it a data visualisation.
+While we do not agree with your plight, we can sympathise with it.
+It might put your mind at ease to known that these metric space requirements are actually not all that restrictive.
+Every graphic made using `ggplot2` already fits within the visual statistic definition.
+If, despite this, you still want to be able to make visualisations that do not abide by our metric space rules, we could consider this mathematical formalisation to be the core distinction between statistical graphics and infoviz discussed by @Gelman2013. 
+Statistical graphics must maintain the connection between the data space and the visualisation by requiring $V$ to be a continuous function, and ($\Omega$, $M$) and ($\Psi$, $d$) to be metric spaces, while information visualisations does not. 
+In other words, the space of "visual graphics" remains as large and unchanged, as ever, but not all visual graphics are visual statistics.
+That being said, it is hard to see how divergence from these metric spaces would be for the best, at best they would be difficult to read, and at worse actively mislead viewers.
+
 Now we can rephrase the question posed in our discussion of @fig-dist-example. Let us define the visual function for plots (a), (b), and (c) as $V_a$, $V_b$, $V_c$, respectively. We can then ask, "Given $V_a(x)$ how should $V_a(X)$ behave? Is $V_a(X)=V_b(X)$ or $V_a(X)=V_c(X)$? This is a helpful rephrasing of the question that allows us to be more specific, but it still doesn't give us the answer we are looking for. However, if we combine @def-visualfunc with another statistical theory; continuous mapping theorem, we are able to get the answer we are looking for. 
 
 When deciding how the uncertainty visualisation function *should* behave, we should link this behaviour to the broader goals of uncertainty visualisation. 
