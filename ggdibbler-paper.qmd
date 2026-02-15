@@ -50,8 +50,6 @@ format:
       blinded: false
   jasa-html: default
 fig-valign: bottom
-fig-height: 5
-fig-width: 15
 fig-format: png
 cap-location: bottom
 editor_options: 
@@ -129,7 +127,7 @@ Developing these rules requires a concrete understanding of what an "uncertainty
 Specifically, this means identifying where the uncertainty is coming from and deciding what we should do with it.
 
 ### Statistical inference and exploratory data analysis
-Creating a concrete and well define uncertainty visualisation system has proven difficult due to uncertainty's abstract and omnipresent nature. 
+Creating a concrete and well defined uncertainty visualisation system has proven difficult due to uncertainty's abstract and omnipresent nature. 
 This is made worse by the fact that uncertainty often plays two roles in our analysis; one of noise and one of signal [@Mason2024].
 Uncertainty as a topic of inference in of itself is uncertainty as signal, while the uncertainty that *interferes* with our inference is uncertainty as noise.
 @Mason2024 argues that uncertainty acting as noise is the only uncertainty we should be concerned with, but the conflation of the two approaches creates a lot of confusion in the literature.
@@ -174,38 +172,53 @@ Once we have distributions to feed into our visualisation system, what exactly s
 Lets investigate this question using an example where we visualise a density plot of our data.
 
 Let's say we have a vector, $\underline{x}$, that represents the height of 15 different women. 
-If we feed this vector into a function that converts our data to a density plot, such as `geom_density()` in `ggplot2`, how should it behave? Hopefully this case is obvious, and the output of this function is shown in @fig-dist-example, plot (a). A density curve of our data is estimated, and plot using a line. This is a straightforward, but what happens when our input is a distribution? This can occur if, for example, we have measurement error in the device that is used to record the heights. Now, we have a vector,  $\underline{X}$ of distributions, where each height is normally distributed $X_i \sim N(x_i, \sigma_i)$, where $x_i$ is the recorded value, and $\sigma_i$ is an estimated variance based on the environmental conditions of the measurement. There are two routes we can take when it comes to visualising this estimate. @fig-dist-example, plot (b) is made using `ggdist` and it shows the case where we are interested in the distribution of each individual measurement. On the other hand, plot (c) is made using `ggdibbler` and it still shows the distribution of the entire dataet, *but* carries forward the variation in the density that comes with having distribution inputs.
+If we feed this vector into a density plot function, such as `geom_density()` from `ggplot2`, how should it behave? 
+Hopefully this case is obvious, and the output of this function is shown in @fig-dist-example-1.
+A density curve of our data is estimated, and plot using a line geometry. 
+This is a straightforward example, but what happens when our input is a distribution? 
+This can occur if, for example, the tool used to record the heights has an inherent measurement error.
+Now, we have a vector, $\underline{X}$, of 15 distributions, where $X_i \sim N(x_i, \sigma_i)$, where $x_i$ is the recorded value, and $\sigma_i$ is an estimated variance based on the environmental conditions of the measurement. 
+There are two routes we can take when it comes to visualising this estimate. 
+@fig-dist-example-2 is made using `ggdist` and it shows the case where we are interested in the distribution of each individual measurement. 
+@fig-dist-example-3 is made using `ggdibbler` and it shows the distribution of the entire population, *but* carries forward the variability in the density that comes with having distribution inputs.
 
 ```{r}
 #| label: fig-dist-example
-#| fig-cap: "Three plots that show the alternative interpretations of how a density distribution should be drawn by plotting software when fed a set of distributions. Plot showing how (a) ggplot2 when fed 15 deterministic variables, (b) ggdist when fed 15 distributions, (c) ggdibbler when fed 15 distributions. We can see how the role of uncertainty as noise or signal changes the appearance of the plot "
-
+#| layout-ncol: 3
+#| fig-cap: "Three plots that show the alternative interpretations of how a density distribution should be drawn by plotting software when fed a set of distributions. These plots show the behaviour of (a) ggplot2 when fed 15 deterministic variables, (b) ggdist when fed 15 distributions, (c) ggdibbler when fed 15 distributions. We can see how the role of uncertainty as noise or signal changes the appearance and conclusions of the graphic."
+#| fig-subcap: 
+#|   - "ggplot2"
+#|   - "ggdist"
+#|   - "ggdibbler"
+#| fig-height: 5
+#| out-width: 100%
 set.seed(1)
 density_data <- data.frame(xmean = rnorm(15, 163, 7),
                            xse = rexp(15,0.5)) |>
   mutate(xdist = distributional::dist_normal(xmean, xse))
 
-p0 <- ggplot(data = density_data) +
+ggplot(data = density_data) +
   geom_density(aes(x = xmean)) +
-  xlab("Height") +
-  ggtitle("(a) ggplot2") 
+  xlab("Height") 
 
-p1 <- ggplot(data = density_data) +
+ggplot(data = density_data) +
   stat_slab(aes(xdist = xdist), colour = "black", fill=NA,
             linewidth = 0.5)+
-  xlab("Height") +
-  ggtitle("(b) ggdist")
+  xlab("Height")
 
-p2 <- ggplot(data = density_data) + 
+ggplot(data = density_data) + 
   geom_density_sample(aes(x=xdist), times=100, linewidth=0.1) +
-  xlab("Height") +
-  ggtitle("(c) ggdibbler")
-
-p0 + p1 + p2
+  xlab("Height") 
 ```
 
-The distinction between the two approaches presented in @fig-dist-example is the same signal, noise paradigm presented by @Mason2024. Uncertainty is visualised as signal in plot (b) as we are interested in the shape of the distribution itself, but it is visualised as noise in plot (c) as the uncertainty is not of interest in of itself, but rather, only included to see how it would *change our conclusions about plot (a)*. Which plot is the "correct" plot? Well, there isn't exactly an answer to this question, as it depends on the goals of our analysis and what we are looking to find, but there is *is* a correct answer to a slightly related question. If you want to know "which plot is the output of `geom_density` when it is fed a distribution, $\underline{X}$,  input" the answer is, definitively, plot (c). That is the uncertain version of plot (a). Some of you might be surprised by this, but the reasoning is rooted in strong statistical foundations, we just need to extend a few statistical concepts to the context of visualisation for it to make sense. 
-
+The distinction between the two approaches presented in @fig-dist-example is the same signal, noise paradigm presented by @Mason2024. 
+In @fig-dist-example-2 as we are interested in the shape of the distribution in of itself, so we are visualising the uncertainty as signal.
+In @fig-dist-example-3 we are not interested in the uncertainty in of itself, but rather, we only included it to see how it would change the conclusions from @fig-dist-example-1. 
+Given these two approaches, which plot is the "correct" plot? 
+Well, there isn't exactly an answer to this question, as it depends on the goals of our analysis and what we are looking to infer from making the plot.
+There is, however, a correct answer to a related question. 
+If you want to know: "Which plot is the correct behaviour of `geom_density` with the distributional input, $\underline{X}$?" then the answer is, definitively, @fig-dist-example-3. 
+The reasoning is rooted in strong statistical foundations, we just need to expand the concepts to visual statistics.
 
 ## Visual Statistics
 When deciding how the uncertainty visualisation function *should* behave, we should look to make sure it always fulfils the broader purpose of the field. This purpose was discussed at length by @Mason2024 who concluded that the goal of uncertainty visualisation was to perform signal suppression. That is, we include the uncertainty as "noise" in such a way that the strength of the visual "signal" is directly proportional to the certainty of our conclusions. This realistically translates to a desire for visualisations to maintain the statistical properties of the underlying data. To translate this to statistics language, it is a request that our visualisations obey continuous mapping theorem. To achieve *this* we just need to be able to represent out visualisations as a continuous function from one metric space to another. 

@@ -130,10 +130,10 @@
 \floatname{codelisting}{Listing}
 \newcommand*\listoflistings{\listof{codelisting}{List of Listings}}
 \usepackage{amsthm}
-\theoremstyle{definition}
-\newtheorem{definition}{Definition}[section]
 \theoremstyle{plain}
 \newtheorem{theorem}{Theorem}[section]
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
 \theoremstyle{remark}
 \AtBeginDocument{\renewcommand*{\proofname}{Proof}}
 \newtheorem*{remark}{Remark}
@@ -270,21 +270,20 @@ paper.
 \section{What is uncertainty
 visualisation?}\label{what-is-uncertainty-visualisation}
 
-Flexibility is a natural consequence of a well formalised solution. By
-establishing a set of rules that always work we save ourselves from
-having to design bespoke software for every single individual case.
-Developing these rules requires a concrete understanding of what an
-``uncertainty visualisation'' actually is. Specifically, this means
-identifying where the uncertainty is coming from and deciding what we
-should do with it.
+Flexibility is a natural consequence of formalisation. By establishing a
+set of rules that always work we save ourselves from having to design
+bespoke software for every single individual case. Developing these
+rules requires a concrete understanding of what an ``uncertainty
+visualisation'' actually is. Specifically, this means identifying where
+the uncertainty is coming from and deciding what we should do with it.
 
 \subsection{Statistical inference and exploratory data
 analysis}\label{statistical-inference-and-exploratory-data-analysis}
 
-Creating a concrete and well define uncertainty visualisation system has
-proven difficult due to uncertainty's abstract and omnipresent nature.
-This is made worse by the fact that uncertainty often plays two roles in
-our analysis; one of noise and one of signal \citep{Mason2024}.
+Creating a concrete and well defined uncertainty visualisation system
+has proven difficult due to uncertainty's abstract and omnipresent
+nature. This is made worse by the fact that uncertainty often plays two
+roles in our analysis; one of noise and one of signal \citep{Mason2024}.
 Uncertainty as a topic of inference in of itself is uncertainty as
 signal, while the uncertainty that \emph{interferes} with our inference
 is uncertainty as noise. \citet{Mason2024} argues that uncertainty
@@ -347,21 +346,21 @@ hardly new territory. \citet{Kay2023} originally suggested thinking
 about uncertainty visualisations with distribution inputs when
 developing \texttt{ggdist}. He proposed a distribution input to replace
 the commonly used mean and standard deviation as the later requires us
-to assume our a Gaussian distribution.\\
-We would even take this point a step further and assert that a
-distribution is sufficient to characterise \emph{any} uncertainty, no
-matter how intangible it is. This is in contrast to the assertions made
-by some authors, who believe abstract notions of uncertainty, such as
-credibility \citep{Thomson2005}; forecaster confidence
-\citep{Padilla2021}; or uncertainty about uncertainty
-\citep{Hadjimichael2024} are too complex to be quantified. This is
-simply untrue, as abstract concepts such as human belief are regularly
-quantified by Bayesians and hierarchical models are often used for
-uncertainty about uncertainty. As a matter of fact, since uncertainty is
-always a by-product of statistical inference, it should always be
-possible to quantify it using a distribution, with the only distinction
-between ``quantified'' and ``unquantified'' being an inferential
-statistic and willingness to quantify the uncertainty \citep{Mason2024}.
+to assume our a Gaussian distribution. We would even take this point a
+step further and assert that a distribution is sufficient to
+characterise \emph{any} uncertainty, no matter how intangible it is.
+This is in contrast to the assertions made by some authors, who believe
+abstract notions of uncertainty, such as credibility
+\citep{Thomson2005}; forecaster confidence \citep{Padilla2021}; or
+uncertainty about uncertainty \citep{Hadjimichael2024} are too complex
+to be quantified. This is simply untrue, as abstract concepts such as
+human belief are regularly quantified by Bayesians and hierarchical
+models are often used for uncertainty about uncertainty. As a matter of
+fact, since uncertainty is always a by-product of statistical inference,
+it should always be possible to quantify it using a distribution, with
+the only distinction between ``quantified'' and ``unquantified'' being
+an inferential statistic and willingness to quantify the uncertainty
+\citep{Mason2024}.
 
 Quantifying uncertainty and representing it in the data is fundamentally
 part of the data manipulation stage of our analysis. Therefore,
@@ -387,38 +386,68 @@ this question using an example where we visualise a density plot of our
 data.
 
 Let's say we have a vector, \(\underline{x}\), that represents the
-height of 15 different women. If we feed this vector into a function
-that converts our data to a density plot, such as
-\texttt{geom\_density()} in \texttt{ggplot2}, how should it behave?
-Hopefully this case is obvious, and the output of this function is shown
-in Figure~\ref{fig-dist-example}, plot (a). A density curve of our data
-is estimated, and plot using a line. This is a straightforward, but what
-happens when our input is a distribution? This can occur if, for
-example, we have measurement error in the device that is used to record
-the heights. Now, we have a vector, \(\underline{X}\) of distributions,
-where each height is normally distributed \(X_i \sim N(x_i, \sigma_i)\),
-where \(x_i\) is the recorded value, and \(\sigma_i\) is an estimated
-variance based on the environmental conditions of the measurement. There
-are two routes we can take when it comes to visualising this estimate.
-Figure~\ref{fig-dist-example}, plot (b) is made using \texttt{ggdist}
-and it shows the case where we are interested in the distribution of
-each individual measurement. On the other hand, plot (c) is made using
-\texttt{ggdibbler} and it still shows the distribution of the entire
-dataet, \emph{but} carries forward the variation in the density that
-comes with having distribution inputs.
+height of 15 different women. If we feed this vector into a density plot
+function, such as \texttt{geom\_density()} from \texttt{ggplot2}, how
+should it behave? Hopefully this case is obvious, and the output of this
+function is shown in Figure~\ref{fig-dist-example-1}. A density curve of
+our data is estimated, and plot using a line geometry. This is a
+straightforward example, but what happens when our input is a
+distribution? This can occur if, for example, the tool used to record
+the heights has an inherent measurement error. Now, we have a vector,
+\(\underline{X}\), of 15 distributions, where
+\(X_i \sim N(x_i, \sigma_i)\), where \(x_i\) is the recorded value, and
+\(\sigma_i\) is an estimated variance based on the environmental
+conditions of the measurement. There are two routes we can take when it
+comes to visualising this estimate. Figure~\ref{fig-dist-example-2} is
+made using \texttt{ggdist} and it shows the case where we are interested
+in the distribution of each individual measurement.
+Figure~\ref{fig-dist-example-3} is made using \texttt{ggdibbler} and it
+shows the distribution of the entire population, \emph{but} carries
+forward the variability in the density that comes with having
+distribution inputs.
 
 \begin{figure}
 
+\begin{minipage}{0.33\linewidth}
+
 \centering{
 
-\includegraphics{ggdibbler-paper_files/figure-pdf/fig-dist-example-1.png}
+\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-dist-example-1.png}
 
 }
 
+\subcaption{\label{fig-dist-example-1}ggplot2}
+
+\end{minipage}%
+%
+\begin{minipage}{0.33\linewidth}
+
+\centering{
+
+\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-dist-example-2.png}
+
+}
+
+\subcaption{\label{fig-dist-example-2}ggdist}
+
+\end{minipage}%
+%
+\begin{minipage}{0.33\linewidth}
+
+\centering{
+
+\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-dist-example-3.png}
+
+}
+
+\subcaption{\label{fig-dist-example-3}ggdibbler}
+
+\end{minipage}%
+
 \caption{\label{fig-dist-example}Three plots that show the alternative
 interpretations of how a density distribution should be drawn by
-plotting software when fed a set of distributions. Plot showing how (a)
-ggplot2 when fed 15 deterministic variables, (b) ggdist when fed 15
+plotting software when fed a set of distributions. Plot the behaviour of
+(a) ggplot2 when fed 15 deterministic variables, (b) ggdist when fed 15
 distributions, (c) ggdibbler when fed 15 distributions. We can see how
 the role of uncertainty as noise or signal changes the appearance of the
 plot}
@@ -427,21 +456,21 @@ plot}
 
 The distinction between the two approaches presented in
 Figure~\ref{fig-dist-example} is the same signal, noise paradigm
-presented by \citet{Mason2024}. Uncertainty is visualised as signal in
-plot (b) as we are interested in the shape of the distribution itself,
-but it is visualised as noise in plot (c) as the uncertainty is not of
-interest in of itself, but rather, only included to see how it would
-\emph{change our conclusions about plot (a)}. Which plot is the
-``correct'' plot? Well, there isn't exactly an answer to this question,
-as it depends on the goals of our analysis and what we are looking to
-find, but there is \emph{is} a correct answer to a slightly related
-question. If you want to know ``which plot is the output of
-\texttt{geom\_density} when it is fed a distribution, \(\underline{X}\),
-input'' the answer is, definitively, plot (c). That is the uncertain
-version of plot (a). Some of you might be surprised by this, but the
-reasoning is rooted in strong statistical foundations, we just need to
-extend a few statistical concepts to the context of visualisation for it
-to make sense.
+presented by \citet{Mason2024}. In Figure~\ref{fig-dist-example-2} as we
+are interested in the shape of the distribution in of itself, so we are
+visualising the uncertainty as signal. In
+Figure~\ref{fig-dist-example-3} we are not interested in the uncertainty
+in of itself, but rather, we only included it to see how it would change
+the conclusions from Figure~\ref{fig-dist-example-1}. Given these two
+approaches, which plot is the ``correct'' plot? Well, there isn't
+exactly an answer to this question, as it depends on the goals of our
+analysis and what we are looking to infer from making the plot. There
+is, however, a correct answer to a related question. If you want to
+know: ``Which plot is the correct behaviour of \texttt{geom\_density}
+with the distributional input, \(\underline{X}\)?'' then the answer is,
+definitively, Figure~\ref{fig-dist-example-3}. The reasoning is rooted
+in strong statistical foundations, we just need to expand the concepts
+to visual statistics.
 
 \section{Visual Statistics}\label{visual-statistics}
 
