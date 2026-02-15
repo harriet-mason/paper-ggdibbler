@@ -130,8 +130,15 @@ Now, a list of examples is helpful, but not exactly sufficient to describe the g
 
 # random paragraphs
 
-
-
+However, the issue with alternative characterisations goes deeper than just a loss of information, it seems that alternative representations warp the way we perceive of uncertainty. 
+In the field of uncertainty visualisation, we have a problem of the map becoming the territory.
+The conceptual issues from viewing uncertainty through the lens of a mean and standard error pop up frequently in the literature. 
+For example, @Hofman2020 compared interpretation of prediction intervals and confidence intervals around a mean, two intervals that represent fundamentally different distributions. 
+While the authors were aware that the two visualisations were not equivalent, this comparison only makes sense to begin with if you view uncertainty through the lens of "estimate and error". 
+In a distribution framework, we would view the confidence interval and prediction interval as completely different objects, products of completely different inferences. 
+Even statisticans frequently mix up confidence and prediction intervals as noted by @distributional.
+Therefore representing uncertainty as distributions is not only about visualising uncertainty, but rather represented a necessary mental shift the in the field. 
+To avoid this problem, uncertain data needs to be perceived and stored as single units. 
 
 
 We can see the full process of this sampling and grouping procedure illustrated in our bar chart example in @fig-stat. 
