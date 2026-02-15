@@ -129,6 +129,19 @@ Now, a list of examples is helpful, but not exactly sufficient to describe the g
 - z axis is captured when we plot geometries on top of one another - Random vs deterministic position 
 
 # random paragraphs
+Now we can rephrase the question posed in our discussion of @fig-dist-example. Let us define the visual function for plots (a), (b), and (c) as $V_a$, $V_b$, $V_c$, respectively. We can then ask, "Given $V_a(x)$ how should $V_a(X)$ behave? Is $V_a(X)=V_b(X)$ or $V_a(X)=V_c(X)$? This is a helpful rephrasing of the question that allows us to be more specific, but it still doesn't give us the answer we are looking for. However, if we combine @def-visualfunc with another statistical theory; continuous mapping theorem, we are able to get the answer we are looking for. 
+
+When deciding how the uncertainty visualisation function *should* behave, we should link this behaviour to the broader goals of uncertainty visualisation. 
+These goals were discussed at length by @Mason2024 who concluded that the goal of uncertainty visualisation is to perform signal suppression. 
+That is, we should include the uncertainty as "noise" in such a way that the strength of the visual "signal" is directly proportional to the certainty of our conclusions. 
+This realistically translates to a desire for visualisations to maintain the statistical properties of the underlying data. 
+To translate this to statistics language, it is a request that our visualisations maintain the feeling of continuity, or in other words, that the visualisation process maintains continuous mapping theorem.
+The feeling of continuity is the idea that a small change in our input should result in a small change in our output, a feeling that is illustrated by @fig-continuity.
+In this plot, we have visualised a set of five distributions as a scatter plot, where @fig-continuity-1 and @fig-continuity-2 show the point estimate, while @fig-continuity-3 and @fig-continuity-4 show the distribution as a random sample of 300 points.
+Dataset 1 from @fig-continuity-1 and @fig-continuity-3 is identical to dataset 2 from @fig-continuity-2 and @fig-continuity-4, except the linear trend in the point estimates is flipped.
+This change in linear trend is incredibly small relative to the variance of the random variables we fed in to the visual function, so it should not result in such a drastic change in the visual appearance of our data, and a complete reversal in the information conveyed by our plot.
+Or, as @Mason2024 would phrase it, we want the relatively small signal to be suppressed by the overwhelming variance in the estimates.
+The idea that small changes to the input should result in small changes to the output is the essence of continuity, and to translate this idea to visualisations we need to represent our visualisations as a continuous function from one metric space to another. 
 
 However, the issue with alternative characterisations goes deeper than just a loss of information, it seems that alternative representations warp the way we perceive of uncertainty. 
 In the field of uncertainty visualisation, we have a problem of the map becoming the territory.
