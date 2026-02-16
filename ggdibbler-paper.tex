@@ -130,10 +130,10 @@
 \floatname{codelisting}{Listing}
 \newcommand*\listoflistings{\listof{codelisting}{List of Listings}}
 \usepackage{amsthm}
-\theoremstyle{definition}
-\newtheorem{definition}{Definition}[section]
 \theoremstyle{plain}
 \newtheorem{theorem}{Theorem}[section]
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
 \theoremstyle{remark}
 \AtBeginDocument{\renewcommand*{\proofname}{Proof}}
 \newtheorem*{remark}{Remark}
@@ -267,9 +267,10 @@ With this wealth of choices in plots and software, it would be
 reasonable to assume that the field is meeting the needs of it's users,
 albeit in a messy roundabout way. This assumption would, also, be wrong.
 Despite this wealth of choice, there is a cry for flexibility among the
-users of uncertainty visualisation software. A useful uncertainty
-visualisation system should allow for exploration with uncertain data
-from multiple different sources, dimensions, and data types
+users of uncertainty visualisation software, dating back more than 30
+years \citep{MacEachren1992}. A useful uncertainty visualisation system
+should allow for exploration with uncertain data from multiple different
+sources, dimensions, and data types
 \citep{Hadjimichael2024, geointerviews, MacEachren2005}, a flexibility
 that all current implementations fail to provide.
 
@@ -1491,62 +1492,97 @@ V = A \circ O \circ G^* \circ S^* \circ M^*
 This may feel rather anticlimactic, but this visual function is the same
 function that was used to make every single uncertainty visualisation in
 this paper, along with an uncertainty visualisation version of any
-graphic you have ever made in your life. Requests for an uncertainty
-visualisation system that can perform EDA date back further than 30
-years \citep{MacEachren1992}, and with this function, it is now just as
-easy as EDA with any other data.
+graphic you have ever made in your life.
 
 \section{Emergent Aesthetics}\label{emergent-aesthetics}
 
 Some may read the previous sections and be amazed by the power formalism
-through mathematics can bring to visualisation, others may be upset by
-what they perceive as an exercise in mathematical pedantry. After all,
-what do mathematical definitions have to do with the pursuit of beauty
-in visualisation? In this final section, we will explain how the rules
-of visual statistics is not mathematical pedantry, but rather a
-requirement to avoid creating a graphics that are misleading, or
-downright wrong.
+through mathematics can bring, others may we annoyed by what they
+percieve as mathematical pedantry. If you fall into the later category
+this part of the paper is for you. In this final section, we will
+explain how the rules of visual statistics is \emph{not} mathematical
+pedantry, but rather a requirement, as it ensures we do not create
+graphics that are misleading, or downright wrong.
 
-Despite only using samples to depict uncertainty this paper, as well as
-the \texttt{ggdibbler} documentation are littered with plots that appear
-to have mapped uncertainty to aesthetics that are intuitively used to
-represent uncertainty. Blur, fuzziness, colour lightness, and shape/size
+Despite only using samples to depict uncertainty the \texttt{ggdibbler}
+documentation (along with this paper) is littered with plots that appear
+to be using the explicit mappings that are commonly associated with
+uncertainty. Blur, fuzziness, colour lightness, and shape/size
 frequently appear despite never being controlled through the aesthetics.
 We call these aesthetics ``emergent'' aesthetics, as they can be
 generated through the combination of other mappings and variation in our
 data, while other aesthetics are primary aesthetics and will only appear
-in our plot if directly mapped. An example of the emergent aesthetics is
-shown in Figure~\ref{fig-fuzzy-blur}, which depicts two examples from
-the \texttt{ggdibbler} documentation. In this plot we can see that blur
-and fuzziness seem to have an unexpected distinction. Both blur and
+in our plot if directly mapped. For example, colour hue is a primary
+aesthetic as we cannot combine black and white pixels in such a way that
+we create the colour red, but colour value is an emergent aesthetic
+because we \emph{can} use black and white dots to create a greyscale
+image. This is how \texttt{ggdibbler} visualises uncertainty.
+
+An example of emergent aesthetics is shown in
+Figure~\ref{fig-fuzzy-blur}, which depicts two examples from the
+\texttt{ggdibbler} documentation. In this plot we can see that blur and
+fuzziness seem to have an unexpected distinction. Both blur and
 fuzziness use a transparent position adjustment but blur is created
 through uncertainty in position, while fuzziness is created through
-uncertainty in size.
-
-\begin{figure}
-
-\centering{
-
-\includegraphics{ggdibbler-paper_files/figure-pdf/fig-fuzzy-blur-1.png}
-
-}
-
-\caption{\label{fig-fuzzy-blur}fuzzy-blur}
-
-\end{figure}%
-
-The emerging aesthetics is also what allows the sampling methods
-implemented in \texttt{ggdibbler} to translate to a visual notion of
-uncertainty. Because the emergent aesthetics do not seem to interfere
-with each other we can convey multiple types of uncertainty at once.
-Blur makes it more difficult to read the position but does not affect
-our ability to read the size, and vice versa for fuzziness. The
+uncertainty in size. Because the emergent aesthetics do not seem to
+interfere with each other we can convey multiple types of uncertainty at
+once. Blur makes it more difficult to read the position but does not
+affect our ability to read the size, and vice versa for fuzziness. The
 inability to convey multiple types of uncertainty is the most common
 difficulty faced by uncertainty visualisation approaches
 \citep{geointerviews, Hadjimichael2024, MacEachren2005}. Utilising
 emergent aesthetics allows us to add multiple types of uncertainty and
 ensure that any signal suppression in the plot is directly tied to a
 specific source of uncertainty.
+
+\begin{figure}
+
+\begin{minipage}{0.33\linewidth}
+
+\centering{
+
+\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-fuzzy-blur-1.png}
+
+}
+
+\subcaption{\label{fig-fuzzy-blur-1}Fuzziness in ggdibbler}
+
+\end{minipage}%
+%
+\begin{minipage}{0.33\linewidth}
+
+\centering{
+
+\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-fuzzy-blur-2.png}
+
+}
+
+\subcaption{\label{fig-fuzzy-blur-2}Blur in ggdibbler}
+
+\end{minipage}%
+%
+\begin{minipage}{0.33\linewidth}
+
+\centering{
+
+\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-fuzzy-blur-3.png}
+
+}
+
+\subcaption{\label{fig-fuzzy-blur-3}Blur in ggdist}
+
+\end{minipage}%
+
+\caption{\label{fig-fuzzy-blur}Two examples from the ggdibbler
+documentation, and one example from the ggdist documentation to
+illustrate the difference in the top-down versus emergent aesthetic
+approach. The blur and fuzziness emerge from the ggdibbler plots due to
+the sampling procedues, while the blur in ggdist is added manually as a
+top down aesthetic. We can see that the `cliff' effect in the ggdist
+plot is not visible in the blurred ggdibbler plot, because it would
+impossible to generate that appearance from the underlying data.}
+
+\end{figure}%
 
 The aesthetic value of resampling may seem obvious to a viewer
 unfamiliar with the field of uncertainty visualisation but emergent
@@ -1558,10 +1594,10 @@ implicit assumption that uncertainty visualisation always involved
 measuring variance, and then explicitly mapping that variance to an
 aesthetic. The same sentiments were expressed by \citet{Leland2005}.
 Even \citet{Kay2023}, an advocate of resampling approaches within the
-field, suggested making a ``fuzzygram'', where the blurr in a bar chart
+field, suggested making a ``fuzzygram'', where the blur in a bar chart
 is manually controlled to ``look'' like sampling with a transparent bar
-chart without actually performing resampling. The reasoning might be due
-to the computational cost, but there is very little justification
+chart without actually performing the sampling. The reasoning might be
+due to the computational cost, but there is very little justification
 provided as to why we don't just generate the plots through resampling
 rather than trying to mimic the look.
 
@@ -1573,13 +1609,15 @@ distinction that would appear with no additional coding by us for
 \texttt{ggdibbler}. If the plots in Figure~\ref{fig-fuzzy-blur} were
 instead mapped using discrete distributions, we would get a staircase or
 jolted appearance, rather than the blur or fuzziness we get from
-continuous variables. Another risk of the top down approaches is that
-authors often make ``nonsense'' visualisations where the visual encoding
-of an aesthetic becomes disconnected from the data. We can see this
-aesthetic problem in the final plot Figure~\ref{fig-fuzzy-blur}, that
-depicts a \texttt{ggdist} plot with a blur applied using the standard
-error. If we make a \texttt{ggdibbler} variation of a \texttt{ggdist}
-plot it would look like the blury \texttt{ggdibbler} plot in
+continuous variables.
+
+Another risk of the top down approaches is that authors often make
+``nonsense'' visualisations where the visual encoding of an aesthetic
+becomes disconnected from the data. We can see this aesthetic problem in
+the final plot Figure~\ref{fig-fuzzy-blur}, that depicts a
+\texttt{ggdist} plot with a blur applied using the standard error.\\
+If we make a \texttt{ggdibbler} variation of a \texttt{ggdist} plot it
+would look like the blury \texttt{ggdibbler} plot in
 Figure~\ref{fig-fuzzy-blur}, however, the \texttt{ggdist} plot looks
 slightly different, the \texttt{ggdist} plot has blur on the individual
 dots rather than on the whole column. Since dots must be stack on top of
@@ -1597,57 +1635,64 @@ seem to be the ``natural'' interpretation that readers jump to when
 viewing these plots. For example, \citet{Boukhelifa2012} found that
 ``sketchiness'' when displayed on a map was attributed to uncertainty in
 spatial location, which they saw as a flaw in the use of sketchiness on
-a map. If you were to make the same graphic with emergent aesthetics,
-the possible way for ``sketchiness'' to appear is through uncertainty in
-\emph{the either the longitude or latitude of the spatial location}.
-Another common finding is that size is a good mapping that is
-intuitively connected to uncertainty
-\citep{geointerviews, Maceachren2012}. Size can appear as an emergent
-aesthetic in a map when we have uncertainty in \emph{both the longitude
-and latitude of the spatial location}. We can actually see what this
-would look like as Figure~\ref{fig-correct-times} as each distribution
-takes on the shape and size of the mapped distribution. In that sense,
-larger shapes are, in fact, more uncertain. Similar findings can be
-found time and time again in the visualisation literature, indicating
-that approaches that go against the emergent aesthetic principles are
-likely to be met with confusion and misinterpretation by users.
+a map. This is particularly interesting because if we were making the
+same graphic with emergent aesthetics, the only possible way for
+``sketchiness'' to appear is through uncertainty in \emph{the either the
+longitude or latitude of the spatial location}. Another common finding
+is that size is a good mapping that is intuitively connected to
+uncertainty \citep{geointerviews, Maceachren2012}. Size can appear as an
+emergent aesthetic in a map when we have uncertainty in \emph{both the
+longitude and latitude of the spatial location}. We can actually see a
+variation of this in Figure~\ref{fig-correct-times} as each distribution
+takes on the shape and size of the underlying random variable. In that
+sense, larger and lighter shapes are, in fact, more uncertain they are.
+Similar findings can be found time and time again in the visualisation
+literature, indicating that approaches that go against the emergent
+aesthetic principles are likely to be met with confusion and
+misinterpretation by users.
 
 \section{Conclusions and future
 research}\label{conclusions-and-future-research}
 
-This paper set out to formalise uncertainty visualisation and better
-understand how we should design uncertainty visualisations so that they
-align with their overarching goal of acting as a visual hypothesis test.
+This paper set out to formalise uncertainty visualisation to better
+understand how we can design a flexible uncertainty visualisation system
+that aligns with the goals of signal suppression. The value of this
+formalisation is not only in the power of a truly flexible system, but
+also in the mathematical foundation itself that ensures the connection
+between data and visual aesthetic is always maintained.
 
 By defining the visual function, we were able to leverage the concept of
 a continuity to evaluate the behaviour of visual statistics, but this
 implies a wealth of other statistical concepts we could translate to
-statistical graphics. We should properly establish visual
-differentiability as a metric on \(\Psi\) and use it to investigate
-other concepts like bias/variance trade off, statistical significance,
-and other convergence properties. On the topic of convergent graphics,
-it would be interesting to find out if all plots with the same limiting
-visual statistic have some underlying computation in common. This
-curiosity is quite similar to the question of visual uniqueness posed by
-\citet{ggplot2}. When looking into interactive visualisations
-\citet{Bartonicek2025} also found underlying links between the
-mathematical functions we plot and their visual representations, so we
-wonder if there is a more ``fundamental'' version of the grammar of
-graphics that can make this link more explicit. In mathematics, all
-functions can essentially be broken down into a basic increment function
-(something akin to stacking in graphics) so we do wonder if a similar
-principle can be applied to plots.
+statistical graphics. We should proof the visual differentiability
+metric \(d\) is a metric on \(\Psi\) and use it to investigate other
+concepts like bias/variance trade off, statistical significance, and
+other convergence properties. In this vein, we should also identify the
+minimum level of variance in a plot that is required for visual
+convergence, a concept that is related to the concept of ``just
+noticeable differences'' in the perception community. On the topic of
+convergent graphics, it would be interesting to find out if all plots
+with the same limiting visual statistic have some underlying computation
+in common. This curiosity is quite similar to the question of visual
+uniqueness posed by \citet{ggplot2}. When looking into interactive
+visualisations \citet{Bartonicek2025} also found underlying links
+between the mathematical functions we plot and their visual
+representations, so we wonder if there is a more ``fundamental'' version
+of the grammar of graphics that can make this link more explicit. In
+mathematics, all functions can essentially be broken down into a basic
+increment function (something akin to stacking in graphics) so we do
+wonder if a similar principle can be applied to plots.
 
 The motivation for a more fundamental building blocks of statistical
 graphics can also be found in our discussion on emergent aesthetics. The
 emergent aesthetics blur the line between the statistics and geometric
-stages of plot building, asking the question when we should explicitly
-map a statistic, versus when we should allow it to emerge through the
-visualisation process. To solve this problem, we would need to start out
-by untangling which aesthetics are primary aesthetics, and which
-aesthetics are emergent aesthetics. We would also need to understand the
-conditions under which each of these aesthetics arise and the position
-adjustments that lead to them.
+stages of plot building, begging the question ``Should we explicitly map
+a statistic, or allow it to emerge through the visualisation process?''.
+To solve this problem, we would need to start out by untangling which
+aesthetics are primary aesthetics, and which aesthetics are emergent
+aesthetics. We would also need to understand the conditions under which
+each of these aesthetics arise and the position adjustments that lead to
+them.
 
 Position adjustments have historically been an afterthought when
 building graphics, but this work, alongside the work of
@@ -1657,10 +1702,7 @@ visualisation literature has historically implied. We discussed how
 text/shape work well with alpha, and dodging/subdividing is good for
 colour, but this is just anecdotal observation. A more formal theory on
 how position adjustments change our ability to read a plot is much
-needed. In this vein, we should also identify the minimum level of
-variance in a plot that is required for visual convergence, a concept
-that is related to the concept of ``just noticeable differences'' in the
-perception community.
+needed.
 
 Finally, the \texttt{ggdibbler} software always has room for
 improvement. Currently the software only accepts individual
@@ -1668,19 +1710,11 @@ distributions and, if multiple distributions are passed, they are
 assumed to be independent. The \texttt{distributional} software allows
 for joint distributions, which are functionally a random matrix
 collapsed into a vector. Expanding \texttt{ggdibbler} to accept these
-joint distributions is a natural extension. Additionally,
-\texttt{ggdibbler} does not work with \texttt{ggplot2} extensions due to
-the way the software is implemented. We plan to extend the package to
-make this possible, but it is not currently available in the package. A
-full list of the planned changes is available with the source code in
-the \texttt{ggdibbler} github issues.
-
-All in all, this paper illustrates the value of formalising uncertainty
-visualisation in a functional framework. The value of this formalisation
-is not only in providing better understanding of our graphics, but it
-also gives us the power of a truly flexible system, and generates
-graphics that haven a strong link to the underlying data, making the
-plots easy for viewers to interpret.
+joint distributions is a natural extension for the software.
+Additionally, \texttt{ggdibbler} does not work with \texttt{ggplot2}
+extensions due to the way the software is implemented. We plan to extend
+the package to make this possible. A full list of the planned changes is
+available with the source code in the \texttt{ggdibbler} github issues.
 
 \section{Acknowledgements {[}-{]}}\label{acknowledgements--}
 
