@@ -130,10 +130,10 @@
 \floatname{codelisting}{Listing}
 \newcommand*\listoflistings{\listof{codelisting}{List of Listings}}
 \usepackage{amsthm}
-\theoremstyle{plain}
-\newtheorem{theorem}{Theorem}[section]
 \theoremstyle{definition}
 \newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
 \theoremstyle{remark}
 \AtBeginDocument{\renewcommand*{\proofname}{Proof}}
 \newtheorem*{remark}{Remark}
@@ -375,7 +375,9 @@ users have already quantified the uncertainty as distributions before
 attempting to visualise it and simply design a system that allows for
 \texttt{distributional} inputs. If readers are looking for help on how
 to do this, you may be better off reading \citet{Mason2024} as that will
-not be the focus of this work.
+not be the focus of this work. Instead, we will discuss how to redesign
+data visualisation such that we can pass a random matrix just as easily
+as we can pass our deterministic data frame.
 
 \subsection{The signal and noise
 dichotomy}\label{the-signal-and-noise-dichotomy}
@@ -670,122 +672,110 @@ function.
 \section{\texorpdfstring{Infastructure of
 \texttt{ggdibbler}}{Infastructure of ggdibbler}}\label{infastructure-of-ggdibbler}
 
+In going through the changes we will make to \(V\), we will also discuss
+the implementation of these changes in \texttt{ggdibbler}. Ultimately we
+should end up with a deterministic version of \(V\), implemented in
+\texttt{ggplot2}, and a random version of \(V\), \(V^*\), that is
+implemented in \texttt{ggdibbler}. We will also explain how we tried to
+implicitly convey this relationship using sensible software syntax.
+
 \subsection{Object-oriented uncertainty
 visualisation}\label{object-oriented-uncertainty-visualisation}
 
-The formalisation of uncertainty visualisations might be screaming
-``object-oriented programming (OOP)'' to anyone who is familiar with the
-concept. For the uninitiated, OOP is a programming paradigm that links
-classes and functions together and sees them as a single ``object''. The
-main reason to use OOP is polymorphisms, which allow us to use the same
-function on different types on inputs \citep{Wickham2019}. For example,
-this paradigm would allow us to create a \texttt{draw} function can
-accept a \texttt{Point} or \texttt{line} object and draw each one,
-without needing object specific information from the user. This is
-useful as it can hide unnecessary complexity (and room for error) from
-the user.
-
-The OOP approach is the natural way to implement uncertainty
-visualisation as we have already established, the function, \(V\) is the
-same function and should be perceived as the same function due to
-continuous mapping theorem.
-
+Any readers who are familiar with programming paradigms would look at
+Definition~\ref{def-vfunc} and Theorem~\ref{thm-cmt} and immediate think
+of object-oriented programming (OOP). For the uninitiated, OOP is a
+software philosophy that links classes and functions together and views
+them as a single ``object''. The main reason to use OOP is
+polymorphisms, which allow us to apply the same function to different
+classes of input \citep{Wickham2019}. For example, this paradigm would
+allow us to create a \texttt{draw} function that accepts both
+\texttt{polygons} and \texttt{lines}, drawing either one without any
+special input from the user. If you have ever used \texttt{geom\_sf}
+from \texttt{ggplot2} you have used this kind of system, as you can
+indiscriminately pass points, lines, and polygons to the function. OOP
+is the logical approach for uncertainty visualisation, as we want to
+convey that \(V\) is the same function regardless of the input type.
 From the perspective of the user, the function should be the same
-whether we input \(\underline{x}\) or \(\underline{X}\). The
-object-oriented approach was also the ideal interface envisioned by
-\citet{Leland2005} when describing the Grammar of Graphics, as he
-asserted that the most flexible systems makes no assumptions about our
-data's underlying structure, but rather react to the passed in objects
-to determine the initial mapping. Some of this OOP carries through to
-\texttt{ggplot2}, where categorical, continuous, discrete, or time
-variables each use a different scale function to make sure they are
-mapped correctly \citep{ggplot2}. However, a scale function alone will
-be insufficient for our implementation.
+whether we input \(\textbf{X}\) or \(X\).
+
+Not only is OOP theoretically consistent with our goals, but it is also
+the most practical approach. Using OOP allows us to hide unnecessary
+complexity, which is particularly helpful for uncertainty visualisation,
+as the abstract nature of uncertainty causes it to be quite error prone.
+This approach will also make it easier to perform EDA, as the most
+flexible programming systems make no assumptions about our data,
+instead, they react to the objects input by the user to determine the
+initial mapping \citep{Leland2005}. This principle is already carried
+through in \texttt{ggplot2}, where plots automatically adapt to
+categorical, continuous, discrete, or date-time inputs by having an OOP
+scale, \(M\). While it would be nice to implement \texttt{ggdibbler} as
+a scale, a proper uncertainty visualisation system requires more
+intensive changes to \(V\).
 
 The implicit relationship between \texttt{ggdibbler} and
-\texttt{ggplot2} code is maintained with the syntax of the code.
-Ideally, we would simply create distribution variations of the
-\texttt{ggplot2} code, so users could pass distributions to
-\texttt{ggplot2} without any concern for \texttt{ggdibbler} specific
-syntax. That is, \texttt{geom\_density(aes(x\ =\ X))} would be the
-\texttt{ggdibbler} variation of \texttt{geom\_density(aes(x\ =\ x))}
-from \texttt{ggplot2}. Unfortunately, we cannot implement this system as
-ggplot2 is not designed to allow for object orientated design that needs
-to alter functions beyond the scale, \(M\), function. Instead, we opted
-for as minimal of an adjustment as possible with a \texttt{*\_sample}
-suffix in the function name. For example, in
-Figure~\ref{fig-dist-example}, the code used to make the
-\texttt{ggplot2} plot (a) is
-\texttt{ggplot(data\ =\ density\_data)\ +\ geom\_density(aes(x\ =\ xmean))}
-while the \texttt{ggdibbler} plot (c) was made with
+\texttt{ggplot2} is communicated through the syntax of the code.
+Ideally, if all of \texttt{ggplot2} was build on an OOP system, we could
+just create an ``uncertainty'' version of all the \texttt{ggplot2}
+functions, allowing users to pass distributions without even noticing
+the change in the underlying package. That is, both
+Figure~\ref{fig-dist-example-1} and Figure~\ref{fig-dist-example-3}
+would use the syntax,
+\texttt{ggplot(data\ =\ density\_data)\ +\ geom\_density(aes(x\ =\ x))}
+where the visualisation software runs the \texttt{ggdibler} code if
+\texttt{x} is a \texttt{distirbutional} object. As \texttt{ggplot2} is
+not built on an OOP system, this is not possible, so instead, we opted a
+\texttt{*\_sample} suffix in the function name. This allows us to
+maintain similar naming conventions to the related \texttt{ggplot2}
+function, while also being explicit about what the function does. For
+example, the code that makes Figure~\ref{fig-dist-example-1} is
+\texttt{ggplot(data\ =\ density\_data)\ +\ geom\_density(aes(x\ =\ xmean))},
+while the code that makes Figure~\ref{fig-dist-example-3} is
 \texttt{ggplot(data\ =\ density\_data)\ +\ geom\_density\_sample(aes(x=xdist))}.
-The goal of this design is to communicate that the visual function is
+This syntax still conveys the idea that the visual function is
 identical, it is only the input that has changed.
 
-Now that we know how we want the visual functions, and by extension the
-our visualisation software, to behave, we need to actually work out how
-to implement it. In his formalisation of uncertainty visualisation,
-\citet{Kay2023} went down the ``distribution statistic'' route, where he
-transformed the distribution into a representative statistic as the
-``statistic'' \(S\), stage of the visual function. However, transforming
-the the distribution at the statistic stage requires us to also define a
-statistic for the scale function, \(M\). Kay sidestepped this problem by
-defining entirely new inputs (e.g.~\texttt{x} becomes \texttt{xdist})
-but this solution is not feasible in our implementation. A fundamental
-requirement for continuous mapping theorem is the mutual metric space
-shared by the random element and deterministic inputs, which includes
-the scale function. Therefore, we must define a distribution variation
-of the scale function in order to get a distribution statistic.
-Therefore, to implement our visual function, at a minimum, we will need
-to redefine the \(M\) and \(S\) functions for distribution inputs.
-
-To avoid divergence from the original visual function, we must ensure
-that any changes we make to the underlying functions maintain the
-properties outlined in Definition~\ref{def-vfunc}. That is, if we define
-a new statistic as \(S^* = S \circ S_{dist}\), then \(S_{dist}\) and, by
-extension \(S^*\) must also be transformation that map from \(R\) to
-\(R\).
-
-In the second chapter of The Grammar of Graphics, \citet{Leland2005}
-goes through the construction of a pie chart to illustrate how data
-input moves through the system to create a simple pie chart. We will
-illustrate the same process, but instead make a pie chart that has a
-random input. This will allow us to simultaneously see how the process
-works and directly compare it with the deterministic implementation of
-the Grammar of Graphics. Ultimately, we should end up with a system that
-is so well defined that performing EDA with distribution inputs will be
-as easy as visualising deterministic variables themsevles.
+While this appears seamless when users interact with it, there are
+several changes to \(V\) that needed to be implemented to have these
+functions work as well as they do. First, we need to update the scale to
+work with distribution inputs. Second we need to update the statistic to
+give us a distribution statistic alongside our standard plot statistics.
+Third, we need to adjust our collision modifiers so that we have ways to
+visualise all the crowding we get from replacing a single point with an
+entire distribution. With all these components together we should have
+\(V(\textbf{X})\), a visualisation function that can accepts random
+matrices.
 
 \subsection{Scales}\label{scales}
 
-In order to represent our distribution as a statistic, according to the
-visual function, it first needs to be scaled. Scaling a distribution is
-not as straight foward as scaling a random variable, but the \(M\)
-function can be adjusted with realitve ease.
-
-Scaling a deterministic variable is straight forward, we just translate
-individual values to their numerical counterpart. Scaling distributions
-is not so direct, but can be done with a relatively simple change.
+Even if our data is a distribution object, it still needs to be scaled
+to pass through the rest of the visualisation function. Scaling a
+distribution is not as straight forward as scaling a random variable,
+but the \(M\) function can be adjusted with relative ease. This adjusted
+scale is defined in Definition~\ref{def-scale}.
 
 \begin{definition}[Generalised
 Scale]\protect\hypertarget{def-scale}{}\label{def-scale}
 
 Let \(\Omega\) be a sample space and \(M\): \(\Omega\xrightarrow{} R\)
-be a scale function. Let \(X\) be a distribution on \(\Omega\), then
-\(M(X)\) will map the domain of \(X\) to \(R\) such that \(X\) is a
-distribution on \(M(\Omega)\) and
-\(P(M(\omega)) = P(\omega) \forall \omega \in \Omega\).
+be a scale function that maps our data from \(\Omega\) to \(R\). Let
+\(\textbf{X}\) be a distribution on the probability space
+\((\Omega, \mathcal{F}, Pr)\). We define \(M^*\) such that
+\(M^*(\textbf{X})\) is a distribution on the probability space
+\((M(\Omega), \mathcal{F}^*, Pr^*)\) where
+\(\forall f \in \mathcal{F}\), \(M(f) \in\mathcal{F}^*\) and
+\(Pr^*(M(f)) = Pr(f) \forall f \in \mathcal{F}\).
 
 \end{definition}
 
-This basically means, that when we pass our distribution through the
-scale function, it will stay as a distribution, but we the domain of the
-distribution will be scaled. An illustration of this process is shown in
-Figure~\ref{fig-scale}. This occasionally means the name of the
-distribution will change, but the change in names does not represent any
-broader change to the distribution. For example, if we scale a binary
-categorical random variable to {[}0,1{]} the scaled variable has a
-Bernoulli distribution.
+This basically means, that when we pass our distribution through
+\(M^*\), we scale the \emph{domain} of the distribution, but everything
+else will stay the same. We have included an illustration of the process
+in Figure~\ref{fig-scale} to make the function easier to understand. The
+example in Figure~\ref{fig-scale} shows that our distribution also
+changes names (i.e.~we scale a binary categorical random variable to
+\{0,1\} to create a Bernoulli distribution), but this name change does
+not represent any broader change to the distribution
 
 \begin{figure}
 

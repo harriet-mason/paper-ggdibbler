@@ -129,6 +129,16 @@ Now, a list of examples is helpful, but not exactly sufficient to describe the g
 - z axis is captured when we plot geometries on top of one another - Random vs deterministic position 
 
 # random paragraphs
+Now that we know how we want the visual functions, and by extension the our visualisation software, to behave, we need to actually work out how to implement it. 
+In his formalisation of uncertainty visualisation, @Kay2023 went down the "distribution statistic" route, where he transformed the distribution into a representative statistic as the "statistic" $S$, stage of the visual function. 
+However, transforming the the distribution at the statistic stage requires us to also define a statistic for the scale function, $M$. 
+Kay sidestepped this problem by defining entirely new inputs (e.g. `x` becomes `xdist`) but this solution is not feasible in our implementation. 
+A fundamental requirement for continuous mapping theorem is the mutual metric space shared by the random element and deterministic inputs, which includes the scale function. 
+Therefore, we must define a distribution variation of the scale function in order to get a distribution statistic. Therefore, to implement our visual function, at a minimum, we will need to redefine the $M$ and $S$ functions for distribution inputs.
+
+
+To avoid divergence from the original visual function, we must ensure that any changes we make to the underlying functions maintain the properties outlined in @def-vfunc. That is, if we define a new statistic as $S^* = S \circ S_{dist}$, then $S_{dist}$ and, by extension $S^*$ must also be transformation that map from $R$ to $R$. 
+
 The divergence of $V_b$ from $V_a$ highlights an issue we need to remain mindful of. 
 To make sure @thm-cmt always holds, we must ensure that we want to make as few changes to the visual function as possible when redefining them to allow random element inputs. It is also important that any changes to $V$ will maintain the properties of that specific component. That is, if we define a new "distribution statistic" function as $S^* = S \circ S_{dist}$, then $S_{dist}$ and, by extension $S^*$ must also be transformation that map from $R$ to $R$. It may not be immediately obvious, but the source of this divergence is in the statistic, as $S_c \neq S_b$, but the technicalities of how the statistic diverges require some more formalisation. The grammar of graphics is only well defined for deterministic inputs, so allowing for random element inputs will require us to redefine visual functions.
 
