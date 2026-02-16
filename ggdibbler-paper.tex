@@ -330,7 +330,7 @@ spot.
 
 The quest for a flexible uncertainty visualisation tool is fundamentally
 a quest for a tool that can perform EDA. The problem with this goal is
-that EDA has uncertainty that is inherent to the approach whic is often
+that EDA has uncertainty that is inherent to the approach which is often
 conflated with the uncertainty that comes from our data The EDA versus
 CDA dichotomy is better known as inductive versus deductive reasoning
 within formal logic, where uncertainty in our conclusions is inherent to
@@ -669,7 +669,7 @@ when \(d[V(\textbf{X}), V(X)] = 0\).
 
 \end{definition}
 
-With these concepts of convergence and visual fucntions, we can return
+With these concepts of convergence and visual functions, we can return
 to Figure~\ref{fig-dist-example} and, once again, ask ``Which plot is
 the correct behaviour of \texttt{geom\_density} with the distributional
 input, \(\textbf{X}\)?'' The answer is ``Whichever one obeys continuous
@@ -695,8 +695,8 @@ finish, we should have a generalised visual function that can take
 random matrix inputs regardless of the visualisation defined by the
 function.
 
-\section{\texorpdfstring{Infastructure of
-\texttt{ggdibbler}}{Infastructure of ggdibbler}}\label{infastructure-of-ggdibbler}
+\section{\texorpdfstring{Infrastructure of
+\texttt{ggdibbler}}{Infrastructure of ggdibbler}}\label{infrastructure-of-ggdibbler}
 
 In going through the changes we will make to \(V\), we will also discuss
 the implementation of these changes in \texttt{ggdibbler}. Ultimately we
@@ -1041,10 +1041,10 @@ visual function in batches, where each batch represents an outcome of
 the full random matrix. In practice this translates to ``splitting'' on
 the \texttt{drawID} in the Grammar of Graphics \citep{Leland2005}, or
 updating the \texttt{group} variable to include the \texttt{drawID} in
-ggplot2 \citep{ggplot2}. We can see the difference between implementing
-the grouping or not in Figure~\ref{fig-grouping-need}. Without the
-grouping, the standard error on the \texttt{geom\_smooth} artificially
-shrink to zero and our estimated standard errors are wrong.
+\texttt{ggplot2} \citep{ggplot2}. We can see the difference between
+implementing the grouping or not in Figure~\ref{fig-grouping-need}.
+Without the grouping, the standard error on the \texttt{geom\_smooth}
+artificially shrink to zero and our estimated standard errors are wrong.
 
 \begin{figure}
 
@@ -1207,7 +1207,7 @@ deterministic \(X_{n_1,m_1, t}\) array, where \(t\) is the number of
 samples drawn from \(\textbf{X}_{n_1,m_1}\). We define
 \(S^*: (R, \mathcal{F}^*, Pr^*)\xrightarrow{} R\) to be the composite
 function \(S = S_{sample} \circ S^*\) that transforms the random matrix
-\(\textbf{X}_{n_1,m_1}\) into the determinsitic \(X_{n_2,m_2, t}\)
+\(\textbf{X}_{n_1,m_1}\) into the deterministic \(X_{n_2,m_2, t}\)
 statistical summary.
 
 \end{definition}
@@ -1498,7 +1498,7 @@ graphic you have ever made in your life.
 
 Some may read the previous sections and be amazed by the power formalism
 through mathematics can bring, others may we annoyed by what they
-percieve as mathematical pedantry. If you fall into the later category
+perceive as mathematical pedantry. If you fall into the later category
 this part of the paper is for you. In this final section, we will
 explain how the rules of visual statistics is \emph{not} mathematical
 pedantry, but rather a requirement, as it ensures we do not create
@@ -1589,13 +1589,13 @@ unfamiliar with the field of uncertainty visualisation but emergent
 aesthetics are far from the standard approach. Manually controlling the
 aesthetics, which we refer to as the ``top-down approach'' is not only
 the standard, it is the assumed method. In their summary of the
-perceptual literature \citet{MacEachren2005} seemded to hold the
-implicit assumption that uncertainty visualisation always involved
-measuring variance, and then explicitly mapping that variance to an
-aesthetic. The same sentiments were expressed by \citet{Leland2005}.
-Even \citet{Kay2023}, an advocate of resampling approaches within the
-field, suggested making a ``fuzzygram'', where the blur in a bar chart
-is manually controlled to ``look'' like sampling with a transparent bar
+perceptual literature \citet{MacEachren2005} seemed to hold the implicit
+assumption that uncertainty visualisation always involved measuring
+variance, and then explicitly mapping that variance to an aesthetic. The
+same sentiments were expressed by \citet{Leland2005}. Even
+\citet{Kay2023}, an advocate of resampling approaches within the field,
+suggested making a ``fuzzygram'', where the blur in a bar chart is
+manually controlled to ``look'' like sampling with a transparent bar
 chart without actually performing the sampling. The reasoning might be
 due to the computational cost, but there is very little justification
 provided as to why we don't just generate the plots through resampling
@@ -1617,7 +1617,7 @@ becomes disconnected from the data. We can see this aesthetic problem in
 the final plot Figure~\ref{fig-fuzzy-blur}, that depicts a
 \texttt{ggdist} plot with a blur applied using the standard error.\\
 If we make a \texttt{ggdibbler} variation of a \texttt{ggdist} plot it
-would look like the blury \texttt{ggdibbler} plot in
+would look like the blurry \texttt{ggdibbler} plot in
 Figure~\ref{fig-fuzzy-blur}, however, the \texttt{ggdist} plot looks
 slightly different, the \texttt{ggdist} plot has blur on the individual
 dots rather than on the whole column. Since dots must be stack on top of
@@ -1734,6 +1734,7 @@ https://github.com/harriet-mason/paper-ggdibbler.
 \end{itemize}
 
 
+\renewcommand\refname{Bibliography}
   \bibliography{paper.bib}
 
 

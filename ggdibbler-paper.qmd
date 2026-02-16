@@ -139,7 +139,7 @@ We would argue that the approaches exist on a continuum, where we have an inhere
 It can help to think of the knowledge generating process of EDA and CDA as the settings on a hose, where EDA as a fine misting spray that touches everything in the room, and CDA is a high pressure jet capable of obliterating any and all debris from any single spot. 
 
 The quest for a flexible uncertainty visualisation tool is fundamentally a quest for a tool that can perform EDA.
-The problem with this goal is that EDA has uncertainty that is inherent to the approach whic is often conflated with the uncertainty that comes from our data
+The problem with this goal is that EDA has uncertainty that is inherent to the approach which is often conflated with the uncertainty that comes from our data
 The EDA versus CDA dichotomy is better known as inductive versus deductive reasoning within formal logic, where uncertainty in our conclusions is inherent to induction, but not deduction.
 This means that EDA, inductions counterpart, has uncertainty in any conclusions reached through the method, with the requirement to follow our new-found hypothesis up with CDA if we want true certainty. 
 Visualisation authors often try to account for this inherent uncertainty, believing the uncertainty inherent to EDA can somehow be incorporated into our plots.
@@ -300,7 +300,7 @@ Let $\textbf{X}$, be an be an $n \times m$ random matrix on the sample space $\O
 
 :::
 
-With these concepts of convergence and visual fucntions, we can return to @fig-dist-example and, once again, ask "Which plot is the correct behaviour of `geom_density` with the distributional input, $\textbf{X}$?"
+With these concepts of convergence and visual functions, we can return to @fig-dist-example and, once again, ask "Which plot is the correct behaviour of `geom_density` with the distributional input, $\textbf{X}$?"
 The answer is "Whichever one obeys continuous mapping theorem".
 Since we defined $\underline{X}$ and $\underline{x}$ such that $\textbf{X}_i \xrightarrow{p} x_i, \forall i = 1,...,n$, then as $var(\textbf{X}_i) \xrightarrow{} 0$, $\textbf{X}\xrightarrow{p}X$ and we should see $V(\textbf{X})\xrightarrow{p}V(X)$. 
 That is, as the variance of all the heights in $\textbf{X}$ approach zero, the correct uncertainty visualisation should be visually indistinguishable from @fig-dist-example-1.
@@ -312,7 +312,7 @@ Therefore, we need to expand @def-vfunc to allow for random matrix input, and in
 When we finish, we should have a generalised visual function that can take random matrix inputs regardless of the visualisation defined by the function.
 
 
-## Infastructure of `ggdibbler`
+## Infrastructure of `ggdibbler`
 In going through the changes we will make to $V$, we will also discuss the implementation of these changes in `ggdibbler`. 
 Ultimately we should end up with a deterministic version of $V$, implemented in `ggplot2`, and a random version of $V$, $V^*$, that is implemented in `ggdibbler`.
 We will also explain how we tried to implicitly convey this relationship using sensible software syntax.
@@ -495,7 +495,7 @@ ggplot() +
 This means that the only representation of a distribution that is equally as flexible as a point prediction, is a sample of outcomes.
 Of course, we don't want a sample of individual points, we want a sample of the geometric object.
 To get this, we need to pass the data through the visual function in batches, where each batch represents an outcome of the full random matrix.
-In practice this translates to "splitting" on the `drawID` in the Grammar of Graphics [@Leland2005], or updating the `group` variable to include the `drawID` in ggplot2 [@ggplot2]. 
+In practice this translates to "splitting" on the `drawID` in the Grammar of Graphics [@Leland2005], or updating the `group` variable to include the `drawID` in `ggplot2` [@ggplot2]. 
 We can see the difference between implementing the grouping or not in @fig-grouping-need. Without the grouping, the standard error on the `geom_smooth` artificially shrink to zero and our estimated standard errors are wrong. 
 
 ```{r}
@@ -592,7 +592,7 @@ We can bring these concepts together redefine our statistic function for distrib
 Let $\textbf{X}_{n,m}$ be a random matrix on the probability space $(R, \mathcal{F}^*, Pr^*)$.
 Let $S$: $R\xrightarrow{} R$ is a function that transforms the deterministic $X_{n_1,m_1}$ matrix into the $X_{n_2,m_2}$ statistical summary
 Let $S_{sample}: (R, \mathcal{F}^*, Pr^*)\xrightarrow{} R$ be a function that transforms the random matrix $\textbf{X}_{n_1,m_1}$ into the deterministic $X_{n_1,m_1, t}$ array, where $t$ is the number of samples drawn from $\textbf{X}_{n_1,m_1}$.
-We define $S^*: (R, \mathcal{F}^*, Pr^*)\xrightarrow{} R$ to be the composite function $S = S_{sample} \circ S^*$ that transforms the random matrix $\textbf{X}_{n_1,m_1}$ into the determinsitic $X_{n_2,m_2, t}$ statistical summary.
+We define $S^*: (R, \mathcal{F}^*, Pr^*)\xrightarrow{} R$ to be the composite function $S = S_{sample} \circ S^*$ that transforms the random matrix $\textbf{X}_{n_1,m_1}$ into the deterministic $X_{n_2,m_2, t}$ statistical summary.
 
 :::
 
@@ -761,7 +761,7 @@ $$
 This may feel rather anticlimactic, but this visual function is the same function that was used to make every single uncertainty visualisation in this paper, along with an uncertainty visualisation version of any graphic you have ever made in your life.
 
 ## Emergent Aesthetics
-Some may read the previous sections and be amazed by the power formalism through mathematics can bring, others may we annoyed by what they percieve as mathematical pedantry.
+Some may read the previous sections and be amazed by the power formalism through mathematics can bring, others may we annoyed by what they perceive as mathematical pedantry.
 If you fall into the later category this part of the paper is for you.
 In this final section, we will explain how the rules of visual statistics is *not* mathematical pedantry, but rather a requirement, as it ensures we do not create graphics that are misleading, or downright wrong.
 
@@ -811,7 +811,7 @@ data.frame(
 
 The aesthetic value of resampling may seem obvious to a viewer unfamiliar with the field of uncertainty visualisation but emergent aesthetics are far from the standard approach. 
 Manually controlling the aesthetics, which we refer to as the "top-down approach" is not only the standard, it is the assumed method. 
-In their summary of the perceptual literature @MacEachren2005 seemded to hold the implicit assumption that uncertainty visualisation always involved measuring variance, and then explicitly mapping that variance to an aesthetic. 
+In their summary of the perceptual literature @MacEachren2005 seemed to hold the implicit assumption that uncertainty visualisation always involved measuring variance, and then explicitly mapping that variance to an aesthetic. 
 The same sentiments were expressed by @Leland2005. 
 Even @Kay2023, an advocate of resampling approaches within the field, suggested making a "fuzzygram", where the blur in a bar chart is manually controlled to "look" like sampling with a transparent bar chart without actually performing the sampling. 
 The reasoning might be due to the computational cost, but there is very little justification provided as to why we don't just generate the plots through resampling rather than trying to mimic the look. 
@@ -822,7 +822,7 @@ If the plots in @fig-fuzzy-blur were instead mapped using discrete distributions
 
 Another risk of the top down approaches is that authors often make "nonsense" visualisations where the visual encoding of an aesthetic becomes disconnected from the data. 
 We can see this aesthetic problem in the final plot @fig-fuzzy-blur, that depicts a `ggdist` plot with a blur applied using the standard error.  
-If we make a `ggdibbler` variation of a `ggdist` plot it would look like the blury `ggdibbler` plot in @fig-fuzzy-blur, however, the `ggdist` plot looks slightly different, the `ggdist` plot has blur on the individual dots rather than on the whole column. 
+If we make a `ggdibbler` variation of a `ggdist` plot it would look like the blurry `ggdibbler` plot in @fig-fuzzy-blur, however, the `ggdist` plot looks slightly different, the `ggdist` plot has blur on the individual dots rather than on the whole column. 
 Since dots must be stack on top of each other blur that extends over its lower down dots, creating the blurred cliff effect we see in the plot would simply not be possible. 
 This makes it unclear as to how the blur should be interpreted, and it indicates some kind of breakdown in the relationship between the data and its visual representation. 
 Unintelligible graphics is an incredibly rare problem for `ggdist` (the blurry dot plot might be the only example in the entire package), but they are a relatively frequent occurrence in the rest of the uncertainty visualisation literature.
@@ -873,3 +873,20 @@ This paper is fully reproducible using materials at https://github.com/harriet-m
 - add rtp stipend
 - add mitch/cynthia helpful comments
 - add packages
+
+## Bibliography
+
+```{r, include=FALSE, eval=FALSE}
+library(spelling)
+qmd <- "ggdibbler-paper.qmd"
+ignore <- readLines("WORDLIST")
+check_spelling <- spell_check_files(
+  qmd,
+  ignore = ignore,
+  lang = "en_GB"
+)
+if (nrow(check_spelling) > 0) {
+  print(check_spelling)
+  stop("Check spelling in Qmd files!")
+}
+```
