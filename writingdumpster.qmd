@@ -129,6 +129,62 @@ Now, a list of examples is helpful, but not exactly sufficient to describe the g
 - z axis is captured when we plot geometries on top of one another - Random vs deterministic position 
 
 # random paragraphs
+Any statistic that can be calculated after the scale that could not be calculated beforehand has no meaningful interpretation and should not be performed. For example, scaling would allows us to take the average of unordered categorical data. The distinction between $\Omega$ and $R$ can be blurred as our original data is often a numerical measurement, but they are certainly distinct spaces. To prevent this, $S$ should probably occur before $M$, but reordering the visual function is beyond the scope of this paper.
+
+You can't even add summary statistics in a separate `ggplot2` layer.
+Some would argue this is because there is a bug in the scales I haven't been bothered to fix yet, I would argue its because I just have that much academic integrity.
+
+is that some representations will not maintain the feeling of continuity of the visual function. Note, we do not strictly say "continuity" because
+This can be seen with the simple example. @fig-continuity shows four plots, the first two represent the distribution with a mean, and the bottom two represent the distribution as a sample of 300 values. The plots in the left column share the same data, while the plots in the right column have had a change in their mean such that the upward trend is now a downward trend. There is a significant visible difference between the two plots showing the mean, but little visible distinction in the plots showing sample. This is because the change in the mean, relative to the variance in the estimates, incredibly small. For our plots to maintain the feeling continuity, the visual difference between the plots should remain small.
+
+The feeling of continuity is the idea that a small change in our input should result in a small change in our output, a feeling that is illustrated by @fig-continuity.
+In this plot, we have visualised a set of five distributions as a scatter plot, where @fig-continuity-1 and @fig-continuity-2 show the point estimate, while @fig-continuity-3 and @fig-continuity-4 show the distribution as a random sample of 300 points.
+Dataset 1 from @fig-continuity-1 and @fig-continuity-3 is identical to dataset 2 from @fig-continuity-2 and @fig-continuity-4, except the linear trend in the point estimates is flipped.
+This change in linear trend is incredibly small relative to the variance of the random variables we fed in to the visual function, so it should not result in such a drastic change in the visual appearance of our data, and a complete reversal in the information conveyed by our plot.
+Or, as @Mason2024 would phrase it, we want the relatively small signal to be suppressed by the overwhelming variance in the estimates.
+```{r}
+#| label: fig-continuity
+#| fig-cap: "A visualisation continuity for uncertainty visualisation. in our a visual function. The data input into this plot are all visualisations with a  The plots on the left both share the same input data, as do the plots on the right, with the only difference between the two columns being the representation of the distribution. We can see that visualising the full sample of the distribution will maintain continuity, as minute changes to the input data lead to minute changes in the visualisation. This property is not maintained by the visualisation of the mean, which shows a complete reversal of the linear trend."
+#| fig-subcap: 
+#|   - "Dataset 1 - Point Estimate"
+#|   - "Dataset 2 - Point Estimate"
+#|   - "Dataset 1 - Random Sample"
+#|   - "Dataset 2 - Random Sample"
+#| fig-height: 5
+#| out-width: 100%
+
+set.seed(2)
+scatter_data <- data.frame(xmean = 1:5,
+                           zmean = 5:1,
+                           ymean = c(1.5, 2, 2.5, 3.5, 4.5),
+                           xse = 10*c(1, 2, 5, 4, 3),
+                           yse = 10*c(1, 0.5, 1, 1.5, 0.75)) |>
+  mutate(xdist = distributional::dist_normal(xmean, xse),
+         zdist = distributional::dist_normal(zmean, xse),
+         ydist = distributional::dist_normal(ymean, yse))
+
+# ggplot
+ggplot(data = scatter_data) + 
+  geom_point(aes(x = xmean, y=ymean),size = 2)+
+  labs(x = "X Mean", y = "Y Mean") 
+
+ggplot(data = scatter_data) + 
+  geom_point(aes(x = zmean, y=ymean), size = 2)+
+  labs(x = "X Mean", y = "Y Mean") 
+
+# ggdibber
+ggplot(data = scatter_data) + 
+  geom_point_sample(aes(x = xdist, y = ydist), 
+              size = 0.1, times=300)
+
+ggplot(data = scatter_data) + 
+  geom_point_sample(aes(x = zdist, y = ydist),
+              size = 0.1, times=300)
+
+
+```
+
+
 Now that we know how we want the visual functions, and by extension the our visualisation software, to behave, we need to actually work out how to implement it. 
 In his formalisation of uncertainty visualisation, @Kay2023 went down the "distribution statistic" route, where he transformed the distribution into a representative statistic as the "statistic" $S$, stage of the visual function. 
 However, transforming the the distribution at the statistic stage requires us to also define a statistic for the scale function, $M$. 

@@ -266,6 +266,7 @@ where:
 
 ![A simplified diagram of the steps required to render a plot, as outlined in the Grammar of Graphics. The steps that require an adjustment for uncertainty visualisation are scales, statistics, and the position adjustment within the geometry. Those steps are highlighted in the diagram. ](drawings/grammar2.jpeg){#fig-gog}
 
+The beauty of @def-vfunc and @thm-cmt, is that if we accept the idea that a visualisation is a continuous function, then adhering to @thm-cmt is not an nice property but rather a *fundamental requirement* of any visualisation of a random matrix.
 Looking at @def-vfunc and @thm-cmt side by side, there are three glaring discrepancies that prevent us from immediately applying @thm-cmt to our visual function. 
 The first issue is that $\Omega$ and $\Psi$ are not necessarily metric spaces.
 The second issue is that, because we have no metric spaces, we have no concept of convergence for visual functions.
@@ -366,77 +367,116 @@ The example in @fig-scale shows that our distribution also changes names (i.e. w
 
 ### Statistics
 #### Representing the distribution
-Distributions are abstract concepts that cannot be physically mapped to the real number plane. We can map *representations* of the random variables, such as their probability mass/density function, a sample, its variance, a confidence interval, etc. The way we represent our distribution is often treated as an interchangeable component of the visualisation function, where the the way we visualise the distribution is completely inconsequential to the way we are visualising it. We see this approach pop up quite frequently, even within the uncertainty visualisation chapter of the grammar of graphics itself [@Leland2005]. The solution to representing random variables is often to express multiple statistics, such as the mean, standard deviation, skew together on the same plot [@Potter2010; @Kay2023]. There are several problems with this approach both in theory and in practical application.
+Distributions are abstract concepts, therefore without some kind of concrete representation, we are unable to visualise them. 
+This is a common consideration in uncertainty visualisation where we frequently see software that lets us visualise our distribution as a sample of outcomes, a mean and variance, a confidence interval, or even several of these statistics at once [@Potter2010; @Kay2023]. 
+Authors often opt for flexibility in the distribution level statistic, with very little consideration as to how this might affect the rest of the plot.
+It is not unreasonable to assume that the distribution statistic should be interchangeable, as this is how the *rest* of the grammar operates.
+Even @Leland2005 himself expressed this sentiment in the uncertainty visualisation chapter of The Grammar of Graphics.
+What this sentiment fails to realise is that the interchangeable nature of the grammar comes from it's formalisation, a formalisation that uncertainty has not properly been integrated into.
+When we take the time to formalise uncertainty within the visualisation function, we quickly see that the way we represent our distribution does not have a neutral impact on the other components of the grammar.
 
-The first problem is that some representations will not maintain the feeling of continuity of the visual function. Note, we do not strictly say "continuity" becauseThis can be seen with the simple example. @fig-continuity shows four plots, the first two represent the distribution with a mean, and the bottom two represent the distribution as a sample of 300 values. The plots in the left column share the same data, while the plots in the right column have had a change in their mean such that the upward trend is now a downward trend. There is a significant visible difference between the two plots showing the mean, but little visible distinction in the plots showing sample. This is because the change in the mean, relative to the variance in the estimates, incredibly small. For our plots to maintain the feeling continuity, the visual difference between the plots should remain small.
+The first problem should be a bit of an obvious one, which is that not all distribution representations can perform signal suppression.
+We will not spend too long on this point, a lengthy discussion is available in @Mason2024, but we will briefly illustrate the problem here.
+@fig-meanprob shows a set of contour plots visualising the `uncertain_faithfuld` data from `ggdibbler`, which is a random matrix variation of the `faithfuld` data from the `ggplot2` package.
+The contour plots on the top row all visualise the data using a mean, while the plots on the bottom row, represent the data using a sample. 
+As we move from left to right, i.e. moving from plot (a) to plot (c), the variance in our distribution increases.
+This variance is a theoretical estimate, so the increasing variance has little to no impact on the expected value of the distribution.
+We can see that the visualisation of our point estimate, does not change as the variance increases (an outcome that should have, hopefully, been obvious to you).
+This means that visualising our data as a mean has brought us right back to where we started, we have failed to integrate the variability in the distribution.
+You may still want to visualise summary statistics alongside other representations, and some visualisation software will allow you to do this, but `ggdibbler` will not.
+There is a reasonable amount of evidence that visualising summary statistics alongside uncertainty information causes that uncertainty information to be ignored [@uncertchap2022].
+The whole point of signal suppression is that it hides signal that is statistically invalid.
+Allowing you to include the point estimates, because the visualisation is too noisy, defeats the entire purpose of the approach.
+Therefore, whichever representation we choose, it needs to convey a complete view of this distribution and it *cannot* be a point estimate. 
 
-The feeling of continuity is the idea that a small change in our input should result in a small change in our output, a feeling that is illustrated by @fig-continuity.
-In this plot, we have visualised a set of five distributions as a scatter plot, where @fig-continuity-1 and @fig-continuity-2 show the point estimate, while @fig-continuity-3 and @fig-continuity-4 show the distribution as a random sample of 300 points.
-Dataset 1 from @fig-continuity-1 and @fig-continuity-3 is identical to dataset 2 from @fig-continuity-2 and @fig-continuity-4, except the linear trend in the point estimates is flipped.
-This change in linear trend is incredibly small relative to the variance of the random variables we fed in to the visual function, so it should not result in such a drastic change in the visual appearance of our data, and a complete reversal in the information conveyed by our plot.
-Or, as @Mason2024 would phrase it, we want the relatively small signal to be suppressed by the overwhelming variance in the estimates.
+
 ```{r}
-#| label: fig-continuity
-#| fig-cap: "A visualisation continuity for uncertainty visualisation. in our a visual function. The data input into this plot are all visualisations with a  The plots on the left both share the same input data, as do the plots on the right, with the only difference between the two columns being the representation of the distribution. We can see that visualising the full sample of the distribution will maintain continuity, as minute changes to the input data lead to minute changes in the visualisation. This property is not maintained by the visualisation of the mean, which shows a complete reversal of the linear trend."
+#| label: fig-meanprob
+#| layout-ncol: 3
+#| fig-cap: "A set of six plots that illustrate the problem with selecting a single valued representaion of the distribution, such as the mean. We can see that as the variance in the estimates increases, the visualisation of the mean stays unchanged, while the visualisation of the sample becomes harder to read and conveys more uncertainty."
 #| fig-subcap: 
-#|   - "Dataset 1 - Point Estimate"
-#|   - "Dataset 2 - Point Estimate"
-#|   - "Dataset 1 - Random Sample"
-#|   - "Dataset 2 - Random Sample"
-#| fig-height: 5
+#|   - "Low variance"
+#|   - "Moderate variance"
+#|   - "High variance"
+#| fig-height: 10
 #| out-width: 100%
 
-set.seed(2)
-scatter_data <- data.frame(xmean = 1:5,
-                           zmean = 5:1,
-                           ymean = c(1.5, 2, 2.5, 3.5, 4.5),
-                           xse = 10*c(1, 2, 5, 4, 3),
-                           yse = 10*c(1, 0.5, 1, 1.5, 0.75)) |>
-  mutate(xdist = distributional::dist_normal(xmean, xse),
-         zdist = distributional::dist_normal(zmean, xse),
-         ydist = distributional::dist_normal(ymean, yse))
+p1a <- ggplot(uncertain_faithfuld, aes(waiting, eruptions, z = mean(density0)))+
+  ggtitle("mean(x)") +
+  geom_contour_sample()
 
-# ggplot
-ggplot(data = scatter_data) + 
-  geom_point(aes(x = xmean, y=ymean),size = 2)+
-  labs(x = "X Mean", y = "Y Mean") 
+p1b <- ggplot(uncertain_faithfuld, aes(waiting, eruptions, z = density0))+
+  ggtitle("sample(x)") +
+  geom_contour_sample(alpha=0.2)
 
-ggplot(data = scatter_data) + 
-  geom_point(aes(x = zmean, y=ymean), size = 2)+
-  labs(x = "X Mean", y = "Y Mean") 
+p2a <-ggplot(uncertain_faithfuld, aes(waiting, eruptions, z = mean(density)))+
+  ggtitle("mean(x)") +
+  geom_contour_sample()
 
-# ggdibber
-ggplot(data = scatter_data) + 
-  geom_point_sample(aes(x = xdist, y = ydist), 
-              size = 0.1, times=300)
+p2b <-ggplot(uncertain_faithfuld, aes(waiting, eruptions, z = density))+
+  ggtitle("sample(x)") +
+  geom_contour_sample(alpha=0.2)
 
-ggplot(data = scatter_data) + 
-  geom_point_sample(aes(x = zdist, y = ydist),
-              size = 0.1, times=300)
+p3a <-ggplot(uncertain_faithfuld, aes(waiting, eruptions, z = mean(density)))+
+  ggtitle("mean(x)") +
+  geom_contour_sample()
 
+p3b <-ggplot(uncertain_faithfuld, aes(waiting, eruptions, z = density2))+
+  ggtitle("sample(x)") +
+  geom_contour_sample(alpha=0.2)
 
+(p1a/p1b) 
+(p2a/p2b) 
+(p3a/p3b)
 ```
 
-The second problem with this approach is that *every* deterministic graphic should have an uncertain counterpart, even ones that have a pre-defined statistic. This becomes impossible when we allow any choice of distribution representation. If we have a statistic, $S$ that is used in our original plot it should be defined on the original sample space, $\Omega$. Any statistic that can be calculated after the scale that could not be calculated beforehand has no meaningful interpretation and should not be performed. For example, scaling would allows us to take the average of unordered categorical data. The distinction between $\Omega$ and $R$ can be blurred as our original data is often a numerical measurement, but they are certainly distinct spaces. To prevent this, $S$ should probably occur before $M$, but reordering the visual function is beyond the scope of this paper.
+Disallowing point estimates doesn't actually limit our flexibility as we still have samples, quantiles, and probability functions at our disposal.
+This is where our "Mr Potato Head" approach to distributional statistics starts to cause problems as we bump up against the flexibility requirement of our visual system.
+That requirement being that we need *every* deterministic graphic to have an uncertain counterpart, even ones that have a pre-defined statistic, such as a box plot or bar chart.
+This is a fundamental requirement, otherwise the system will not be an effective EDA tool. 
+To avoid divergence from the deterministic visual function, any changes we make must not change the actual statistic we are drawing inference on as changing the inferential statistic can change the role of uncertainty in our analysis [@Mason2024].
+The problem is that the inferential statistic *will* change if, for example, our distribution representation maps our data to a completely different space.
+This is exactly what happens when our probability function maps values from $M(\Omega)$ to the probability space, which creates problems when $S$ is expecting inputs on $M(\Omega)$.
+That is, if we define a new statistic as $S^* = S \circ S_{dist}$, then $S_{dist}$ cannot map our data to a set of probabilities if our original statistic $S$ is expecting count data.
+Disobeying this rule will result in nonsensical outputs or unusable inputs for $S$, so we will disallow any representations that require a space transformation.
 
-Unlike our original data, a distribution also operates in two other spaces. A distribution has a random variable, which transforms values from $\Omega$ to the measurable space $R$ (this is a scale in our visual function), and a probability function that transforms values from $R$ to the probability space $P$. Of our many distribution representations, the only ones that exists on $\Omega$ are samples and quantiles. Our mean, or standard deviation are defined on $R$ and all probabilities are defined on $P$. If $S$ is defined on $Omega$, changing the space of our will often make the function impossible to compute, or incoherent. 
-
-We may think that this leaves quantiles and samples as the only viable representatins, but quantiles have one other problem that makes them non-viable. Quantiles require $\Omega$ to have an inherent ordering, and are less well defined for multivariate distributions. The second we go beyond these well defined cases (even without realising it) our plots can quckly become... questionable.
-This is clearly visible in @fig-circle-line, which shows three different cases of uniform distributions passed to the slope or intercept of a `geom_abline`. In the case of plot (a), where the the the only distribution is the intercept, the quantiles would be well defined as the x intercept is ordered, however, it is usually the case that we have a random intercept *and* our slope. This is hardly an unusual scenario as it appears as early as a simple linear regression in a statistics edcation. As we can see in plot (b), where our intercept and slope have uniform distributions, any concept of ordering quickly goes out the window. Even if we tried to define our quantile by number of pixel or simulated plot, we wouldn't be able to draw the boundaries using an `abline`, which is one of the key requirements of our apporach. We don't even need multiple distributions for the quantile approach to fall apart. Plot (c) depicts an abline made using an epirical distribution where the sample has values ranging from -ininity to + infinity. While the numeric values of the slope have an ordering as they are on a standard metric space (i.e. $-\infty<x<\infty$) that ordering becomes far less intuitive as the lines seem to take on an implicit polar coordinate, where $-inf$ is visibly closer to $+inf$ than any of the numbers inbetween.
+This leaves quantiles and samples as our remaining distribution statistics. 
+It makes sense that these methods would be the most flexible, as a sample is just outcomes on $M(\Omega)$, and quantiles are just ordered samples.
+To nobodies surprise, it turns out the requirement for ordering is also a problem for the flexibility of our visualisations.
+The first problem is that quantiles require an inherent ordering on $\Omega$.
+While the data at this stage is technically on the real line $M(\Omega)$, the quantiles will not have meaning if $\Omega$ is unordered.
+Ignoring this limitation would stop us from visualising uncertain categorical data, which a common output of classification models. 
+The second problem with quantiles is that they don't extend to multivariate data.
+Quantiles are well defined for univariate cases, but multivariate spaces requires several assumptions on the relative magnitude of our variables which are unlikely to always be correct. 
+The issues with the quantile approach are visualised in @fig-circle-line, which shows three difference scenarios, visualised as a sample, that we might come across when passing a random matrix to the slope or intercept of a `geom_abline`. 
+@fig-circle-line-1 shows a case where the the only random variable is the intercept, the quantiles are well defined on the x axis, and we have no issues.
+In @fig-circle-line-2 we add a second independent random variable in the slope and our notion of ordering goes out the window.
+This visualisation isn't even outside the realm of plausibility, as random intercept and slope is one of the first statistics concepts we teach undergraduates.
+We don't even need multiple distributions for the visualisations to suggest that a quantile would produce questionable results.
+@fig-circle-line-3 depicts an `abline` made using an empirical distribution where the sample has values ranging from $-inf$ to + $+inf$. 
+While the numeric values of the slope have an ordering as they are on a standard metric space (i.e. $-\infty<x<\infty$) that ordering becomes far less intuitive as the visualisation of lines can show an implicit polar coordinate structure, where lines appear to wrap around the $(0,0)$ origin.
+Even if we tried to work around these problems by coming up with some abstract definition of a visual quantile, we wouldn't be able to draw the output with a straight line, which is the only real requirement for `geom_abline`.
 
 ```{r}
 #| label: fig-circle-line
-#| fig-cap: "Thee ablines with different distributions"
+#| layout-ncol: 3
+#| fig-cap: "Three plots that shows three different distributions, represented as samples, to illustrate the problem with using quantiles. A univariate real number output is well defined and shown in (a). A multivariate distribution quickly causes problems as the sample in plot (b) has no intuitive ordering. Finally, even cases that have a well defined ordering in the original variable input space can create non-uniform orderings in the visual space, as shown in plot (c) where the slope ranges from +infinity to -infinity. Taken together, it illustrates that quantiles have too many problems to be used as a distribution representation."
+#| fig-subcap: 
+#|   - "Uniform intercept"
+#|   - "Uniform intercept and slope"
+#|   - "Empirical slope"
+#| fig-height: 5
+#| out-width: 100%
 
 # Random intercept
-p1 <- ggplot() + 
+ggplot() + 
   geom_abline_sample(intercept = dist_uniform(-1, 1), slope = 1, 
                      times=100, alpha=0.3) +
   scale_x_continuous_distribution(limits = c(-2,2)) +
   scale_y_continuous_distribution(limits = c(-2,2))
 
 # Random slope and incercept
-p2 <- ggplot() + 
+ggplot() + 
   geom_abline_sample(intercept = dist_uniform(-1, 1), slope = dist_uniform(-1, 1), 
                      times=100, alpha=0.3) +
   scale_x_continuous_distribution(limits = c(-1,1)) +
@@ -444,87 +484,116 @@ p2 <- ggplot() +
 
 sample_vals <- c(unlist(generate(log(dist_uniform(0, 1)), 1000)), 
                  unlist(generate(exp(dist_uniform(-10, 10)), 1000)))
-p3 <- ggplot() + 
+ggplot() + 
   geom_abline_sample(intercept = 0, slope = dist_sample(list(sample_vals)), 
                      times=1000, alpha=0.1) +
   scale_x_continuous_distribution(limits = c(-1,1)) +
   scale_y_continuous_distribution(limits = c(-1,1))
 
-p1 + p2 + p3
 ```
  
-Of course, to get samples of the actual statistic we cannot just sample from our random matrix and pass the whole thing through the visual function. The final requirement is to make sure the samples are passed through in batches according to the draw. In practice, this means creating a `drawID` variable and computing each of our plots conditional on that variable. This translates to "splitting" on the `drawID` in the Grammar of Graphics [@Leland2005], or updating the `group` variable to include the `drawID` in ggplot2 [@ggplot2]. We can see the difference between implementing the grouping or not in @fig-grouping-need. Without the grouping, the standard error on the `geom_smooth` artificially shrink to zero and we cannot see the variability in the line, we need to send one draw at a time through the visualisation pipeline. 
+This means that the only representation of a distribution that is equally as flexible as a point prediction, is a sample of outcomes.
+Of course, we don't want a sample of individual points, we want a sample of the geometric object.
+To get this, we need to pass the data through the visual function in batches, where each batch represents an outcome of the full random matrix.
+In practice this translates to "splitting" on the `drawID` in the Grammar of Graphics [@Leland2005], or updating the `group` variable to include the `drawID` in ggplot2 [@ggplot2]. 
+We can see the difference between implementing the grouping or not in @fig-grouping-need. Without the grouping, the standard error on the `geom_smooth` artificially shrink to zero and our estimated standard errors are wrong. 
 
 ```{r}
 #| label: fig-grouping-need
+#| layout-ncol: 2
 #| fig-cap: "An illustration of the effect of grouping on the statistic of the plot. We can see that we need to pass our samples through the visual function in batches to ensure that the statistics are not artificially changed by the sample size."
-#| fig-width: 10
-#| fig-height: 10
+#| fig-subcap: 
+#|   - "No grouping"
+#|   - "Grouped by drawID"
+#| fig-height: 5
+#| out-width: 100%
+
 
 set.seed(4453)
 
-p2 <- uncertain_mpg |>
+uncertain_mpg |>
   sample_expand(times=100) |>
   ggplot(aes(displ, hwy)) +
   geom_point(alpha=0.01) +
-  geom_smooth() +
-  ggtitle("No Grouping")
+  geom_smooth() 
 
-p3 <- ggplot(uncertain_mpg, aes(displ, hwy)) +
+ggplot(uncertain_mpg, aes(displ, hwy)) +
   geom_point_sample(alpha=0.01, seed = 22, times=100) +
-  geom_smooth_sample(linewidth=0.1, alpha=0.01, seed = 22, times=100) +
-  ggtitle("Correct Grouping")
+  geom_smooth_sample(linewidth=0.1, alpha=0.01, seed = 22, times=100) 
 
-# p1 + 
-p2 + p3
 ```
-
- 
-The requirement for samples and *only* samples as our distribution representation is why the formalisation by @Kay2023, despite having the insight to have distributional inputs, did not have the full flexibility required for EDA of a random matrix. By allowing flexible distribution representations the system is focused on looking at distribution as values in their own right, rather than integrating uncertainty into existing visualisation systems. This is also why `ggdist` and `ggdibbler`, as @Mason2024 would put it, `ggdist` is for looking at uncertainty as signal, while `ggdibbler` is for incorporating uncertainty as noise. 
+  
+The requirement for samples and *only* samples as our distribution representation is why the formalisation by @Kay2023, despite having the insight to use distributional inputs, did not have the full flexibility required for EDA. 
+By allowing flexible distribution representations `ggdist` is focused on looking at distribution as values in their own right, rather than integrating uncertainty into existing visualisation systems.
+This is why repeatedly say that `ggdist` is for looking at uncertainty as signal, and `ggdibbler` is for looking at uncertainty as noise.
+This is also how the visual function in @fig-dist-example-2 diverges from the visual function in @fig-dist-example-1.
+The distinction between the two approaches translates directly from the philosophy of @Mason2024 who pointed out the difference between the role of signal and noise is in our inferential statistic. 
+By having the distribution statistic subsume the statistic of the plot, we are changing our inferential statistic, and visualising uncertainty as signal.
 
 #### Choice of sample size
-The Bayesians out there might read this section and think "haven't you just reinvented the Monte Carlo (MC) methods and applied them to a visual function?". To which we would reply, "yes, yes we have". This approach to uncertainty visualisation is functionally the MC method, with the final aggregation of the data performed visually rather than computationally. This means that `ggdibbler` has similar issues to the MC method. 
+The eagle eyed Bayesians out there might read the previous section and think "Isn't this just a reinvention of the Monte Carlo (MC) method applied to a visual function?". 
+To which we would reply, "Yes, yes it is". 
+This approach to uncertainty visualisation is functionally the MC method, with the final aggregation of the data performed visually rather than computationally. 
+This means that `ggdibbler` has similar issues to the MC method. 
 
-When selecting sample size, we need to consider a few things, specifically the trade-off in computational cost and accuracy, as well as the curse of dimensionality. This means that the more random variables you feed into the plot, the bigger the sample size needs to be. But the bigger the sample size gets, the more computationally expensive the plots become to make. In `ggdibbler` this sample size is controlled by the `times` argument, which is set to 10 by default. Sometimes this is appropriate, sometimes it is not, it depends on the variance of the distributions, the particular plot type, the number of random variables fed in, etc. We cannot set a reliable and sensible times argument that works for every plot in every situation, so instead we advise you pick a sample size that allows your plot to converge. This is a different convergence to the convergence to the deterministic `ggplot2` plot, but rather convergence to the visualisation of the full distribution. Specifically if $V(X)_i$ is the $i^{th}$ regeneration of a `ggdibbler` plot, then any regeneration should visually converge to each other, which indicates visual convergence to the visualised distribution. That is, we have $V(X)_i=V(X) \forall i$. This visual convergence is shown in @fig-correct-times. We can see that the full shape of the distribution becomes more visible as the `times` argument increases (the input is a scatter plot of uniform distributions).
+When selecting sample size, we need to consider a few things, specifically the trade-off in computational cost and accuracy, as well as the curse of dimensionality. 
+This means that the more random variables you feed into the plot, the bigger the sample size needs to be. 
+But the bigger the sample size gets, the more computationally expensive the plots become to make. 
+In `ggdibbler` this sample size is controlled by the `times` argument, which is set to `10` by default.
+Sometimes this is appropriate, sometimes it is not, it depends on the variance of the distributions, the particular plot type, the number of random variables fed in, etc. 
+We cannot set a reliable and sensible `times` argument that works for every plot in every situation, so instead we advise you pick a sample size that allows your plot to converge. 
+This is a different convergence to the convergence to the deterministic `ggplot2` plot we discussed earlier.
+Technically, a `ggdibbler` visualisation is a random variable, so every time you print one, it will draw a new random sample and look slightly different to the previous renderings.
+If your sample size is big enough, the variability between each visualisation should be small enough that your conclusions do not change between renderings.
+We could take this a little further and suggest that your sample size should be large enough that different renderings are visually indistinguishable from one another.
+In other words, they have visually converged by @def-converge.
+To be more specific, let $V(\textbf{X})_i$ is the $i^{th}$ rendering of a `ggdibbler` plot, then we would say that the plot has converged (ad our sample size is large enough) when $d(V(\textbf{X})_i, V(\textbf{X})_j)=0 \forall i$.
+This process of visual convergence is shown in @fig-correct-times. We can see that the full shape of the distribution becomes more visible as the `times` argument increases (the input is a scatter plot of uniform distributions).
 
 ```{r correct-times}
 #| label: fig-correct-times
-#| fig-cap: "Three different selection of the times argument. It should be set so that the distributions form cohesive units, rather than appearing as separate points with little connection."
+#| layout-ncol: 3
+#| fig-cap: "A scatter plot of a random matrix version of the mtcars data from the datsets package, with the aesthetic mapping x=mpg, y=wt and colour=cyl. This plot shows the impact of an appropriately chosen times argument. We can see that as the sample size increases that the distributions form cohesive units, and stop looking like a collection of separate points with little connection. This is not always achievable due to computational cost but we should, at the very least, select a sample size that means our conclusions are not changing between renderings of the plot."
+#| fig-subcap: 
+#|   - "times = 10"
+#|   - "times = 100"
+#|   - "times = 1000"
+#| fig-height: 5
+#| out-width: 100%
  
-p1 <- ggplot(data = uncertain_mtcars) +
+ggplot(data = uncertain_mtcars) +
   geom_point_sample(aes(x=mpg, y=wt, 
                         colour = dist_transformed(cyl, as.factor, as.numeric)),
                     alpha=0.5) +
-  labs(colour = "cyl")
+  labs(colour = "cyl") +
+  theme(legend.position="none")
 
-p2 <- ggplot(data = uncertain_mtcars) +
+ggplot(data = uncertain_mtcars) +
   geom_point_sample(aes(x=mpg, y=wt, 
                         colour = dist_transformed(cyl, as.factor, as.numeric)), 
                     times=100, alpha=0.15) +
-  labs(colour = "cyl")
+  labs(colour = "cyl")+
+  theme(legend.position="none")
 
-p3 <- ggplot(data = uncertain_mtcars) +
+ggplot(data = uncertain_mtcars) +
   geom_point_sample(aes(x=mpg, y=wt, 
                         colour = dist_transformed(cyl, as.factor, as.numeric)),
                     times=1000, alpha=0.015) +
-  labs(colour = "cyl")
-
-p1 + p2 + p3
+  labs(colour = "cyl")+
+  theme(legend.position="none")
 ```
 
 #### Brining it together
 We can bring these concepts together redefine our statistic function for distribution inputs.
 
-::: {#def-statistic}
-## Generalised Statistic
-Les $S$: $R\xrightarrow{} R$ be a our statistic function that maps our data from $R$ to $R$. The statistic, $S$ be decomposed into the following composite function: 
+::: {#def-stat}
 
-$$
-S = S_{sample} \circ S^*
-$$ 
-where:
-- $S_{sample}$ is a functions that samples our random matrix gives us a $n\times p \times t$ array where $t$ is the number of samples we draw from our random matrix. If our matrix is deterministic, $t=1$ 
-- $S^*$ is a function that transforms the deterministic $n\times p \times t$ array into the $n_2\times p_2 \times t$ statistical summary
+## Generalised Statistic
+Let $\textbf{X}_{n,m}$ be a random matrix on the probability space $(R, \mathcal{F}^*, Pr^*)$.
+Let $S$: $R\xrightarrow{} R$ is a function that transforms the deterministic $X_{n_1,m_1}$ matrix into the $X_{n_2,m_2}$ statistical summary
+Let $S_{sample}: (R, \mathcal{F}^*, Pr^*)\xrightarrow{} R$ be a function that transforms the random matrix $\textbf{X}_{n_1,m_1}$ into the deterministic $X_{n_1,m_1, t}$ array, where $t$ is the number of samples drawn from $\textbf{X}_{n_1,m_1}$.
+We define $S^*: (R, \mathcal{F}^*, Pr^*)\xrightarrow{} R$ to be the composite function $S = S_{sample} \circ S^*$ that transforms the random matrix $\textbf{X}_{n_1,m_1}$ into the determinsitic $X_{n_2,m_2, t}$ statistical summary.
+
 :::
 
 ### Geometries
@@ -697,3 +766,7 @@ All in all, this paper illustrates the value of formalising uncertainty visualis
 
 This paper is fully reproducible using materials at https://github.com/harriet-mason/paper-ggdibbler.
 
+- add scholarship
+- add rtp stipend
+- add mitch/cynthia helpful comments
+- add packages
