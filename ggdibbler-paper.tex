@@ -130,10 +130,10 @@
 \floatname{codelisting}{Listing}
 \newcommand*\listoflistings{\listof{codelisting}{List of Listings}}
 \usepackage{amsthm}
-\theoremstyle{plain}
-\newtheorem{theorem}{Theorem}[section]
 \theoremstyle{definition}
 \newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
 \theoremstyle{remark}
 \AtBeginDocument{\renewcommand*{\proofname}{Proof}}
 \newtheorem*{remark}{Remark}
@@ -195,7 +195,26 @@ Statistics Department, University of Nebraska--Lincoln\\
 \bigskip
 \bigskip
 \begin{abstract}
-Something something ggdibbler.
+Random variables are as common as mud in statistics, and visualisations
+are one of the most versatile tools in the field, so it is a wonder why
+we do not have a methodology for visualising random variables. This gap
+is particularly evident when we want to make uncertainty visualisations
+for exploratory data analysis (EDA). We address this gap by designing a
+functional framework for visualisation, which argues that we should
+consider visualisations to be continuous functions that must adhere to
+principles of continuity. In the case of random variable inputs, this
+means the visualisations should obey the Continuous Mapping Theorem
+(CMT). By breaking the visual function down into its components, we are
+able to identify which parts of the mapping are ill-defined for random
+variable inputs and redefine them in a way that guarantees both the
+flexibility required for EDA and the statistical sensibility of CMT.
+This formalisation represents a complete integration of uncertainty into
+the grammar of graphics, which we show by implementing the theory in the
+R package, ``ggdibbler''. The ggdibbler software is a ``ggplot2''
+extension that allows users to replace the data of any ``ggplot2''
+function with a random variable, with the guarantee that the
+visualisation will have the same convergence properties as its
+underlying data.
 \end{abstract}
 
 
@@ -1110,7 +1129,7 @@ should be large enough that different renderings are visually
 indistinguishable from one another. In other words, they have visually
 converged by Definition~\ref{def-converge}. To be more specific, let
 \(V(\textbf{X})_i\) is the \(i^{th}\) rendering of a \texttt{ggdibbler}
-plot, then we would say that the plot has converged (ad our sample size
+plot, then we would say that the plot has converged (and our sample size
 is large enough) when
 \(d(V(\textbf{X})_i, V(\textbf{X})_j)=0 \forall i\). This process of
 visual convergence is shown in Figure~\ref{fig-correct-times}. We can
@@ -1157,14 +1176,14 @@ uniform distributions).
 \end{minipage}%
 
 \caption{\label{fig-correct-times}A scatter plot of a random matrix
-version of the mtcars data from the datsets package, with the aesthetic
-mapping x=mpg, y=wt and colour=cyl. This plot shows the impact of an
-appropriately chosen times argument. We can see that as the sample size
-increases that the distributions form cohesive units, and stop looking
-like a collection of separate points with little connection. This is not
-always achievable due to computational cost but we should, at the very
-least, select a sample size that means our conclusions are not changing
-between renderings of the plot.}
+version of the mtcars data from the `datsets' R package, with the
+aesthetic mapping x=mpg, y=wt and colour=cyl. This plot shows the impact
+of an appropriately chosen times argument. We can see that as the sample
+size increases that the distributions form cohesive units, and stop
+looking like a collection of separate points with little connection.
+This is not always achievable due to computational cost but we should,
+at the very least, select a sample size that means our conclusions are
+not changing between renderings of the plot.}
 
 \end{figure}%
 
