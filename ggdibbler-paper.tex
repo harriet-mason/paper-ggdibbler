@@ -198,8 +198,9 @@ Statistics Department, University of Nebraska--Lincoln\\
 Random variables are as common as mud in statistics, and visualisations
 are one of the most versatile tools in the field, so it is a wonder why
 we do not have a methodology for visualising random variables. This gap
-is particularly evident when we want to make uncertainty visualisations
-for exploratory data analysis (EDA). We address this gap by designing a
+is particularly evident for exploratory data analysis (EDA), with this
+first requests for an uncertainty visualisation tool that can perform
+EDA dating back over 30 years. We address this gap by designing a
 functional framework for visualisation, which argues that we should
 consider visualisations to be continuous functions that must adhere to
 principles of continuity. In the case of random variable inputs, this
@@ -244,7 +245,7 @@ and when the outcomes are animated we call them hypothetical outcome
 plot (HOPs) \citep{Hullman2015}. No dead horse too beaten with
 probability functions having more names than ways to differentiate them
 with terms like histogram, density plot, violin plot, ridgeline plot,
-rain plot, dot plot, or gradient plot only scratching the surface
+rain plot, dot plot, and gradient plot only scratching the surface
 \citep{Kay2023}.
 
 It is often said that the computer clears the mind, so we might assume
@@ -1213,54 +1214,121 @@ statistical summary.
 \subsection{Geometries}\label{geometries}
 
 There is one final change we need to make to our visual function to
-ensure it always works, and that is ensuring all our samples are visible
-and equally weighted such that the graphic conveys the full
-distribution. By displaying each distribution as a sample, we are able
-to boil the problem of uncertainty visualisation down to an over
-plotting problem.
+ensure it always works with a random matrix input. By displaying each
+distribution as a sample, we have distilled uncertainty visualisation
+down to a simple over plotting problem. We need to ensure that our all
+the draws from our random matrix are visible and equally weighted such
+that the graphic always conveys the full distribution of outcomes.
 
-Overplotting is usually mitigated in the geometry stage of the pipeline
-with position adjustments such as dodging or transparency
-\citep{Cook2016, ggplot2, Leland2005}, solutions we will leverage to fix
-our overplotting problem in uncertainty visualisation. Position
-adjustments are exactly what they sound like, changes to the position of
-a geometric object. To make each plot visible we can either place them
-beside each other (dodging), stack them on top of each other (stacking),
-place them in front of each other and make them see through
-(transparency), or show them one after each other in quick succession
-(time). These options make up the four dimensions that we have available
-for position adjustments, x (dodge), y (stack), z (transparency), and t
-(animation).
+Overplotting is usually managed by the geometry component of our visual
+function by using position adjustments such as dodging to prevent
+overlap or transparency to make the overlapping visible
+\citep{Cook2016, ggplot2, Leland2005}. Position adjustments are un
+umbrella term used to describe any small changes to the position of a
+geometric object. They achieve this by placing objects beside one
+another (dodging), stack them on top of each other (stacking), place
+them in front of each other and make them see through (transparency), or
+show them one after each other in quick succession (animations). These
+options make up the four dimensions that we have available for position
+adjustments, x (dodge), y (stack), z (transparency), and time
+(animation). Including transparency and time as position adjustments is
+not the standard approach in the literature, as these plots are
+typically considered separate axis. This is not unique to uncertainty
+visualisation, even \citet{Leland2005} did not discuss positions
+relative to the axis of x-y-z-t, but rather specified position
+adjustments as being on the measured scale (stack) or in the the spare
+space (dodge). Differentiating between the measured scale and spare
+scales does make a big difference when implementing position
+adjustments, it is just that transparency, dodging, and animation all
+work equally well as a spare scale. This means we technically have three
+spare scales, not one.
 
-This framework runs into a small snag if our plot already has a position
-adjustment, but unlike the statistics, (most) position adjustments do
-not meaningfully change the plot. This allows us to nest the position
-adjustment for the sample inside any existing position adjustment.
-Figure~\ref{fig-positions} shows a stacked bar chart where the position
-adjustment for the sampling uses stacking, transparency, and dodging
-respectively. It should be immediately obvious that stacking is not a
-viable option as the sampling process artificially inflates the scale.
-This makes sense, as stacking is only a viable position adjustment when
-the sum of the stacked groups holds meaning \citep{Leland2005}. This is
-likely why \citet{Leland2005} did not discuss positions relative to the
-axis of x-y-z-t, but rather specified position adjustments as being on
-the measured scale (stack) or in the the spare space (dodge). We opted
-for x-y-z-t to show that transparency and animation are also position
-adjustments, even though uncertainty visualisation literature does not
-treat them as such. In this plot, the measurement axis is y, so we would
-expect dodging, transparency and animation (not shown) to work well,
-which Figure~\ref{fig-positions} shows they do.
+Unlike the statistics, (most) position adjustments do not meaningfully
+change the inferential statistic of our plot, so we can nest them freely
+without concern. This is particularly useful, because without nested
+position adjustments, we would need to apply the same position
+adjustments to the overplotting caused by both the original grouping, as
+well as the sampling. Since we cannot use stacking (on the measured
+axis) for our samples this would prohibit us from making uncertain
+versions of stacked bar charts, which, again, would be an undesirable
+limitation to our uncertainty visualisation system. We can see this
+problem in Figure~\ref{fig-positions} which shows the visualisation of a
+stacked bar chart of the \texttt{mpg} data,
+Figure~\ref{fig-positions-1}, alongside a visualisation of its random
+counterpart, the \texttt{uncertain\_mpg} data, visualised using a
+``stack'', (Figure~\ref{fig-positions-2}), ``stack\_dodge''
+(Figure~\ref{fig-positions-3}), and ``stack\_identity''
+(Figure~\ref{fig-positions-4}), position adjustment. The fact that
+stacking is not a viable approach should be immediately obvious looking
+at Figure~\ref{fig-positions-2}. The scale has been artificially
+inflated, and the visualisation provides little to no information about
+our data. This makes sense, as stacking is only a viable position
+adjustment when the sum of the stacked groups holds meaning
+\citep{Leland2005} which is not true for an arbitrary number of samples.
+Interestingly, this split of appropriate versus inappropriate position
+adjustments is opposite to the findings of \citet{Bartonicek2025} for
+interactivity. This suggests some underlying orthogonal relationship
+between uncertainty and interactivity in statistical graphics.
 
 \begin{figure}
 
+\begin{minipage}{0.50\linewidth}
+
 \centering{
 
-\includegraphics{ggdibbler-paper_files/figure-pdf/fig-positions-1.png}
+\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-positions-1.png}
 
 }
 
-\caption{\label{fig-positions}The problem with using the default
-positions without nesting}
+\subcaption{\label{fig-positions-1}ggplot2: stack}
+
+\end{minipage}%
+%
+\begin{minipage}{0.50\linewidth}
+
+\centering{
+
+\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-positions-2.png}
+
+}
+
+\subcaption{\label{fig-positions-2}ggdibbler: stack}
+
+\end{minipage}%
+\newline
+\begin{minipage}{0.50\linewidth}
+
+\centering{
+
+\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-positions-3.png}
+
+}
+
+\subcaption{\label{fig-positions-3}ggdibbler: stack\_dodge}
+
+\end{minipage}%
+%
+\begin{minipage}{0.50\linewidth}
+
+\centering{
+
+\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-positions-4.png}
+
+}
+
+\subcaption{\label{fig-positions-4}ggdibbler: stack\_identity}
+
+\end{minipage}%
+
+\caption{\label{fig-positions}Four stacked bar charts, made using the
+each with a different position adjustment, to show the need for nested
+position adjustments. Plot (a) shows what a deterministic plot looks
+like for reference, while plots (b), (c), and (d) use the same visual
+function, but have a random variable input. We can see that stacking is
+not viable as plot (b) is unreadable and does not maintain continuity,
+while dodging (c) and transparency (d) work well. It is clear that we
+should not use the measurement axis for our samples position
+adjustment.}
 
 \end{figure}%
 
@@ -1269,85 +1337,126 @@ can actually be described by a single plot with different position
 adjustments. For example if we have a map with the fill of each area
 represented by a random variable, then we could capture this uncertainty
 using a HOPs \citep{Hullman2015}, a pixel map \citep{Vizumap}, or a
-value suppressing uncertainty palette \citep{Correll2018} which is just
-a \texttt{geom\_sf\_sample} using an animation, subdivide (a
-simultaneous dodge and stack), or transparency position adjustment
-respectively. Using position adjustments to differentiate plots goes
-beyond the standard uncertainty visualisation literature. If we consider
-the x-y-z-t position adjustments we have discussed so far to be ``within
-plot'' position adjustments, then we can extend this idea to ``between
-plot'' position adjustments and include concepts like faceting. Under
-this framework, the uncertainty visualisations that map a null
-distribution with an alternative on the same plot
+value suppressing uncertainty palette \citep{Correll2018}. These plots
+could all be made in \texttt{ggdibbler} using a
+\texttt{geom\_sf\_sample} and an animation, subdivide (a simultaneous
+dodge and stack), or transparency position adjustment respectively. If
+we consider a facet to be a ``between'' plot position adjustment, in
+contrast to the ``within'' plot position adjustments we get with dodging
+and transparency, we can extend this idea further. Under this framework,
+the uncertainty visualisations that map a null distribution with an
+alternative on the same plot
 \citep{Guo2024, Hullman2021, Savvides2019, McNutt2020} are just the
 line-up protocol \citep{Buja2009} without the ``between plot'' position
 adjustment.
 
-The most appropriate position adjustment can depend on the aesthetic the
-random variable is mapped to, and different position adjustment have
-different impacts on our ability to read a plot.
-Figure~\ref{fig-rightposition} shows two different plots, one with a
-random variable mapped to text, and another with a random variable
-mapped to colour. We can see that transparency works quite well for
-text, while a position adjustments such as jitter would make the
-overlapping text harder to read regardless of the uncertainty in the
-estimate. The colour plot has a dodged position, as colour seems to fare
-better with a jitter, dodge, or subdivision. Managing colour with
-transparency will still produce a technically correct plot, but it can
-lead to high variance colours looking completely different from their
-colour scale due to a mixing of wildly different colours. The difference
-in the most appropriate position adjustment can cause conflict when we
-have multiple sources of uncertainty in a plot. It would be interested
-to investigate this further with a perceptual experiment to test the
+The most appropriate position adjustment is not set in stone and can
+depend on which aesthetic the random variable is mapped to. Different
+position adjustments have different impacts on our ability to read a
+plot. Figure~\ref{fig-rightposition} shows four different plots, two
+with a random variable mapped to text using a transparency
+(Figure~\ref{fig-rightposition-1}) and jitter
+(Figure~\ref{fig-rightposition-2}), and two with a random variable
+mapped to colour using a dodge (Figure~\ref{fig-rightposition-3}) and a
+transparency (Figure~\ref{fig-rightposition-4}). We can see that
+transparency works quite well for text, while a position adjustments
+such as jitter make the overlapping text harder to read regardless of
+the uncertainty in the estimate. We can see that colour works well with
+a dodged positions, as it allows us to see the full sample and do the
+final calculation visually. Managing colour with transparency will still
+produce a technically correct plot, but it can lead to colours that
+cannot be matched to the legend as high variance colours mix and create
+new colours that do not belong to the palette. The difference in the
+most appropriate position adjustment can cause conflict when we have
+multiple sources of uncertainty in a plot. It would be interested to
+investigate this further with a perceptual experiment to test the
 effectiveness of different position adjustments for different
 aesthetics, but that is well beyond the scope of this paper.
 
 \begin{figure}
 
+\begin{minipage}{0.50\linewidth}
+
 \centering{
 
-\includegraphics{ggdibbler-paper_files/figure-pdf/fig-rightposition-1.png}
+\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-rightposition-1.png}
 
 }
 
-\caption{\label{fig-rightposition}Selecting the right positions}
+\subcaption{\label{fig-rightposition-1}Text \& transparency}
+
+\end{minipage}%
+%
+\begin{minipage}{0.50\linewidth}
+
+\centering{
+
+\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-rightposition-2.png}
+
+}
+
+\subcaption{\label{fig-rightposition-2}Text \& jitter}
+
+\end{minipage}%
+\newline
+\begin{minipage}{0.50\linewidth}
+
+\centering{
+
+\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-rightposition-3.png}
+
+}
+
+\subcaption{\label{fig-rightposition-3}Colour \& dodging}
+
+\end{minipage}%
+%
+\begin{minipage}{0.50\linewidth}
+
+\centering{
+
+\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-rightposition-4.png}
+
+}
+
+\subcaption{\label{fig-rightposition-4}Colour \& transparency}
+
+\end{minipage}%
+
+\caption{\label{fig-rightposition}An illustration of the impact
+aesthetic mapping and position adjustment pairings can have on the
+readability of the plot. The plot shows the effect of using transparency
+and dodging/jitter on the aesthetics of text and colour. When we are
+looking to extract shapes or text, transparency with no x/y position
+adjustment is the idea visualisation. When we are looking a colour, we
+prefer to have an x/y position adjustment and avoid using transparency.
+It would be interesting to verify the optimum aesthetic-position
+mappings through a perceptual experiment.}
 
 \end{figure}%
 
+With these considerations in mind, we can adjust the geometry component
+of our visual statistic.
+
 \begin{definition}[Generalised
-Geometry]\protect\hypertarget{def-geom}{}\label{def-geom}
+position]\protect\hypertarget{def-geom}{}\label{def-geom}
 
-Les \(G\): \(R\xrightarrow{} B\) be a our geometry function that maps
-our data from \(R\) to \(B\). The geometry, \(G\) can be decomposed into
-the following composite function:
-
-\[
-G = G^* \circ P_{sample} \\\\
-G = E\circ P \circ P_{sample}
-\] Where
-
-\begin{itemize}
-\tightlist
-\item
-  \(G^*\): \(R\xrightarrow{} B\) is our original geometry function.
-  \(G^*\) can be further decomposed into \(G^*  = E\circ P\), where
-
-  \begin{itemize}
-  \tightlist
-  \item
-    \(E\) is a functions that maps our data from \(R\) to \(B\),
-    converting the data into positions on our plane, grouped by
-    geometric object, and
-  \item
-    \(P^*\) checks for collisions within each sample, and transforms
-    geometries that have a collision in the original variables by
-    transforming the data from \(B\) to \(B\)
-  \end{itemize}
-\item
-  \(P_{sample}\)checks for collisions within group, and transforms
-  geometries that have a collision in the sample by transforming the
-  data from \(B\) to \(B\)
-\end{itemize}
+Let \(X_{n_2,m_2, t}\) be a deterministic array of data. Let \(G\):
+\(R\xrightarrow{} B\) be a our geometry function that transforms our
+\(X_{n_2,m_2, t}\) array of statistical summaries to our
+\(X_{n_2,m_3, t}\) array of geometric positions. We can further
+decompose \(G\) into \(G = E\circ P\), where \(E:R\xrightarrow{} B\) is
+the geometry function, and \(P:B\xrightarrow{} B\) is the position
+adjustment function that looks for collisions in the original grouping.
+Collisions in \(P\) are defined as duplicate values in the \(X_{n,t}\)
+matrix that is a subset of the \(X_{n,m,t}\) array. Let
+\(G^*:R\xrightarrow{} B\) be a geometry function that we can further
+decompose into: \[
+G^* = G\circ P^*
+\] Where \(P^*:B\xrightarrow{} B\) is the position adjustment function
+that adjusts for collisions in the samples. Collisions in \(P^*\) are
+defined as duplicate values in the \(X_{n,m}\) matrix that is a subset
+of the \(X_{n,m,t}\) array.
 
 \end{definition}
 
@@ -1359,14 +1468,33 @@ changes we made in our sample allow us to define a generalised visual
 function that accepts random variable inputs. In this generalised visual
 function, the deterministic graphics made by Definition~\ref{def-vfunc}
 are simply a special case, where every cell is a degenerate
-distribution.
+distribution. Here, we combine the definitions from
+Definition~\ref{def-vfunc}, Definition~\ref{def-scale},
+Definition~\ref{def-stat}, and Definition~\ref{def-geom} to create a
+visual function that accepts random variable inputs.
 
 \begin{definition}[The visual
 function]\protect\hypertarget{def-vgeneral}{}\label{def-vgeneral}
 
-get from other visual function when formalised
+Let \(\textbf{X}\) be a random matrix on the probability space
+\((\Omega, \mathcal{F}, Pr)\). Let \(V\) be a function that maps
+\(\textbf{X}\) from \((\Omega, \mathcal{F}, Pr)\) to the space of all
+visual statistics, \(\Psi\). The visual function, \(V\), can be
+decomposed into the following composite function:
+
+\[
+V = A \circ O \circ G^* \circ S^* \circ M^*
+\]
 
 \end{definition}
+
+This may feel rather anticlimactic, but this visual function is the same
+function that was used to make every single uncertainty visualisation in
+this paper, along with an uncertainty visualisation version of any
+graphic you have ever made in your life. Requests for an uncertainty
+visualisation system that can perform EDA date back further than 30
+years \citep{MacEachren1992}, and with this function, it is now just as
+easy as EDA with any other data.
 
 \section{Emergent Aesthetics}\label{emergent-aesthetics}
 
@@ -1374,9 +1502,9 @@ Some may read the previous sections and be amazed by the power formalism
 through mathematics can bring to visualisation, others may be upset by
 what they perceive as an exercise in mathematical pedantry. After all,
 what do mathematical definitions have to do with the pursuit of beauty
-and truth in visualisation? In this final section, we will explain how
-the rules of visual statistics is not mathematical pedantry, but rather
-a requirement to avoid creating a graphics that are misleading, or
+in visualisation? In this final section, we will explain how the rules
+of visual statistics is not mathematical pedantry, but rather a
+requirement to avoid creating a graphics that are misleading, or
 downright wrong.
 
 Despite only using samples to depict uncertainty this paper, as well as
