@@ -92,7 +92,7 @@ theme_set( theme_gdocs() +
 
 ## Introduction
 
-> "Elegant design requires us to think about a theory of graphics, not charts" @Leland2005
+> "Elegant design requires us to think about a theory of graphics, not charts." @Leland2005
 
 Uncertainty visualisation has suffered from a serious lack of formalisation in recent years which has resulted in an overwhelming tsunami of named plots.
 The practice of naming plots turns the field into a race, where authors are incentivised to brand their name on as many graphics as possible, rather than work towards a cohesive theory of visualisation.
@@ -101,7 +101,7 @@ No visualisation problem is too niche as we see visualisations of 2D-intervals c
 No plot change too small with simulated outcomes on lines called spaghetti plots, on maps called pixel maps [@Vizumap], on bar charts called fuzzygrams [@Kay2023], and when the outcomes are animated we call them hypothetical outcome plot (HOPs) [@Hullman2015].
 No dead horse too beaten with probability functions having more names than ways to differentiate them with terms like histogram, density plot, violin plot, ridgeline plot, rain plot, dot plot, and gradient plot only scratching the surface [@Kay2023].
 
-It is often said that the computer clears the mind, so we might assume that these hyper specific naming convention do not extend to the landscape of uncertainty visualisation software. 
+It is often said that the computer clears the mind, so we might assume that these hyper specific naming conventions do not extend to the landscape of uncertainty visualisation software. 
 This assumption would be wrong. 
 Even just within the R ecosystem of `ggplot2` extensions there is an overwhelming number of choices leaving users unclear when each package should be used and for what purposes.
 A density plot can be made using `ggplot2`, `ggbeeswarm`, `ggridges`, `ggrain`, `ggdist`, `ggpointdensity`, and `ggdensity`, all packages with similar descriptions and overlapping designs.
@@ -115,37 +115,37 @@ A useful uncertainty visualisation system should allow for exploration with unce
 
 This implies the real gap in uncertainty visualisation is not new plots or bespoke software, but structure and the flexibility that comes with it. 
 It is not as though structure does not exist in the visualisation literature.
-Standard statistical graphics have been formalised within The Grammar of Graphics [@Leland2005; @ggplot2] for several decades.
+Standard statistical graphics have been formalised within **the grammar of graphics** [@Leland2005; @ggplot2] for several decades.
 Rather, the problem is that this structure has largely been ignored by the uncertainty visualisation community, bar the work of @Kay2023 for his work on the `ggdist` R package.
 Along with this formalisation of visualisations of univariate probability functions, Kay expressed hope for a single coherent uncertainty visualisation framework.
 This single unified framework, along with it's implementation in `ggdibbler` is what will be discussed in the rest of this paper. 
 
 ## What is uncertainty visualisation?
 Flexibility is a natural consequence of formalisation.
-By establishing a set of rules that always work we save ourselves from having to design bespoke software for every single individual case. 
+By establishing a set of rules that always work, we save ourselves from having to design bespoke software for every single individual case. 
 Developing these rules requires a concrete understanding of what an "uncertainty visualisation" actually is.
 Specifically, this means identifying where the uncertainty is coming from and deciding what we should do with it.
 
 ### Statistical inference and exploratory data analysis
 Creating a concrete and well defined uncertainty visualisation system has proven difficult due to uncertainty's abstract and omnipresent nature. 
 This is made worse by the fact that uncertainty often plays two roles in our analysis; one of noise and one of signal [@Mason2024].
-Uncertainty as a topic of inference in of itself is uncertainty as signal, while the uncertainty that *interferes* with our inference is uncertainty as noise.
+Uncertainty as a topic of inference in of itself is uncertainty as signal (*XXX it would be helpful to give an example here, like the exceednace map, perhaps?*), while the uncertainty that *interferes* with our inference is uncertainty as noise.
 @Mason2024 argues that uncertainty acting as noise is the only uncertainty we should be concerned with, but the conflation of the two approaches creates a lot of confusion in the literature.
 This confusion is not only created by the "uncertainty" component of uncertainty visualisation, it can also be created by the dual roles of visualisation itself.
   
-Visualisations can simultaneously be used for exploratory data analysis (EDA) which is the process of searching for interesting hypothesis, and for confirmatory data analysis (CDA) the process of verifying hypothesis [@Tukey1977]. 
+Visualisations can simultaneously be used for exploratory data analysis (EDA) which is the process of searching for interesting hypotheses, and for confirmatory data analysis (CDA) the process of verifying a hypothesis [@Tukey1977]. 
 Some have argued that the two methods are not entirely distinct as it is often difficult to draw a hard line between EDA and CDA [@Hullman2021].
-We would argue that the approaches exist on a continuum, where we have an inherent trade off between the number of hypothesis we can look for and the certainty of any conclusions reached. 
+We would argue that the approaches exist on a continuum, where we have an inherent trade-off between the number of hypotheses we can look for and the certainty of any conclusions reached. 
 It can help to think of the knowledge generating process of EDA and CDA as the settings on a hose, where EDA as a fine misting spray that touches everything in the room, and CDA is a high pressure jet capable of obliterating any and all debris from any single spot. 
 
 The quest for a flexible uncertainty visualisation tool is fundamentally a quest for a tool that can perform EDA.
-The problem with this goal is that EDA has uncertainty that is inherent to the approach which is often conflated with the uncertainty that comes from our data
+The problem with this goal is that EDA has uncertainty that is inherent to the approach which is often conflated with the uncertainty that comes from our data.
 The EDA versus CDA dichotomy is better known as inductive versus deductive reasoning within formal logic, where uncertainty in our conclusions is inherent to induction, but not deduction.
-This means that EDA, inductions counterpart, has uncertainty in any conclusions reached through the method, with the requirement to follow our new-found hypothesis up with CDA if we want true certainty. 
+This means that EDA, inductions counterpart, has uncertainty in any conclusions reached through the method, with the requirement to follow up our new-found hypothesis with CDA if we want true certainty. 
 Visualisation authors often try to account for this inherent uncertainty, believing the uncertainty inherent to EDA can somehow be incorporated into our plots.
 This causes authors to try to perform some kind of statistical super-test, where they pre-emptively hedge against every false inferences that could possibly be drawn from a graphic [@Guo2024; @Hullman2021; @Savvides2019]. 
-This is typically done by visualising a null distribution alongside the observed data on a single plot, an approach that is statistically identical the line-up protocol [@Buja2009]. 
-These method are, fundamentally, deductive reasoning, and therefore not EDA. 
+This is typically done by visualising a null distribution alongside the observed data on a single plot, an approach that is statistically identical to the line-up protocol [@Buja2009]. 
+These methods are, fundamentally, deductive reasoning, and therefore not EDA. 
 This is not to say these approaches are pointless, the line-up protocol is a particularly useful alternative to hypothesis testing, as they allow for statistical inference when there is no classical test available [@Hofmann2012].
 Rather the problem is just that it is not EDA.
 The sum total a lot of CDA is not EDA, just as franticly swinging a high pressured jet around a room is not equivalent to using a misting spray.
@@ -166,7 +166,7 @@ Therefore, according to the philosophy proposed by @ggplot2, it should be kept a
 In `ggdibbler`, this separation is created using `distributional` [@distributional], which allows users to store distributions inside data frames as individual cells. 
 We will work from the assumption that users have already quantified the uncertainty as distributions before attempting to visualise it and simply design a system that allows for `distributional` inputs. 
 If readers are looking for help on how to do this, you may be better off reading @Mason2024 as that will not be the focus of this work.
-Instead, we will discuss how to redesign data visualisation such that we can pass a random matrix just as easily as we can pass our deterministic data frame. 
+Instead, we will discuss how to redesign a data visualisation such that we can pass a random matrix just as easily as we can pass our deterministic data frame. 
 
 ### The signal and noise dichotomy
 Once we have distributions to feed into our visualisation system, what exactly shout it *do* with those distributions? 
