@@ -38,7 +38,7 @@ author:
       city:  Lincoln
       country: United States
 bibliography: paper.bib
-abstract: Random variables are as common as mud in statistics, and visualisations are one of the most versatile tools in the field, so it is a wonder why we do not have a methodology for visualising random variables. This gap is particularly evident for exploratory data analysis (EDA), with this first requests for an uncertainty visualisation tool that can perform EDA dating back over 30 years. We address this gap by designing a functional framework for visualisation, which argues that we should consider visualisations to be continuous functions that must adhere to principles of continuity. In the case of random variable inputs, this means the visualisations should obey the Continuous Mapping Theorem (CMT). By breaking the visual function down into its components, we are able to identify which parts of the mapping are ill-defined for random variable inputs and redefine them in a way that guarantees both the flexibility required for EDA and the statistical sensibility of CMT. This formalisation represents a complete integration of uncertainty into the grammar of graphics, which we show by implementing the theory in the R package, "ggdibbler". The ggdibbler software is a "ggplot2" extension that allows users to replace the data of any plotting function with a random variable, with the guarantee that the visualisation will have the same convergence properties as its underlying data.
+abstract: Random variables are as common as mud in statistics, and visualisations are one of the most versatile tools in the field, so it is a wonder why we do not have a methodology for visualising random variables. This gap is particularly evident for exploratory data analysis (EDA), with this first requests for an uncertainty visualisation tool that can perform EDA dating back over 30 years. We address this gap by designing a functional framework for visualisation, which argues that we should consider visualisations to be continuous functions that must adhere to principles of continuity. In the case of random variable inputs, this means the visualisations should obey the continuous mapping theorem (CMT). By breaking the visual function down into its components, we are able to identify which parts of the mapping are ill-defined for random variable inputs and redefine them in a way that guarantees both the flexibility required for EDA and the statistical sensibility of CMT. This formalisation represents a complete integration of uncertainty into the grammar of graphics, which we show by implementing the theory in the R package, "ggdibbler". The ggdibbler software is a "ggplot2" extension that allows users to replace the data of any plotting function with a random variable, with the guarantee that the visualisation will have the same convergence properties as its underlying data.
 date: last-modified
 toc: false
 number-sections: true
@@ -223,27 +223,26 @@ The reasoning is rooted in strong statistical foundations, we just need to expan
 
 ## Visual Statistics
 When deciding how uncertainty visualisations *should* behave, we must look to the broader goals of the field for guidance. 
-These goals were discussed at length by @Mason2024 who concluded that the purpose of uncertainty visualisation is to perform signal suppression. 
+These goals were discussed at length by @Mason2024 who concluded that the purpose of uncertainty visualisation is to perform signal suppression. (*XXX too much pointing back to Mason 2024*)
 That is, we should include the uncertainty as "noise" in such a way that the strength of the visual "signal" is directly proportional to the certainty of our conclusions. 
 This realistically translates to a desire for visualisations to maintain the statistical properties of the underlying data. 
-More specifically it is a request that our graphics uphold continuous mapping theorem.
-For those that are a little rusty, continuous mapping theorem (or the version we will need for our purposes) looks something like this.
+More specifically it is a request that our graphics uphold continuous mapping theorem (*XXX needs citation*), as adapted to our graphical needs as follows.
 
+(*XXX There is a jump from distributions to random matrices. Not sure how the two relate to one another*)
 
 ::: {#thm-cmt}
 
 ## Continuous mapping theorem
-Let $\textbf{X}$, be an be an $n \times m$ random matrix on the sample space $\Omega$, and let $X$ be an $n \times m$ deterministic matrix, also on the sample space $\Omega$. Let $f$ $E\xrightarrow{} E'$ be a continuous function from one metric space, $E$, to another $E'$. Then:
+Let $\textbf{X}$, be an $n \times m$ random matrix on the sample space $\Omega$, and let $X$ be an $n \times m$ deterministic matrix, also on the sample space $\Omega$. Let $f: E\xrightarrow{} E'$ be a continuous function from one metric space, $E$, to another $E'$. Then:
 $$\textbf{X} \xrightarrow{p} X \Rightarrow f(\textbf{X}) \xrightarrow{p} f(X)$$
 :::
 
 What does this mean for our uncertainty visualisation system? 
 Well, if we can represent our a visualisation as a function that maps from one metric space to another, then @thm-cmt should apply.
 Thankfully, half of this job has already been done for us.
-The Grammar of Graphics is a theoretical framework which characterises a visualisation as a series of composite functions [@Leland2005]. 
-This formalisation is a little long winded, taking up most of the textbook, so we are going to summarise the key aspects of approach here.
-To assist with understanding @def-vfunc, we have also provided @fig-gog which is a visual diagram of the composite function
-The figure shows each step of the visualisation process with highlighted sections indicating the stages we will need to adjust for uncertainty visualisation.
+The grammar of graphics is a theoretical framework which characterises a visualisation as a series of composite functions [@Leland2005]. 
+This formalisation is lengthy, so we summarise the key aspects of it in  @def-vfunc, and the associated @fig-gog. 
+The figure shows each step of the visualisation process with highlighted sections indicating the stages we will need to adjust for achieve uncertainty visualisation. (*XXX should there be a reference to the Majumder et al JASA paper here? Because this notation and conceptualisation appears to build from that.*)
 
 ::: {#def-vfunc}
 
@@ -264,10 +263,10 @@ where:
 :::
 
 
-![A simplified diagram of the steps required to render a plot, as outlined in the Grammar of Graphics. The steps that require an adjustment for uncertainty visualisation are scales, statistics, and the position adjustment within the geometry. Those steps are highlighted in the diagram. ](drawings/grammar2.jpeg){#fig-gog}
+![A simplified diagram of the steps required to render a plot, as outlined in the grammar of graphics. The steps that require an adjustment for uncertainty visualisation are scales, statistics, and the position adjustment within the geometry. Those steps are highlighted in the diagram. ](drawings/grammar2.jpeg){#fig-gog}
 
 The beauty of @def-vfunc and @thm-cmt, is that if we accept the idea that a visualisation is a continuous function, then adhering to @thm-cmt is not an nice property but rather a *fundamental requirement* of any visualisation of a random matrix.
-Looking at @def-vfunc and @thm-cmt side by side, there are three glaring discrepancies that prevent us from immediately applying @thm-cmt to our visual function. 
+Looking at @def-vfunc and @thm-cmt side-by-side, there are three glaring discrepancies that prevent us from immediately applying @thm-cmt to our visual function. 
 The first issue is that $\Omega$ and $\Psi$ are not necessarily metric spaces.
 The second issue is that, because we have no metric spaces, we have no concept of convergence for visual functions.
 The third issue is that @def-vfunc is not well defined for random matrices.
@@ -277,7 +276,7 @@ The idea that both $\Omega$ and $\Psi$ are metric spaces is actually not a terri
 After all, one of the core tenants of statistical graphics is that they maintain the link between data and visual aesthetic [@Leland2005].
 This point was made rather comically by @Bartonicek2025 who drew two rectangles stacked on top of each other, and pointed out it was not a stacked bar chart. 
 The idea that there is some kind of structure, or ordering that we need to maintain certainty implies that $\Omega$ is a metric space.
-Even if we accept that $\Omega$ itself is not a metric space, the first step of the analysis is to scale the data to $R$, which is *certainty* a metric space.
+Even if we accept that $\Omega$ itself is not a metric space, the first step of the analysis is to scale the data to $\mathbb{R}^p$, which is *certainly* a metric space.
 Since the scale function $M$ translates the meaning of our data to the real number line, a visualisation with a different scale could create a visually identical graphic, but the interpretation of the graphic would be fundamentally different. 
 For this reason, we will assume that $M$ is a fixed component of the metric space.
 If we turn our attention to $\Psi$, our sense of distance gets a little more abstract. 
