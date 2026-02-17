@@ -413,7 +413,7 @@ easily as we can pass our deterministic data frame.
 dichotomy}\label{the-signal-and-noise-dichotomy}
 
 Once we have distributions to feed into our visualisation system, what
-exactly shout it \emph{do} with those distributions? Lets investigate
+exactly should it \emph{do} with those distributions? Let's investigate
 this question using an example where we visualise a density plot of our
 data.
 
@@ -423,20 +423,21 @@ we feed this vector into a density plot function, such as
 \texttt{geom\_density()} from \texttt{ggplot2}, how should it behave?
 Hopefully this case is obvious, and the output of this function is shown
 in Figure~\ref{fig-dist-example-1}. A density curve of our data is
-estimated, and plot using a line geometry. This is a straightforward
-example, but what happens when our input is a distribution? This can
-occur if, for example, the tool used to record the heights has an
-inherent measurement error. Now, we have a vector, \(\textbf{X}\), of 15
-distributions, where \(\textbf{X}_i \sim N(x_i, \sigma_i)\), where
-\(x_i\) is the recorded value, and \(\sigma_i\) is an estimated variance
-based on the environmental conditions of the measurement. There are two
-routes we can take when it comes to visualising this estimate.
+estimated, and displayed using a line geometry. This is a
+straightforward example, but what happens when our input is a
+distribution? This can occur if, for example, the tool used to record
+the heights has an inherent measurement error. Now, we have a vector,
+\(\textbf{X}\), of 15 distributions, where
+\(\textbf{X}_i \sim N(x_i, \sigma_i)\), where \(x_i\) is the recorded
+value, and \(\sigma_i\) is an estimated variance based on the
+environmental conditions of the measurement. There are two routes we can
+take when it comes to visualising this estimate.
 Figure~\ref{fig-dist-example-2} is made using \texttt{ggdist} and it
 shows the case where we are interested in the distribution of each
 individual measurement. Figure~\ref{fig-dist-example-3} is made using
 \texttt{ggdibbler} and it shows the distribution of the entire
 population, \emph{but} carries forward the variability in the density
-that comes with having distribution inputs.
+that comes with having distributional inputs.
 
 \begin{figure}
 
@@ -489,12 +490,12 @@ appearance and conclusions of the graphic.}
 The distinction between the two approaches presented in
 Figure~\ref{fig-dist-example} is the same signal, noise paradigm
 presented by \citet{Mason2024}. In Figure~\ref{fig-dist-example-2} as we
-are interested in the shape of the distribution in of itself, so we are
-visualising the uncertainty as signal. In
+are interested in the shape of the distribution in and of itself, so we
+are visualising the uncertainty as signal. In
 Figure~\ref{fig-dist-example-3} we are not interested in the uncertainty
-in of itself, but rather, we only included it to see how it would change
-the conclusions from Figure~\ref{fig-dist-example-1}. Given these two
-approaches, which plot is the ``correct'' plot? Well, there isn't
+in and of itself, but rather, we only included it to see how it would
+change the conclusions from Figure~\ref{fig-dist-example-1}. Given these
+two approaches, which plot is the ``correct'' plot? Well, there isn't
 exactly an answer to this question, as it depends on the goals of our
 analysis and what we are looking to infer from making the plot. There
 is, however, a correct answer to a related question. If you want to

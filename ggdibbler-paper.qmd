@@ -169,19 +169,19 @@ If readers are looking for help on how to do this, you may be better off reading
 Instead, we will discuss how to redesign a data visualisation such that we can pass a random matrix just as easily as we can pass our deterministic data frame. 
 
 ### The signal and noise dichotomy
-Once we have distributions to feed into our visualisation system, what exactly shout it *do* with those distributions? 
-Lets investigate this question using an example where we visualise a density plot of our data.
+Once we have distributions to feed into our visualisation system, what exactly should it *do* with those distributions? 
+Let's investigate this question using an example where we visualise a density plot of our data.
 
 Let's say we have a vector, $X$, that contains the heights of 15 different women, where each $x_i$ represents one measured height.
 If we feed this vector into a density plot function, such as `geom_density()` from `ggplot2`, how should it behave? 
 Hopefully this case is obvious, and the output of this function is shown in @fig-dist-example-1.
-A density curve of our data is estimated, and plot using a line geometry. 
+A density curve of our data is estimated, and displayed using a line geometry. 
 This is a straightforward example, but what happens when our input is a distribution? 
 This can occur if, for example, the tool used to record the heights has an inherent measurement error.
 Now, we have a vector, $\textbf{X}$, of 15 distributions, where $\textbf{X}_i \sim N(x_i, \sigma_i)$, where $x_i$ is the recorded value, and $\sigma_i$ is an estimated variance based on the environmental conditions of the measurement. 
 There are two routes we can take when it comes to visualising this estimate. 
 @fig-dist-example-2 is made using `ggdist` and it shows the case where we are interested in the distribution of each individual measurement. 
-@fig-dist-example-3 is made using `ggdibbler` and it shows the distribution of the entire population, *but* carries forward the variability in the density that comes with having distribution inputs.
+@fig-dist-example-3 is made using `ggdibbler` and it shows the distribution of the entire population, *but* carries forward the variability in the density that comes with having distributional inputs.
 
 ```{r}
 #| label: fig-dist-example
@@ -205,7 +205,7 @@ ggplot(data = density_data) +
 ggplot(data = density_data) +
   stat_slab(aes(xdist = xdist), colour = "black", fill=NA,
             linewidth = 0.5)+
-  xlab("Height")
+  xlab("Height") + ylab("density")
 
 ggplot(data = density_data) + 
   geom_density_sample(aes(x=xdist), times=100, linewidth=0.1) +
@@ -213,8 +213,8 @@ ggplot(data = density_data) +
 ```
 
 The distinction between the two approaches presented in @fig-dist-example is the same signal, noise paradigm presented by @Mason2024. 
-In @fig-dist-example-2 as we are interested in the shape of the distribution in of itself, so we are visualising the uncertainty as signal.
-In @fig-dist-example-3 we are not interested in the uncertainty in of itself, but rather, we only included it to see how it would change the conclusions from @fig-dist-example-1. 
+In @fig-dist-example-2 as we are interested in the shape of the distribution in and of itself, so we are visualising the uncertainty as signal.
+In @fig-dist-example-3 we are not interested in the uncertainty in and of itself, but rather, we only included it to see how it would change the conclusions from @fig-dist-example-1. 
 Given these two approaches, which plot is the "correct" plot? 
 Well, there isn't exactly an answer to this question, as it depends on the goals of our analysis and what we are looking to infer from making the plot.
 There is, however, a correct answer to a related question. 
