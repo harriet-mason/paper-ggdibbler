@@ -228,7 +228,7 @@ That is, we should include the uncertainty as "noise" in such a way that the str
 This realistically translates to a desire for visualisations to maintain the statistical properties of the underlying data. 
 More specifically it is a request that our graphics uphold continuous mapping theorem (*XXX needs citation*), as adapted to our graphical needs as follows.
 
-(*XXX There is a jump from distributions to random matrices. Not sure how the two relate to one another*)
+(*XXX There is a jump from distributions to random matrices. Not sure how the two relate to one another. And also the distinction between a random matrix and a deterministic matrix, that is not explained.*)
 
 ::: {#thm-cmt}
 
