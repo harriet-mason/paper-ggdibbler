@@ -281,7 +281,7 @@ Since the scale function $M$ translates the meaning of our data to the real numb
 For this reason, we will assume that $M$ is a fixed component of the metric space.
 If we turn our attention to $\Psi$, our sense of distance gets a little more abstract. 
 The distance metric of "just noticeable differences" was discussed by @Leland2005 when considering the output of the aesthetic function, $A$, which maps to $\Psi$.
-This is similar to the distance metric of visual differentiability used by the line-up protocol [@Buja2009], although the line-up protocol is measuring something closer to Mahalanobis distance on $\Psi$ rather than a Euclidean distance equivalent (*XXX why?).
+This is similar to the distance metric of visual differentiability used by the line-up protocol [@Buja2009], although the line-up protocol is measuring something closer to Mahalanobis distance on $\Psi$ rather than a Euclidean distance equivalent (*XXX why?*).
 We will not be using a specialised distance metric like Mahalanobis distance, but instead we we will use the idea of "just noticeable differences" to represent $d$, as our metric for $\Psi$. 
 Metaphorical distances are not outside the scope of well defined distance metrics, and $d$ does, at least intuitively, fit into the general notion of a metric. 
 While this discussion is wildly insufficient to formally claim ($\Psi$, $d$) is a metric space, for the purposes of this paper, we will assume $d$ is a metric and therefore ($\Psi$, $d$) is a metric space.
