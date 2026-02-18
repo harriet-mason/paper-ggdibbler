@@ -651,23 +651,22 @@ considering the output of the aesthetic function, \(A\), which maps to
 differentiability used by the line-up protocol \citep{Buja2009},
 although the line-up protocol is measuring something closer to
 Mahalanobis distance on \(\Psi\) rather than a Euclidean distance
-equivalent. We will not be using a specialised distance metric like
-Mahalanobis distance, but instead we we will use the idea of ``just
-noticeable differences'' to represent \(d\), as our metric for \(\Psi\).
-Metaphorical distances are not outside the scope of well defined
-distance metrics, and \(d\) does, at least intuitively, fit into the
-general notion of a metric. While this discussion is wildly insufficient
-to formally claim (\(\Psi\), \(d\)) is a metric space, for the purposes
-of this paper, we will assume \(d\) is a metric and therefore (\(\Psi\),
-\(d\)) is a metric space. Readers should keep in mind that this claim is
-not backed up by a formal proof.
+equivalent (*XXX why?). We will not be using a specialised distance
+metric like Mahalanobis distance, but instead we we will use the idea of
+``just noticeable differences'' to represent \(d\), as our metric for
+\(\Psi\). Metaphorical distances are not outside the scope of well
+defined distance metrics, and \(d\) does, at least intuitively, fit into
+the general notion of a metric. While this discussion is wildly
+insufficient to formally claim (\(\Psi\), \(d\)) is a metric space, for
+the purposes of this paper, we will assume \(d\) is a metric and
+therefore (\(\Psi\), \(d\)) is a metric space. Readers should keep in
+mind that this claim is not backed up by a formal proof.
 
 With the metric space out of the way, we need to address the fact that
 we have no concept of convergence for visual functions. Thankfully, this
 is also covered by our definition of a metric space. We will consider
 two plots ``visually converged'' if a viewer cannot tell the difference
-between two plots. This is stated more formally in
-Definition~\ref{def-converge}.
+between two plots, as stated in Definition~\ref{def-converge}.
 
 \begin{definition}[Visual
 convergence]\protect\hypertarget{def-converge}{}\label{def-converge}
@@ -709,8 +708,7 @@ finish, we should have a generalised visual function that can take
 random matrix inputs regardless of the visualisation defined by the
 function.
 
-\section{\texorpdfstring{Infrastructure of
-\texttt{ggdibbler}}{Infrastructure of ggdibbler}}\label{infrastructure-of-ggdibbler}
+\section{Software infrastructure}\label{software-infrastructure}
 
 In going through the changes we will make to \(V\), we will also discuss
 the implementation of these changes in \texttt{ggdibbler}. Ultimately we
