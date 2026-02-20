@@ -129,6 +129,8 @@ Now, a list of examples is helpful, but not exactly sufficient to describe the g
 - z axis is captured when we plot geometries on top of one another - Random vs deterministic position 
 
 # random paragraphs
+I feel like the distinction is that scales/statistics/geometry influence the statistical validity of the rendering, and coordinate/aesthetic influence its perceptual validity. This would help to explain why I only needed to edit the scales, statistics, and geometry components (because uncertainty visualisation is a statistical question). Leaving statistical validity to the aesthetic component (i.e. VSUP and bivariate map) leads to all the nightmare problems Alison and I were dealing with. It also implies that changes/additions to the grammar should be validated on their relevant distance metric, keeping the other distance metric constant.
+
 Any statistic that can be calculated after the scale that could not be calculated beforehand has no meaningful interpretation and should not be performed. For example, scaling would allows us to take the average of unordered categorical data. The distinction between $\Omega$ and $R$ can be blurred as our original data is often a numerical measurement, but they are certainly distinct spaces. To prevent this, $S$ should probably occur before $M$, but reordering the visual function is beyond the scope of this paper.
 
 You can't even add summary statistics in a separate `ggplot2` layer.
