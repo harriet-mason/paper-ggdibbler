@@ -187,7 +187,7 @@
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\date{February 18, 2026}
+\date{February 24, 2026}
 \title{\bf A Functional Framework for Uncertainty Visualisation}
 \author{
 Harriet Mason\\
@@ -316,12 +316,12 @@ roles in our analysis; one of noise and one of signal \citep{Mason2024}.
 Uncertainty as a topic of inference in of itself is uncertainty as
 signal (\emph{XXX it would be helpful to give an example here, like the
 exceednace map, perhaps?}), while the uncertainty that \emph{interferes}
-with our inference is uncertainty as noise. \citet{Mason2024} argues
-that uncertainty acting as noise is the only uncertainty we should be
-concerned with, but the conflation of the two approaches creates a lot
-of confusion in the literature. This confusion is not only created by
-the ``uncertainty'' component of uncertainty visualisation, it can also
-be created by the dual roles of visualisation itself.
+with our inference is uncertainty as noise. We argue that uncertainty
+acting as noise is the only uncertainty we should be concerned with, but
+the conflation of the two approaches creates a lot of confusion in the
+literature. This confusion is not only created by the ``uncertainty''
+component of uncertainty visualisation, it can also be created by the
+dual roles of visualisation itself.
 
 Visualisations can simultaneously be used for exploratory data analysis
 (EDA) which is the process of searching for interesting hypotheses, and
@@ -508,21 +508,32 @@ to visual statistics.
 \section{Visual Statistics}\label{visual-statistics}
 
 When deciding how uncertainty visualisations \emph{should} behave, we
-must look to the broader goals of the field for guidance. These goals
-were discussed at length by \citet{Mason2024} who concluded that the
-purpose of uncertainty visualisation is to perform signal suppression.
-(\emph{XXX too much pointing back to Mason 2024}) That is, we should
-include the uncertainty as ``noise'' in such a way that the strength of
-the visual ``signal'' is directly proportional to the certainty of our
-conclusions. This realistically translates to a desire for
+must look to the broader goals of the field for guidance. The purpose of
+uncertainty visualisation is to perform signal suppression, that is, we
+should include the uncertainty as ``noise'' in such a way that the
+strength of the visual ``signal'' is directly related to the certainty
+of our conclusions. This realistically translates to a desire for
 visualisations to maintain the statistical properties of the underlying
-data. More specifically it is a request that our graphics uphold
-continuous mapping theorem (\emph{XXX needs citation}), as adapted to
-our graphical needs as follows.
+data. More specifically, it is a request that our graphics uphold
+\emph{continuous mapping theorem} \citep{mann_wald}, albeit a version
+adapted to our graphical needs. We can also consider when distributions
+replace single values that the input to the graphics is a \emph{random
+matrix} rather than a \emph{deterministic matrix}.
 
-(\emph{XXX There is a jump from distributions to random matrices. Not
-sure how the two relate to one another. And also the distinction between
-a random matrix and a deterministic matrix, that is not explained.})
+\begin{definition}[Random
+matrix]\protect\hypertarget{def-random-matrix}{}\label{def-random-matrix}
+
+A matrix whose entries are random variables drawn from some probability
+distribution.
+
+\end{definition}
+
+\begin{definition}[Deterministic
+matrix]\protect\hypertarget{def-random-matrix}{}\label{def-random-matrix}
+
+A regular matrix with single value entries.
+
+\end{definition}
 
 \begin{theorem}[Continuous mapping
 theorem]\protect\hypertarget{thm-cmt}{}\label{thm-cmt}

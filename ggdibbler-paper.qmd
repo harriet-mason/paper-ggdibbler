@@ -130,7 +130,7 @@ Specifically, this means identifying where the uncertainty is coming from and de
 Creating a concrete and well defined uncertainty visualisation system has proven difficult due to uncertainty's abstract and omnipresent nature. 
 This is made worse by the fact that uncertainty often plays two roles in our analysis; one of noise and one of signal [@Mason2024].
 Uncertainty as a topic of inference in of itself is uncertainty as signal (*XXX it would be helpful to give an example here, like the exceednace map, perhaps?*), while the uncertainty that *interferes* with our inference is uncertainty as noise.
-@Mason2024 argues that uncertainty acting as noise is the only uncertainty we should be concerned with, but the conflation of the two approaches creates a lot of confusion in the literature.
+We argue that uncertainty acting as noise is the only uncertainty we should be concerned with, but the conflation of the two approaches creates a lot of confusion in the literature.
 This confusion is not only created by the "uncertainty" component of uncertainty visualisation, it can also be created by the dual roles of visualisation itself.
   
 Visualisations can simultaneously be used for exploratory data analysis (EDA) which is the process of searching for interesting hypotheses, and for confirmatory data analysis (CDA) the process of verifying a hypothesis [@Tukey1977]. 
@@ -222,13 +222,21 @@ If you want to know: "Which plot is the correct behaviour of `geom_density` with
 The reasoning is rooted in strong statistical foundations, we just need to expand the concepts to visual statistics.
 
 ## Visual Statistics
-When deciding how uncertainty visualisations *should* behave, we must look to the broader goals of the field for guidance. 
-These goals were discussed at length by @Mason2024 who concluded that the purpose of uncertainty visualisation is to perform signal suppression. (*XXX too much pointing back to Mason 2024*)
-That is, we should include the uncertainty as "noise" in such a way that the strength of the visual "signal" is directly proportional to the certainty of our conclusions. 
-This realistically translates to a desire for visualisations to maintain the statistical properties of the underlying data. 
-More specifically it is a request that our graphics uphold continuous mapping theorem (*XXX needs citation*), as adapted to our graphical needs as follows.
 
-(*XXX There is a jump from distributions to random matrices. Not sure how the two relate to one another. And also the distinction between a random matrix and a deterministic matrix, that is not explained.*)
+When deciding how uncertainty visualisations *should* behave, we must look to the broader goals of the field for guidance. The purpose of uncertainty visualisation is to perform signal suppression, that is, we should include the uncertainty as "noise" in such a way that the strength of the visual "signal" is directly related to the certainty of our conclusions.  This realistically translates to a desire for visualisations to maintain the statistical properties of the underlying data. 
+More specifically, it is a request that our graphics uphold *continuous mapping theorem* [@mann_wald], albeit a version adapted to our graphical needs. We can also consider when distributions replace single values that the input to the graphics is a *random matrix* rather than a *deterministic matrix*.
+
+::: {#def-random-matrix}
+## Random matrix
+
+A matrix whose entries are random variables drawn from some probability distribution.
+:::
+
+::: {#def-random-matrix}
+## Deterministic matrix
+
+A regular matrix with single value entries.
+:::
 
 ::: {#thm-cmt}
 
@@ -548,7 +556,7 @@ In other words, they have visually converged by @def-converge.
 To be more specific, let $V(\textbf{X})_i$ is the $i^{th}$ rendering of a `ggdibbler` plot, then we would say that the plot has converged (and our sample size is large enough) when $d(V(\textbf{X})_i, V(\textbf{X})_j)=0 \forall i$.
 This process of visual convergence is shown in @fig-correct-times. We can see that the full shape of the distribution becomes more visible as the `times` argument increases (the input is a scatter plot of uniform distributions).
 
-```{r correct-times}
+```{r}
 #| label: fig-correct-times
 #| layout-ncol: 3
 #| fig-cap: "A scatter plot of a random matrix version of the mtcars data from the 'datsets' R package, with the aesthetic mapping x=mpg, y=wt and colour=cyl. This plot shows the impact of an appropriately chosen times argument. We can see that as the sample size increases that the distributions form cohesive units, and stop looking like a collection of separate points with little connection. This is not always achievable due to computational cost but we should, at the very least, select a sample size that means our conclusions are not changing between renderings of the plot."
@@ -619,17 +627,17 @@ Interestingly, this split of appropriate versus inappropriate position adjustmen
 This suggests some underlying orthogonal relationship between uncertainty and interactivity in statistical graphics. 
 
 
-```{r dodgebarchart, fig.height=10}
+```{r}
 #| label: fig-positions
 #| layout-ncol: 2
+#| fig-height: 10
+#| out-width: 100%
 #| fig-cap: "Four stacked bar charts, made using the  each with a different position adjustment, to show the need for nested position adjustments. Plot (a) shows what a deterministic plot looks like for reference, while plots (b), (c), and (d) use the same visual function, but have a random variable input. We can see that stacking is not viable as plot (b) is unreadable and does not maintain continuity, while dodging (c) and transparency (d) work well. It is clear that we should not use the measurement axis for our samples position adjustment."
 #| fig-subcap: 
 #|   - "ggplot2: stack"
 #|   - "ggdibbler: stack"
 #|   - "ggdibbler: stack_dodge"
 #|   - "ggdibbler: stack_identity"
-#| fig-height: 5
-#| out-width: 100%
 
 ggplot(mpg, aes(class)) + 
   geom_bar_sample(aes(fill = drv), 
@@ -669,8 +677,9 @@ Managing colour with transparency will still produce a technically correct plot,
 The difference in the most appropriate position adjustment can cause conflict when we have multiple sources of uncertainty in a plot. 
 It would be interested to investigate this further with a perceptual experiment to test the effectiveness of different position adjustments for different aesthetics, but that is well beyond the scope of this paper.  
 
-```{r rightposition, fig.height=5, fig.align='center'}
+```{r}
 #| label: fig-rightposition
+#| fig-align: center
 #| layout-ncol: 2
 #| fig-cap: "An illustration of the impact aesthetic mapping and position adjustment pairings can have on the readability of the plot. The plot shows the effect of using transparency and dodging/jitter on the aesthetics of text and colour. When we are looking to extract shapes or text, transparency with no x/y position adjustment is the idea visualisation. When we are looking a colour, we prefer to have an x/y position adjustment and avoid using transparency. It would be interesting to verify the optimum aesthetic-position mappings through a perceptual experiment."
 #| fig-subcap: 
@@ -678,7 +687,7 @@ It would be interested to investigate this further with a perceptual experiment 
 #|   - "Text & jitter"
 #|   - "Colour & dodging"
 #|   - "Colour & transparency"
-#| fig-height: 5
+#| fig-height: 10
 #| out-width: 100%
 
 
@@ -777,7 +786,7 @@ Blur makes it more difficult to read the position but does not affect our abilit
 The inability to convey multiple types of uncertainty is the most common difficulty faced by uncertainty visualisation approaches [@geointerviews; @Hadjimichael2024; @MacEachren2005]. 
 Utilising emergent aesthetics allows us to add multiple types of uncertainty and ensure that any signal suppression in the plot is directly tied to a specific source of uncertainty. 
 
-```{r fuzzy-blur}
+```{r}
 #| label: fig-fuzzy-blur
 #| layout-ncol: 3
 #| fig-cap: "Two examples from the ggdibbler documentation, and one example from the ggdist documentation to illustrate the difference in the top-down versus emergent aesthetic approach. The blur and fuzziness emerge from the ggdibbler plots due to the sampling procedues, while the blur in ggdist is added manually as a top down aesthetic. We can see that the 'cliff' effect in the ggdist plot is not visible in the blurred ggdibbler plot, because it would impossible to generate that appearance from the underlying data."
