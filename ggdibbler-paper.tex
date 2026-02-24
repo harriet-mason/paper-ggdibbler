@@ -146,10 +146,10 @@
 \floatname{codelisting}{Listing}
 \newcommand*\listoflistings{\listof{codelisting}{List of Listings}}
 \usepackage{amsthm}
-\theoremstyle{plain}
-\newtheorem{theorem}{Theorem}[section]
 \theoremstyle{definition}
 \newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
 \theoremstyle{remark}
 \AtBeginDocument{\renewcommand*{\proofname}{Proof}}
 \newtheorem*{remark}{Remark}
@@ -554,12 +554,14 @@ Thankfully, half of this job has already been done for us. The grammar
 of graphics is a theoretical framework which characterises a
 visualisation as a series of composite functions \citep{Leland2005}.
 This formalisation is lengthy, so we summarise the key aspects of it in
-Definition~\ref{def-vfunc}, and the associated Figure~\ref{fig-gog}. The
-figure shows each step of the visualisation process with highlighted
-sections indicating the stages we will need to adjust for achieve
-uncertainty visualisation. (\emph{XXX should there be a reference to the
-Majumder et al JASA paper here? Because this notation and
-conceptualisation appears to build from that.})
+Definition~\ref{def-vfunc}, and Figure~\ref{fig-gog}, which shows each
+step of the visualisation process with highlighted sections indicating
+the stages we will need to adjust for achieve uncertainty visualisation.
+Note that these steps summarise the underlying architecture of the
+\texttt{ggplot2} implementation of the grammar, which is an essential
+foundation for this new software. The notation used for visual statistic
+builds on that developed in \citet{Majumder2013} where the term was
+first introduced in the context of conducting statistical inference.
 
 \begin{definition}[The deterministic visual
 function]\protect\hypertarget{def-vfunc}{}\label{def-vfunc}
@@ -617,11 +619,10 @@ V = A \circ O \circ G \circ S \circ M
 
 }
 
-\caption{\label{fig-gog}A simplified diagram of the steps required to
-render a plot, as outlined in the grammar of graphics. The steps that
-require an adjustment for uncertainty visualisation are scales,
-statistics, and the position adjustment within the geometry. Those steps
-are highlighted in the diagram.}
+\caption{\label{fig-gog}Illustration of the steps to render a plot, as
+defined by the grammar of graphics. For uncertainty visualisation,
+changes are needed for the highlighted steps: scales, statistics, and
+the position adjustment within the geometry.}
 
 \end{figure}%
 

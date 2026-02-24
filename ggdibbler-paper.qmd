@@ -249,8 +249,7 @@ What does this mean for our uncertainty visualisation system?
 Well, if we can represent our a visualisation as a function that maps from one metric space to another, then @thm-cmt should apply.
 Thankfully, half of this job has already been done for us.
 The grammar of graphics is a theoretical framework which characterises a visualisation as a series of composite functions [@Leland2005]. 
-This formalisation is lengthy, so we summarise the key aspects of it in  @def-vfunc, and the associated @fig-gog. 
-The figure shows each step of the visualisation process with highlighted sections indicating the stages we will need to adjust for achieve uncertainty visualisation. (*XXX should there be a reference to the Majumder et al JASA paper here? Because this notation and conceptualisation appears to build from that.*)
+This formalisation is lengthy, so we summarise the key aspects of it in  @def-vfunc, and @fig-gog, which shows each step of the visualisation process with highlighted sections indicating the stages we will need to adjust for achieve uncertainty visualisation. Note that these steps summarise the underlying architecture of the `ggplot2` implementation of the grammar, which is an essential foundation for this new software. The notation used for visual statistic builds on that developed in @Majumder2013 where the term was first introduced in the context of conducting statistical inference.
 
 ::: {#def-vfunc}
 
@@ -271,7 +270,7 @@ where:
 :::
 
 
-![A simplified diagram of the steps required to render a plot, as outlined in the grammar of graphics. The steps that require an adjustment for uncertainty visualisation are scales, statistics, and the position adjustment within the geometry. Those steps are highlighted in the diagram. ](drawings/grammar2.jpeg){#fig-gog}
+![Illustration of the steps to render a plot, as defined by the grammar of graphics. For uncertainty visualisation, changes are needed for the highlighted steps: scales, statistics, and the position adjustment within the geometry. ](drawings/grammar2.jpeg){#fig-gog}
 
 The beauty of @def-vfunc and @thm-cmt, is that if we accept the idea that a visualisation is a continuous function, then adhering to @thm-cmt is not an nice property but rather a *fundamental requirement* of any visualisation of a random matrix.
 Looking at @def-vfunc and @thm-cmt side-by-side, there are three glaring discrepancies that prevent us from immediately applying @thm-cmt to our visual function. 
