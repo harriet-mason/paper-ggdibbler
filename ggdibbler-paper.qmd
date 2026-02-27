@@ -129,7 +129,7 @@ Specifically, this means identifying where the uncertainty is coming from and de
 ### Statistical inference and exploratory data analysis
 Creating a concrete and well defined uncertainty visualisation system has proven difficult due to uncertainty's abstract and omnipresent nature. 
 This is made worse by the fact that uncertainty often plays two roles in our analysis; one of noise and one of signal [@Mason2024].
-Uncertainty as a topic of inference in of itself is uncertainty as signal (*XXX it would be helpful to give an example here, like the exceednace map, perhaps?*), while the uncertainty that *interferes* with our inference is uncertainty as noise.
+Uncertainty as a topic of inference in of itself is uncertainty as signal (*XXX it would be helpful to give an example here, like the exceedance map, perhaps?*), while the uncertainty that *interferes* with our inference is uncertainty as noise.
 We argue that uncertainty acting as noise is the only uncertainty we should be concerned with, but the conflation of the two approaches creates a lot of confusion in the literature.
 This confusion is not only created by the "uncertainty" component of uncertainty visualisation, it can also be created by the dual roles of visualisation itself.
   
@@ -148,7 +148,7 @@ This is typically done by visualising a null distribution alongside the observed
 These methods are, fundamentally, deductive reasoning, and therefore not EDA. 
 This is not to say these approaches are pointless, the line-up protocol is a particularly useful alternative to hypothesis testing, as they allow for statistical inference when there is no classical test available [@Hofmann2012].
 Rather the problem is just that it is not EDA.
-The sum total a lot of CDA is not EDA, just as franticly swinging a high pressured jet around a room is not equivalent to using a misting spray.
+The sum total a lot of CDA is not EDA, just as frantically swinging a high pressured jet around a room is not equivalent to using a misting spray.
 Even if you do manage to wet everything, you are going to use an exorbitant amount of water to do it (and possibly also break a few personal items).
 To truly create an uncertainty visualisation approach that is capable of EDA, we need to accept that uncertainty is inherent to the method, and it cannot be pre-emptively removed from the visualisations. 
 If we accept this fact, then the only possible source of uncertainty in our "flexible uncertainty visualisation system" is from the data itself. 
@@ -330,7 +330,7 @@ Readers familiar with programming paradigms might look at @def-vfunc and @thm-cm
 
 In OOP systems data is stored as objects, and methods that operate on these objects. The user interacts with these objects only through the methods, not by directly inspecting the elements. Objects can inherit, so special objects has the features that will work in a variety of settings, and also some additional special features. Different objects can respond to the same method call in different ways (polymorphisms). 
 
-Today's R contains several choices in data management, S3, S4, R6 and the latest S7. S3 forms the original framework, and an example of the polymorphism is the `print()` function, where what is printed will change depending on the object provided. For example, a `data.frame` will be printed differently from an `lm` (linear model object). It lacks the full characteristics of OOP though, because there ar eno formal class definitions and it is easy to misuse. S4 is stricter, and underlies all of the Bioconductor [@bioconductor] but more cumbersome for the user. S7 is designed to have the ease-of-use of S3 but the strict checks of S4. 
+Today's R contains several choices in data management, S3, S4, R6 and the latest S7. S3 forms the original framework, and an example of the polymorphism is the `print()` function, where what is printed will change depending on the object provided. For example, a `data.frame` will be printed differently from an `lm` (linear model object). It lacks the full characteristics of OOP though, because there are on formal class definitions and it is easy to misuse. S4 is stricter, and underlies all of the Bioconductor [@bioconductor] but more cumbersome for the user. S7 is designed to have the ease-of-use of S3 but the strict checks of S4. 
 
 The main reason to use OOP is polymorphisms, which allow us to apply the same function to different classes of input [@Wickham2019]. For example, this paradigm would allow us to create a `draw` function that accepts both `polygons` and `lines`, drawing either one without any special input from the user.
 If you have ever used `geom_sf` from `ggplot2` you have used this kind of system, as you can indiscriminately pass points, lines, and polygons to the function.
@@ -487,7 +487,7 @@ ggplot() +
   scale_x_continuous_distribution(limits = c(-2,2)) +
   scale_y_continuous_distribution(limits = c(-2,2))
 
-# Random slope and incercept
+# Random slope and intercept
 ggplot() + 
   geom_abline_sample(intercept = dist_uniform(-1, 1), slope = dist_uniform(-1, 1), 
                      times=100, alpha=0.3) +
@@ -613,7 +613,7 @@ There is one final change we need to make to our visual function to ensure it al
 By displaying each distribution as a sample, we have distilled uncertainty visualisation down to a simple over plotting problem. 
 We need to ensure that our all the draws from our random matrix are visible and equally weighted such that the graphic always conveys the full distribution of outcomes. 
 
-Overplotting is usually managed by the geometry component of our visual function by using position adjustments such as dodging to prevent overlap or transparency to make the overlapping visible [@Cook2016; @ggplot2; @Leland2005].
+Over-plotting is usually managed by the geometry component of our visual function by using position adjustments such as dodging to prevent overlap or transparency to make the overlapping visible [@Cook2016; @ggplot2; @Leland2005].
 Position adjustments are un umbrella term used to describe any small changes to the position of a geometric object. 
 They achieve this by placing objects beside one another (dodging), stack them on top of each other (stacking), place them in front of each other and make them see through (transparency), or show them one after each other in quick succession (animations). 
 These options make up the four dimensions that we have available for position adjustments, x (dodge), y (stack), z (transparency), and time (animation). 
@@ -623,7 +623,7 @@ Differentiating between the measured scale and spare scales does make a big diff
 This means we technically have three spare scales, not one. 
 
 Unlike the statistics, (most) position adjustments do not meaningfully change the inferential statistic of our plot, so we can nest them freely without concern. 
-This is particularly useful, because without nested position adjustments, we would need to apply the same position adjustments to the overplotting caused by both the original grouping, as well as the sampling.
+This is particularly useful, because without nested position adjustments, we would need to apply the same position adjustments to the over-plotting caused by both the original grouping, as well as the sampling.
 Since we cannot use stacking (on the measured axis) for our samples this would prohibit us from making uncertain versions of stacked bar charts, which, again, would be an undesirable limitation to our uncertainty visualisation system.
 We can see this problem in @fig-positions which shows the visualisation of a stacked bar chart of the `mpg` data, @fig-positions-1, alongside a visualisation of its random counterpart, the `uncertain_mpg` data, visualised using a "stack", (@fig-positions-2), "stack_dodge" (@fig-positions-3), and "stack_identity" (@fig-positions-4), position adjustment.
 The fact that stacking is not a viable approach should be immediately obvious looking at @fig-positions-2.
@@ -822,12 +822,12 @@ data.frame(
   ggtitle("Blur in ggdist")
 ```
 
-The aesthetic value of resampling may seem obvious to a viewer unfamiliar with the field of uncertainty visualisation but emergent aesthetics are far from the standard approach. 
+The aesthetic value of re-sampling may seem obvious to a viewer unfamiliar with the field of uncertainty visualisation but emergent aesthetics are far from the standard approach. 
 Manually controlling the aesthetics, which we refer to as the "top-down approach" is not only the standard, it is the assumed method. 
 In their summary of the perceptual literature @MacEachren2005 seemed to hold the implicit assumption that uncertainty visualisation always involved measuring variance, and then explicitly mapping that variance to an aesthetic. 
 The same sentiments were expressed by @Leland2005. 
-Even @Kay2023, an advocate of resampling approaches within the field, suggested making a "fuzzygram", where the blur in a bar chart is manually controlled to "look" like sampling with a transparent bar chart without actually performing the sampling. 
-The reasoning might be due to the computational cost, but there is very little justification provided as to why we don't just generate the plots through resampling rather than trying to mimic the look. 
+Even @Kay2023, an advocate of re-sampling approaches within the field, suggested making a "fuzzygram", where the blur in a bar chart is manually controlled to "look" like sampling with a transparent bar chart without actually performing the sampling. 
+The reasoning might be due to the computational cost, but there is very little justification provided as to why we don't just generate the plots through re-sampling rather than trying to mimic the look. 
 
 The top-down approaches also frequently run into issues that are completely absent from the emergent aesthetics approach. 
 For example, @Kay2023 noted having difficulty trying to ensure continuous and discrete visualisations had distinct appearances in `ggdist`, a distinction that would appear with no additional coding by us for `ggdibbler`. 
