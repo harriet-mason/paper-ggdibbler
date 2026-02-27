@@ -187,7 +187,7 @@
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\date{February 24, 2026}
+\date{February 27, 2026}
 \title{\bf A Functional Framework for Uncertainty Visualisation}
 \author{
 Harriet Mason\\
@@ -558,10 +558,11 @@ Definition~\ref{def-vfunc}, and Figure~\ref{fig-gog}, which shows each
 step of the visualisation process with highlighted sections indicating
 the stages we will need to adjust for achieve uncertainty visualisation.
 Note that these steps summarise the underlying architecture of the
-\texttt{ggplot2} implementation of the grammar, which is an essential
-foundation for this new software. The notation used for visual statistic
-builds on that developed in \citet{Majumder2013} where the term was
-first introduced in the context of conducting statistical inference.
+\texttt{ggplot2} \citep{ggplot2} implementation of the grammar, which is
+an essential foundation for this new software. The notation used for
+visual statistic builds on that developed in \citet{Majumder2013} where
+the term was first introduced in the context of conducting statistical
+inference.
 
 \begin{definition}[The deterministic visual
 function]\protect\hypertarget{def-vfunc}{}\label{def-vfunc}
@@ -723,32 +724,49 @@ function.
 
 \section{Software infrastructure}\label{software-infrastructure}
 
-In going through the changes we will make to \(V\), we will also discuss
-the implementation of these changes in \texttt{ggdibbler}. Ultimately we
-should end up with a deterministic version of \(V\), implemented in
-\texttt{ggplot2}, and a random version of \(V\), \(V^*\), that is
-implemented in \texttt{ggdibbler}. We will also explain how we tried to
-implicitly convey this relationship using sensible software syntax.
+The implementation needs to borrow from how the grammar of graphics is
+implemented in \texttt{ggplot2}. Ideally users can seamlessly flow from
+the deterministic to the random matrix input to define their plots.
 
-\subsection{Object-oriented uncertainty
-visualisation}\label{object-oriented-uncertainty-visualisation}
+\subsection{Underlying programming
+paradigm}\label{underlying-programming-paradigm}
 
-Any readers who are familiar with programming paradigms would look at
+Readers familiar with programming paradigms might look at
 Definition~\ref{def-vfunc} and Theorem~\ref{thm-cmt} and immediate think
-of object-oriented programming (OOP). For the uninitiated, OOP is a
-software philosophy that links classes and functions together and views
-them as a single ``object''. The main reason to use OOP is
-polymorphisms, which allow us to apply the same function to different
-classes of input \citep{Wickham2019}. For example, this paradigm would
-allow us to create a \texttt{draw} function that accepts both
-\texttt{polygons} and \texttt{lines}, drawing either one without any
-special input from the user. If you have ever used \texttt{geom\_sf}
-from \texttt{ggplot2} you have used this kind of system, as you can
-indiscriminately pass points, lines, and polygons to the function. OOP
-is the logical approach for uncertainty visualisation, as we want to
-convey that \(V\) is the same function regardless of the input type.
-From the perspective of the user, the function should be the same
-whether we input \(\textbf{X}\) or \(X\).
+of object-oriented programming (OOP). And, they would be right,
+\texttt{ggplot2} can be considered to be an object-oriented system with
+a functional-feeling interface. Actually the bulk of functionality
+underlying R structures can be considered to be object-oriented.
+
+In OOP systems data is stored as objects, and methods that operate on
+these objects. The user interacts with these objects only through the
+methods, not by directly inspecting the elements. Objects can inherit,
+so special objects has the features that will work in a variety of
+settings, and also some additional special features. Different objects
+can respond to the same method call in different ways (polymorphisms).
+
+Today's R contains several choices in data management, S3, S4, R6 and
+the latest S7. S3 forms the original framework, and an example of the
+polymorphism is the \texttt{print()} function, where what is printed
+will change depending on the object provided. For example, a
+\texttt{data.frame} will be printed differently from an \texttt{lm}
+(linear model object). It lacks the full characteristics of OOP though,
+because there ar eno formal class definitions and it is easy to misuse.
+S4 is stricter, and underlies all of the Bioconductor
+\citep{bioconductor} but more cumbersome for the user. S7 is designed to
+have the ease-of-use of S3 but the strict checks of S4.
+
+The main reason to use OOP is polymorphisms, which allow us to apply the
+same function to different classes of input \citep{Wickham2019}. For
+example, this paradigm would allow us to create a \texttt{draw} function
+that accepts both \texttt{polygons} and \texttt{lines}, drawing either
+one without any special input from the user. If you have ever used
+\texttt{geom\_sf} from \texttt{ggplot2} you have used this kind of
+system, as you can indiscriminately pass points, lines, and polygons to
+the function. OOP is the logical approach for uncertainty visualisation,
+as we want to convey that \(V\) is the same function regardless of the
+input type. From the perspective of the user, the function should be the
+same whether we input \(\textbf{X}\) or \(X\).
 
 Not only is OOP theoretically consistent with our goals, but it is also
 the most practical approach. Using OOP allows us to hide unnecessary
@@ -797,7 +815,8 @@ entire distribution. With all these components together we should have
 \(V(\textbf{X})\), a visualisation function that can accepts random
 matrices.
 
-\subsection{Scales}\label{scales}
+\subsection{\texorpdfstring{The adjustment to
+\texttt{scales}}{The adjustment to scales}}\label{the-adjustment-to-scales}
 
 Even if our data is a distribution object, it still needs to be scaled
 to pass through the rest of the visualisation function. Scaling a
@@ -1214,7 +1233,7 @@ not changing between renderings of the plot.}
 
 \end{figure}%
 
-\subsubsection{Brining it together}\label{brining-it-together}
+\subsubsection{Bringing it together}\label{bringing-it-together}
 
 We can bring these concepts together redefine our statistic function for
 distribution inputs.

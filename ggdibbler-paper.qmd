@@ -249,7 +249,7 @@ What does this mean for our uncertainty visualisation system?
 Well, if we can represent our a visualisation as a function that maps from one metric space to another, then @thm-cmt should apply.
 Thankfully, half of this job has already been done for us.
 The grammar of graphics is a theoretical framework which characterises a visualisation as a series of composite functions [@Leland2005]. 
-This formalisation is lengthy, so we summarise the key aspects of it in  @def-vfunc, and @fig-gog, which shows each step of the visualisation process with highlighted sections indicating the stages we will need to adjust for achieve uncertainty visualisation. Note that these steps summarise the underlying architecture of the `ggplot2` implementation of the grammar, which is an essential foundation for this new software. The notation used for visual statistic builds on that developed in @Majumder2013 where the term was first introduced in the context of conducting statistical inference.
+This formalisation is lengthy, so we summarise the key aspects of it in  @def-vfunc, and @fig-gog, which shows each step of the visualisation process with highlighted sections indicating the stages we will need to adjust for achieve uncertainty visualisation. Note that these steps summarise the underlying architecture of the `ggplot2` [@ggplot2] implementation of the grammar, which is an essential foundation for this new software. The notation used for visual statistic builds on that developed in @Majumder2013 where the term was first introduced in the context of conducting statistical inference.
 
 ::: {#def-vfunc}
 
@@ -318,15 +318,21 @@ When we finish, we should have a generalised visual function that can take rando
 
 
 ## Software infrastructure 
-In going through the changes we will make to $V$, we will also discuss the implementation of these changes in `ggdibbler`. 
+<!-- In going through the changes we will make to $V$, we will also discuss the implementation of these changes in `ggdibbler`. 
 Ultimately we should end up with a deterministic version of $V$, implemented in `ggplot2`, and a random version of $V$, $V^*$, that is implemented in `ggdibbler`.
-We will also explain how we tried to implicitly convey this relationship using sensible software syntax.
+We will also explain how we tried to implicitly convey this relationship using sensible software syntax.-->
 
-### Object-oriented uncertainty visualisation
-Any readers who are familiar with programming paradigms would look at @def-vfunc and @thm-cmt and immediate think of object-oriented programming (OOP).
-For the uninitiated, OOP is a software philosophy that links classes and functions together and views them as a single "object". 
-The main reason to use OOP is polymorphisms, which allow us to apply the same function to different classes of input [@Wickham2019]. 
-For example, this paradigm would allow us to create a `draw` function that accepts both `polygons` and `lines`, drawing either one without any special input from the user.
+The implementation needs to borrow from how the grammar of graphics is implemented in `ggplot2`. Ideally users can seamlessly flow from the deterministic to the random matrix input to define their plots. 
+
+### Underlying programming paradigm
+
+Readers familiar with programming paradigms might look at @def-vfunc and @thm-cmt and immediate think of object-oriented programming (OOP). And, they would be right, `ggplot2` can be considered to be an object-oriented system with a functional-feeling interface. Actually the bulk of functionality underlying R structures can be considered to be object-oriented. 
+
+In OOP systems data is stored as objects, and methods that operate on these objects. The user interacts with these objects only through the methods, not by directly inspecting the elements. Objects can inherit, so special objects has the features that will work in a variety of settings, and also some additional special features. Different objects can respond to the same method call in different ways (polymorphisms). 
+
+Today's R contains several choices in data management, S3, S4, R6 and the latest S7. S3 forms the original framework, and an example of the polymorphism is the `print()` function, where what is printed will change depending on the object provided. For example, a `data.frame` will be printed differently from an `lm` (linear model object). It lacks the full characteristics of OOP though, because there ar eno formal class definitions and it is easy to misuse. S4 is stricter, and underlies all of the Bioconductor [@bioconductor] but more cumbersome for the user. S7 is designed to have the ease-of-use of S3 but the strict checks of S4. 
+
+The main reason to use OOP is polymorphisms, which allow us to apply the same function to different classes of input [@Wickham2019]. For example, this paradigm would allow us to create a `draw` function that accepts both `polygons` and `lines`, drawing either one without any special input from the user.
 If you have ever used `geom_sf` from `ggplot2` you have used this kind of system, as you can indiscriminately pass points, lines, and polygons to the function.
 OOP is the logical approach for uncertainty visualisation, as we want to convey that $V$ is the same function regardless of the input type.
 From the perspective of the user, the function should be the same whether we input $\textbf{X}$ or $X$.
@@ -352,7 +358,8 @@ Second we need to update the statistic to give us a distribution statistic along
 Third, we need to adjust our collision modifiers so that we have ways to visualise all the crowding we get from replacing a single point with an entire distribution. 
 With all these components together we should have $V(\textbf{X})$, a visualisation function that can accepts random matrices.
 
-### Scales
+### The adjustment to `scales`
+
 Even if our data is a distribution object, it still needs to be scaled to pass through the rest of the visualisation function.
 Scaling a distribution is not as straight forward as scaling a random variable, but the $M$ function can be adjusted with relative ease.
 This adjusted scale is defined in @def-scale.
@@ -588,7 +595,7 @@ ggplot(data = uncertain_mtcars) +
   theme(legend.position="none")
 ```
 
-#### Brining it together
+#### Bringing it together
 We can bring these concepts together redefine our statistic function for distribution inputs.
 
 ::: {#def-stat}
