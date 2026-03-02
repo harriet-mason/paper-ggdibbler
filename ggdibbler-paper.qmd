@@ -818,32 +818,30 @@ Utilising emergent aesthetics allows us to add multiple types of uncertainty and
 
 ```{r}
 #| label: fig-fuzzy-blur
-#| layout-ncol: 3
 #| fig-cap: "Two examples from the ggdibbler documentation, and one example from the ggdist documentation to illustrate the difference in the top-down versus emergent aesthetic approach. The blur and fuzziness emerge from the ggdibbler plots due to the sampling procedures, while the blur in ggdist is added manually as a top-down aesthetic. We can see that the 'cliff' effect in the ggdist plot is not visible in the blurred ggdibbler plot, because it would be impossible to generate that appearance from the underlying data."
-#| fig-subcap: 
-#|   - "Fuzziness in ggdibbler"
-#|   - "Blur in ggdibbler"
-#|   - "Blur in ggdist"
-#| fig-height: 5
+#| fig-height: 4
+#| fig-width: 9
 #| out-width: 100%
 
 # examples from ggdibbler
-ggplot(uncertain_mpg, aes(cty, hwy)) +
+p9 <- ggplot(uncertain_mpg, aes(cty, hwy)) +
   geom_count_sample(alpha=0.2) +
-  ggtitle("Fuzziness in ggdibbler") +
+  ggtitle("a. ggdibbler: fuzziness") +
   theme(legend.position="none")
 
-ggplot(uncertain_mtcars, aes(x = mpg)) +
+p10 <- ggplot(uncertain_mtcars, aes(x = mpg)) +
   geom_dotplot_sample(binwidth = 1.5, alpha=0.01, times=100) +
-  ggtitle("Blur in ggdibbler")
+  ggtitle("b. ggdibbler: blur")
 
 n = 100
-data.frame(
+p11 <- data.frame(
   x = rgamma(sum(n), 2, 2),
   n = rep(n, n)) |>
   ggplot(aes(x = x)) +
   stat_mcse_dots(quantiles = 100) +
-  ggtitle("Blur in ggdist")
+  ggtitle("c. ggdist: blur")
+
+p9 + p10 + p11 + plot_layout(ncol=3)
 ```
 
 The aesthetic value of re-sampling may seem obvious to a viewer unfamiliar with the field of uncertainty visualisation, but emergent aesthetics are far from the standard approach. 
