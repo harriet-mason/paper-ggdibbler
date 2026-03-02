@@ -638,7 +638,7 @@ Theorem~\ref{thm-cmt} to our visual function. The first issue is that
 \(\Omega\) and \(\Psi\) are not necessarily metric spaces. The second
 issue is that, because we have no metric spaces, we have no concept of
 convergence for visual functions. The third issue is that
-Definition~\ref{def-vfunc} is not well defined for random matrices. We
+Definition~\ref{def-vfunc} is not well-defined for random matrices. We
 will look at each of these one by one, starting with the metric space
 issue.
 
@@ -840,20 +840,30 @@ be a scale function that maps our data from \(\Omega\) to \(R\). Let
 
 \end{definition}
 
+\begin{figure}
+
+\centering{
+
+\includegraphics[width=0.8\linewidth,height=\textheight,keepaspectratio]{drawings/scale.jpeg}
+
+}
+
+\caption{\label{fig-scale}An illustration that highlights the difference
+between scaling distributions and scaling deterministic variables.
+Scaling deterministic variables only requires us to map individual
+values, but scaling a distribution requires us to scale the
+distribution's domain}
+
+\end{figure}%
+
 This basically means that when we pass our distribution through \(M^*\),
 we scale the \emph{domain} of the distribution, but everything else will
 stay the same. We have included an illustration of the process in
-\textbf{?@fig-scale} to make the function easier to understand. The
-illustration in \textbf{?@fig-scale} shows that our distribution also
+Figure~\ref{fig-scale} to make the function easier to understand. The
+illustration in Figure~\ref{fig-scale} shows that our distribution also
 changes names (i.e.~we scale a binary categorical random variable to
 \{0,1\} to create a Bernoulli distribution), but this name change does
 not represent any broader change to the distribution
-
-!{[}An illustration that highlights the difference between scaling
-distributions and scaling deterministic variables. Scaling deterministic
-variables only requires us to map individual values, but scaling a
-distribution requires us to scale the distribution's domain
-(drawings/scale.jpeg)\{\#fig-scale width=80\%\}
 
 \subsection{Specifying the data
 object}\label{specifying-the-data-object}
@@ -1010,7 +1020,7 @@ the real line \(M(\Omega)\), the quantiles will not have meaning if
 \(\Omega\) is unordered. Ignoring this limitation would stop us from
 visualising uncertain categorical data, which is a common output of
 classification models. The second problem with quantiles is that they
-don't extend to multivariate data. Quantiles are well defined for
+don't extend to multivariate data. Quantiles are well-defined for
 univariate cases, but multivariate spaces require several assumptions on
 the relative magnitude of our variables, which are unlikely to always be
 correct. The issues with the quantile approach are visualised in
@@ -1018,7 +1028,7 @@ Figure~\ref{fig-circle-line}, which shows three different scenarios,
 visualised as a sample, that we might come across when passing a random
 matrix to the slope or intercept of a \texttt{geom\_abline}.
 Figure~\ref{fig-circle-line-1} shows a case where the only random
-variable is the intercept, the quantiles are well defined on the x-axis,
+variable is the intercept, the quantiles are well-defined on the x-axis,
 and we have no issues. In Figure~\ref{fig-circle-line-2} we add a second
 independent random variable in the slope, and our notion of ordering
 goes out the window. This visualisation isn't even outside the realm of
@@ -1077,7 +1087,7 @@ the output with a straight line, which is the only real requirement for
 
 \caption{\label{fig-circle-line}Three plots that show three different
 distributions, represented as samples, to illustrate the problem with
-using quantiles. A univariate real number output is well defined and
+using quantiles. A univariate real number output is well-defined and
 shown in (a). A multivariate distribution quickly causes problems, as
 the sample in plot (b) has no intuitive ordering. Finally, even cases
 that have a well-defined ordering in the original variable input space

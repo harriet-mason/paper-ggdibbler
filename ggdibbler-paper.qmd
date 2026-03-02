@@ -276,7 +276,7 @@ The beauty of @def-vfunc and @thm-cmt, is that if we accept the idea that a visu
 Looking at @def-vfunc and @thm-cmt side-by-side, there are three glaring discrepancies that prevent us from immediately applying @thm-cmt to our visual function. 
 The first issue is that $\Omega$ and $\Psi$ are not necessarily metric spaces.
 The second issue is that, because we have no metric spaces, we have no concept of convergence for visual functions.
-The third issue is that @def-vfunc is not well defined for random matrices.
+The third issue is that @def-vfunc is not well-defined for random matrices.
 We will look at each of these one by one, starting with the metric space issue.
 
 The idea that both $\Omega$ and $\Psi$ are metric spaces is actually not a terribly "out there" concept.
@@ -371,11 +371,12 @@ Let $\textbf{X}$ be a distribution on the probability space $(\Omega, \mathcal{F
 We define $M^*$ such that $M^*(\textbf{X})$ is a distribution on the probability space $(M(\Omega), \mathcal{F}^*, Pr^*)$ where $\forall f \in \mathcal{F}$, $M(f) \in\mathcal{F}^*$ and $Pr^*(M(f)) = Pr(f) \forall f \in \mathcal{F}$.
 :::
 
+![An illustration that highlights the difference between scaling distributions and scaling deterministic variables. Scaling deterministic variables only requires us to map individual values, but scaling a distribution requires us to scale the distribution's domain](drawings/scale.jpeg){#fig-scale width=80%}
+
 This basically means that when we pass our distribution through $M^*$, we scale the *domain* of the distribution, but everything else will stay the same.
 We have included an illustration of the process in @fig-scale to make the function easier to understand. 
 The illustration in @fig-scale shows that our distribution also changes names (i.e. we scale a binary categorical random variable to {0,1} to create a Bernoulli distribution), but this name change does not represent any broader change to the distribution
 
-![An illustration that highlights the difference between scaling distributions and scaling deterministic variables. Scaling deterministic variables only requires us to map individual values, but scaling a distribution requires us to scale the distribution's domain (drawings/scale.jpeg){#fig-scale width=80%}
 
 ### Specifying the data object
 
@@ -465,9 +466,9 @@ The first problem is that quantiles require an inherent ordering on $\Omega$.
 While the data at this stage is technically on the real line $M(\Omega)$, the quantiles will not have meaning if $\Omega$ is unordered.
 Ignoring this limitation would stop us from visualising uncertain categorical data, which is a common output of classification models. 
 The second problem with quantiles is that they don't extend to multivariate data.
-Quantiles are well defined for univariate cases, but multivariate spaces require several assumptions on the relative magnitude of our variables, which are unlikely to always be correct. 
+Quantiles are well-defined for univariate cases, but multivariate spaces require several assumptions on the relative magnitude of our variables, which are unlikely to always be correct. 
 The issues with the quantile approach are visualised in @fig-circle-line, which shows three different scenarios, visualised as a sample, that we might come across when passing a random matrix to the slope or intercept of a `geom_abline`. 
-@fig-circle-line-1 shows a case where the only random variable is the intercept, the quantiles are well defined on the x-axis, and we have no issues.
+@fig-circle-line-1 shows a case where the only random variable is the intercept, the quantiles are well-defined on the x-axis, and we have no issues.
 In @fig-circle-line-2 we add a second independent random variable in the slope, and our notion of ordering goes out the window.
 This visualisation isn't even outside the realm of plausibility, as random intercept and slope is one of the first statistics concepts we teach undergraduates.
 We don't even need multiple distributions for the visualisations to suggest that a quantile would produce questionable results.
@@ -478,7 +479,7 @@ Even if we tried to work around these problems by coming up with some abstract d
 ```{r}
 #| label: fig-circle-line
 #| layout-ncol: 3
-#| fig-cap: "Three plots that show three different distributions, represented as samples, to illustrate the problem with using quantiles. A univariate real number output is well defined and shown in (a). A multivariate distribution quickly causes problems, as the sample in plot (b) has no intuitive ordering. Finally, even cases that have a well-defined ordering in the original variable input space can create non-uniform orderings in the visual space, as shown in plot (c), where the slope ranges from +infinity to -infinity. Taken together, it illustrates that quantiles have too many problems to be used as a distribution representation."
+#| fig-cap: "Three plots that show three different distributions, represented as samples, to illustrate the problem with using quantiles. A univariate real number output is well-defined and shown in (a). A multivariate distribution quickly causes problems, as the sample in plot (b) has no intuitive ordering. Finally, even cases that have a well-defined ordering in the original variable input space can create non-uniform orderings in the visual space, as shown in plot (c), where the slope ranges from +infinity to -infinity. Taken together, it illustrates that quantiles have too many problems to be used as a distribution representation."
 #| fig-subcap: 
 #|   - "Uniform intercept"
 #|   - "Uniform intercept and slope"
@@ -495,7 +496,8 @@ ggplot() +
 
 # Random slope and intercept
 ggplot() + 
-  geom_abline_sample(intercept = dist_uniform(-1, 1), slope = dist_uniform(-1, 1), 
+  geom_abline_sample(intercept = dist_uniform(-1, 1), 
+                     slope = dist_uniform(-1, 1), 
                      times=100, alpha=0.3) +
   scale_x_continuous_distribution(limits = c(-1,1)) +
   scale_y_continuous_distribution(limits = c(-1,1))
