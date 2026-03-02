@@ -322,13 +322,13 @@ When we finish, we should have a generalised visual function that can take rando
 Ultimately we should end up with a deterministic version of $V$, implemented in `ggplot2`, and a random version of $V$, $V^*$, that is implemented in `ggdibbler`.
 We will also explain how we tried to implicitly convey this relationship using sensible software syntax.-->
 
-The implementation needs to borrow from how the grammar of graphics is implemented in `ggplot2`. Ideally users can seamlessly flow from the deterministic to the random matrix input to define their plots. 
+The thinking behind the implementation is that it needs to build on the grammar of graphics was implemented in `ggplot2`. From a user perspective, the interface should seamlessly flow between the deterministic to the random matrix input to define their plots. Here, we explain how this is achieved.
 
 ### Underlying programming paradigm
 
-Readers familiar with programming paradigms might look at @def-vfunc and @thm-cmt and immediate think of object-oriented programming (OOP). And, they would be right, `ggplot2` can be considered to be an object-oriented system with a functional-feeling interface. Actually the bulk of functionality underlying R structures can be considered to be object-oriented. 
+Readers familiar with programming paradigms might look at @def-vfunc and @thm-cmt and immediately think of object-oriented programming (OOP). And, they would be right, `ggplot2` can be considered to be an object-oriented system with a functional-feeling interface. Actually the bulk of functionality underlying R structures can be considered to be object-oriented. 
 
-In OOP systems data is stored as objects, and methods that operate on these objects. The user interacts with these objects only through the methods, not by directly inspecting the elements. Objects can inherit, so special objects has the features that will work in a variety of settings, and also some additional special features. Different objects can respond to the same method call in different ways (polymorphisms). 
+In OOP systems, data is stored as objects and methods that operate on these objects. The user interacts with these objects only through the methods, not by directly inspecting the elements. Objects can inherit, so special objects has the features that will work in a variety of settings, and also some additional special features. Different objects can respond to the same method call in different ways (polymorphisms). 
 
 Today's R contains several choices in data management, S3, S4, R6 and the latest S7. S3 forms the original framework, and an example of the polymorphism is the `print()` function, where what is printed will change depending on the object provided. For example, a `data.frame` will be printed differently from an `lm` (linear model object). It lacks the full characteristics of OOP though, because there are on formal class definitions and it is easy to misuse. S4 is stricter, and underlies all of the Bioconductor [@bioconductor] but more cumbersome for the user. S7 is designed to have the ease-of-use of S3 but the strict checks of S4. 
 
@@ -373,12 +373,18 @@ We define $M^*$ such that $M^*(\textbf{X})$ is a distribution on the probability
 
 This basically means, that when we pass our distribution through $M^*$, we scale the *domain* of the distribution, but everything else will stay the same.
 We have included an illustration of the process in @fig-scale to make the function easier to understand. 
-The example in @fig-scale shows that our distribution also changes names (i.e. we scale a binary categorical random variable to {0,1} to create a Bernoulli distribution), but this name change does not represent any broader change to the distribution
+The illustration in @fig-scale shows that our distribution also changes names (i.e. we scale a binary categorical random variable to {0,1} to create a Bernoulli distribution), but this name change does not represent any broader change to the distribution
 
 ![An illustration that highlights the difference between scaling distributions and scaling deterministic variables. Scaling deterministic variables only requires us to map individual values, but scaling a distribution requires us to scale the distribution's domain](drawings/scale.jpeg){#fig-scale width=80%}
 
-### Statistics
-#### Representing the distribution
+### Data object
+
+XXX Not sure if this goes here. And it probably needs more on the implications of the different choices.
+
+There are two ways to provide the distribution to the `ggplot2` function: (1) distribution and it's parameters, (2) a set of samples. Both are `list` objects. The data sets in the package, `toy_temp_dist` and `uncertain_mpg`, are examples of each type, respectively.
+
+### Displaying the statistics
+#### Representing a distribution
 Distributions are abstract concepts, therefore without some kind of concrete representation, we are unable to visualise them. 
 This is a common consideration in uncertainty visualisation where we frequently see software that lets us visualise our distribution as a sample of outcomes, a mean and variance, a confidence interval, or even several of these statistics at once [@Potter2010; @Kay2023]. 
 Authors often opt for flexibility in the distribution level statistic, with very little consideration as to how this might affect the rest of the plot.
@@ -610,7 +616,7 @@ We define $S^*: (R, \mathcal{F}^*, Pr^*)\xrightarrow{} R$ to be the composite fu
 
 ### Geometries
 There is one final change we need to make to our visual function to ensure it always works with a random matrix input.
-By displaying each distribution as a sample, we have distilled uncertainty visualisation down to a simple over plotting problem. 
+By displaying each distribution as a sample, we have distilled uncertainty visualisation down to a simple over-plotting problem. 
 We need to ensure that our all the draws from our random matrix are visible and equally weighted such that the graphic always conveys the full distribution of outcomes. 
 
 Over-plotting is usually managed by the geometry component of our visual function by using position adjustments such as dodging to prevent overlap or transparency to make the overlapping visible [@Cook2016; @ggplot2; @Leland2005].
@@ -774,7 +780,7 @@ $$
 This may feel rather anticlimactic, but this visual function is the same function that was used to make every single uncertainty visualisation in this paper, along with an uncertainty visualisation version of any graphic you have ever made in your life.
 
 ## Emergent Aesthetics
-Some may read the previous sections and be amazed by the power formalism through mathematics can bring, others may we annoyed by what they perceive as mathematical pedantry.
+Some may read the previous sections and be amazed by the power that formalism through mathematics can bring, others may we annoyed by what they perceive as mathematical pedantry.
 If you fall into the later category this part of the paper is for you.
 In this final section, we will explain how the rules of visual statistics is *not* mathematical pedantry, but rather a requirement, as it ensures we do not create graphics that are misleading, or downright wrong.
 

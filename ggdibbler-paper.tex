@@ -187,7 +187,7 @@
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\date{February 27, 2026}
+\date{March 2, 2026}
 \title{\bf A Functional Framework for Uncertainty Visualisation}
 \author{
 Harriet Mason\\
@@ -724,21 +724,23 @@ function.
 
 \section{Software infrastructure}\label{software-infrastructure}
 
-The implementation needs to borrow from how the grammar of graphics is
-implemented in \texttt{ggplot2}. Ideally users can seamlessly flow from
-the deterministic to the random matrix input to define their plots.
+The thinking behind the implementation is that it needs to build on the
+grammar of graphics was implemented in \texttt{ggplot2}. From a user
+perspective, the interface should seamlessly flow between the
+deterministic to the random matrix input to define their plots. Here, we
+explain how this is achieved.
 
 \subsection{Underlying programming
 paradigm}\label{underlying-programming-paradigm}
 
 Readers familiar with programming paradigms might look at
-Definition~\ref{def-vfunc} and Theorem~\ref{thm-cmt} and immediate think
-of object-oriented programming (OOP). And, they would be right,
+Definition~\ref{def-vfunc} and Theorem~\ref{thm-cmt} and immediately
+think of object-oriented programming (OOP). And, they would be right,
 \texttt{ggplot2} can be considered to be an object-oriented system with
 a functional-feeling interface. Actually the bulk of functionality
 underlying R structures can be considered to be object-oriented.
 
-In OOP systems data is stored as objects, and methods that operate on
+In OOP systems, data is stored as objects and methods that operate on
 these objects. The user interacts with these objects only through the
 methods, not by directly inspecting the elements. Objects can inherit,
 so special objects has the features that will work in a variety of
@@ -842,7 +844,7 @@ This basically means, that when we pass our distribution through
 \(M^*\), we scale the \emph{domain} of the distribution, but everything
 else will stay the same. We have included an illustration of the process
 in Figure~\ref{fig-scale} to make the function easier to understand. The
-example in Figure~\ref{fig-scale} shows that our distribution also
+illustration in Figure~\ref{fig-scale} shows that our distribution also
 changes names (i.e.~we scale a binary categorical random variable to
 \{0,1\} to create a Bernoulli distribution), but this name change does
 not represent any broader change to the distribution
@@ -863,10 +865,21 @@ distribution's domain}
 
 \end{figure}%
 
-\subsection{Statistics}\label{statistics}
+\subsection{Data object}\label{data-object}
 
-\subsubsection{Representing the
-distribution}\label{representing-the-distribution}
+XXX Not sure if this goes here. And it probably needs more on the
+implications of the different choices.
+
+There are two ways to provide the distribution to the \texttt{ggplot2}
+function: (1) distribution and it's parameters, (2) a set of samples.
+Both are \texttt{list} objects. The data sets in the package,
+\texttt{toy\_temp\_dist} and \texttt{uncertain\_mpg}, are examples of
+each type, respectively.
+
+\subsection{Displaying the statistics}\label{displaying-the-statistics}
+
+\subsubsection{Representing a
+distribution}\label{representing-a-distribution}
 
 Distributions are abstract concepts, therefore without some kind of
 concrete representation, we are unable to visualise them. This is a
@@ -1261,7 +1274,7 @@ statistical summary.
 There is one final change we need to make to our visual function to
 ensure it always works with a random matrix input. By displaying each
 distribution as a sample, we have distilled uncertainty visualisation
-down to a simple over plotting problem. We need to ensure that our all
+down to a simple over-plotting problem. We need to ensure that our all
 the draws from our random matrix are visible and equally weighted such
 that the graphic always conveys the full distribution of outcomes.
 
@@ -1540,13 +1553,13 @@ graphic you have ever made in your life.
 
 \section{Emergent Aesthetics}\label{emergent-aesthetics}
 
-Some may read the previous sections and be amazed by the power formalism
-through mathematics can bring, others may we annoyed by what they
-perceive as mathematical pedantry. If you fall into the later category
-this part of the paper is for you. In this final section, we will
-explain how the rules of visual statistics is \emph{not} mathematical
-pedantry, but rather a requirement, as it ensures we do not create
-graphics that are misleading, or downright wrong.
+Some may read the previous sections and be amazed by the power that
+formalism through mathematics can bring, others may we annoyed by what
+they perceive as mathematical pedantry. If you fall into the later
+category this part of the paper is for you. In this final section, we
+will explain how the rules of visual statistics is \emph{not}
+mathematical pedantry, but rather a requirement, as it ensures we do not
+create graphics that are misleading, or downright wrong.
 
 Despite only using samples to depict uncertainty the \texttt{ggdibbler}
 documentation (along with this paper) is littered with plots that appear
