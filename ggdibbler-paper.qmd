@@ -633,8 +633,8 @@ This means we technically have three spare scales, not one.
 Unlike the statistics, (most) position adjustments do not meaningfully change the inferential statistic of our plot, so we can nest them freely without concern. 
 This is particularly useful because without nested position adjustments, we would need to apply the same position adjustments to the over-plotting caused by both the original grouping and the sampling.
 Since we cannot use stacking (on the measured axis) for our samples, this would prohibit us from making uncertain versions of stacked bar charts, which, again, would be an undesirable limitation to our uncertainty visualisation system.
-We can see this problem in @fig-positions, which shows the visualisation of a stacked bar chart of the `mpg` data, @fig-positions-1, alongside a visualisation of its random counterpart, the `uncertain_mpg` data, visualised using a "stack" (@fig-positions-2), "stack_dodge" (@fig-positions-3), and "stack_identity" (@fig-positions-4), position adjustment.
-The fact that stacking is not a viable approach should be immediately obvious, looking at @fig-positions-2.
+We can see this problem in @fig-positions, which shows the visualisation of a stacked bar chart of the `mpg` data (a), alongside a visualisation of its random counterpart, the `uncertain_mpg` data, visualised using a "stack" (b), "stack_dodge" (c), and "stack_identity" (d), position adjustment.
+The fact that stacking is not a viable approach should be immediately obvious.
 The scale has been artificially inflated, and the visualisation provides little to no information about our data.
 This makes sense, as stacking is only a viable position adjustment when the sum of the stacked groups holds meaning [@Leland2005], which is not true for an arbitrary number of samples.
 Interestingly, this split of appropriate versus inappropriate position adjustments is opposite to the findings of @Bartonicek2025 for interactivity. 
@@ -643,36 +643,40 @@ This suggests some underlying orthogonal relationship between uncertainty and in
 
 ```{r}
 #| label: fig-positions
-#| layout-ncol: 2
 #| fig-height: 10
+#| fig-width: 10
 #| out-width: 100%
 #| fig-cap: "Four stacked bar charts, each made using a different position adjustment, to show the need for nested position adjustments. Plot (a) shows what a deterministic plot looks like for reference, while plots (b), (c), and (d) use the same visual function, but have a random variable input. We can see that stacking is not viable as plot (b) is unreadable and does not maintain continuity, while dodging (c) and transparency (d) work well. It is clear that we should not use the measurement axis for our samples' position adjustment."
-#| fig-subcap: 
-#|   - "ggplot2: stack"
-#|   - "ggdibbler: stack"
-#|   - "ggdibbler: stack_dodge"
-#|   - "ggdibbler: stack_identity"
 
-ggplot(mpg, aes(class)) + 
+p1 <- ggplot(mpg, aes(class)) + 
+  geom_bar_sample(aes(fill = drv), 
+                  position = "stack") +
+  ggtitle("a. ggplot2: stack") +
+  xlab("") +
+  theme(legend.position="none") 
+
+p2 <- ggplot(uncertain_mpg, aes(class)) + 
   geom_bar_sample(aes(fill = drv), 
                   position = "stack")+
+  ggtitle("b. ggdibbler: stack") +
+  xlab("") +
   theme(legend.position="none")
 
-ggplot(uncertain_mpg, aes(class)) + 
-  geom_bar_sample(aes(fill = drv), 
-                  position = "stack")+
-  theme(legend.position="none")
-
-ggplot(uncertain_mpg, aes(class)) + 
+p3 <- ggplot(uncertain_mpg, aes(class)) + 
   geom_bar_sample(aes(fill = drv),
                   position = "stack_dodge")+
+  ggtitle("c. ggdibbler: stack_dodge") +
+  xlab("") +
   theme(legend.position="none")
 
-ggplot(uncertain_mpg, aes(class)) + 
+p4 <- ggplot(uncertain_mpg, aes(class)) + 
   geom_bar_sample(aes(fill = drv), alpha=0.15,
                   position = "stack_identity")+
+  ggtitle("d. ggdibbler: stack_identity") +
+  xlab("") +
   theme(legend.position="none")
 
+p1 + p2 + p3 + p4 + plot_layout(ncol=2)
 ```
 
 
@@ -684,7 +688,7 @@ Under this framework, the uncertainty visualisations that map a null distributio
 
 The most appropriate position adjustment is not set in stone and can depend on which aesthetic the random variable is mapped to.
 Different position adjustments have different impacts on our ability to read a plot. 
-@fig-rightposition shows four different plots, two with a random variable mapped to text using a transparency (@fig-rightposition-1) and jitter (@fig-rightposition-2), and two with a random variable mapped to colour using a dodge (@fig-rightposition-3) and a transparency (@fig-rightposition-4). 
+@fig-rightposition shows four different plots, two with a random variable mapped to text using a transparency (a) and jitter (b), and two with a random variable mapped to colour using a dodge (c) and a transparency (d). 
 We can see that transparency works quite well for text, while position adjustments such as jitter make the overlapping text harder to read, regardless of the uncertainty in the estimate. 
 We can see that colour works well with dodged positions, as it allows us to see the full sample and do the final calculation visually.
 Managing colour with transparency will still produce a technically correct plot, but it can lead to colours that cannot be matched to the legend as high variance colours mix and create new colours that do not belong to the palette.
@@ -694,53 +698,65 @@ It would be interesting to investigate this further with a perceptual experiment
 ```{r}
 #| label: fig-rightposition
 #| fig-align: center
-#| layout-ncol: 2
-#| fig-cap: "An illustration of the impact aesthetic mapping and position adjustment pairings can have on the readability of the plot. The plot shows the effect of using transparency and dodging/jitter on the aesthetics of text and colour. When we are looking to extract shapes or text, transparency with no x/y position adjustment is the ideal visualisation. When we are looking at a colour, we prefer to have an x/y position adjustment and avoid using transparency. It would be interesting to verify the optimum aesthetic-position mappings through a perceptual experiment."
-#| fig-subcap: 
-#|   - "Text & transparency"
-#|   - "Text & jitter"
-#|   - "Colour & dodging"
-#|   - "Colour & transparency"
+#| fig-cap: "The impact aesthetic mapping and position adjustment pairings can have on the readability of the plot for text (a, b) and tiles (c, d). The plot shows the effect of using transparency and dodging/jitter on the aesthetics of text and colour. When we are looking to extract shapes or text, transparency with no x/y position adjustment is the ideal visualisation. When we are looking at a colour, we prefer to have an x/y position adjustment and avoid using transparency. It would be interesting to verify the optimum aesthetic-position mappings through a perceptual experiment."
 #| fig-height: 10
+#| fig-width: 10
 #| out-width: 100%
-
 
 set.seed(10)
 textdata <- expand_grid(x = c(1,2,3,4,5), y= c(1,2,3,4,5)) |>
   mutate(z0 = sample(c(TRUE, FALSE), 25, replace=TRUE)) |>
-  mutate(z2 = dist_bernoulli(0.3 + 0.4*z0))
+  mutate(z2 = dist_bernoulli(0.3 + 0.4*z0)) 
 
-ggplot(textdata, aes(x=x, y=y, lab=z2)) +
-           geom_text_sample(aes(label = after_stat(lab)), 
-                            size=4, alpha=1/30, times=30) +
-           theme_few() +
-           theme(aspect.ratio = 1, legend.position = "none")
+p5 <- ggplot(textdata, aes(x=x, y=y, lab=z2)) +
+  geom_text_sample(aes(label = after_stat(lab)), 
+                   size=4, alpha=1/30, times=30) +
+  xlim(c(0, 6)) +
+  ggtitle("a. Text & transparency") +
+  theme_few() +
+  theme(aspect.ratio = 1, legend.position = "none",
+        axis.text = element_blank(), 
+        axis.title = element_blank(),
+        axis.ticks = element_blank()) 
 
-ggplot(textdata, aes(x=x, y=y, lab=z2)) +
-           geom_text_sample(aes(label = after_stat(lab)), 
-                            size=2, times=10, position = position_jitter(height=0.2, width = 0.2)) +
-           theme_few() +
-           theme(aspect.ratio = 1, legend.position = "none")
+p6 <- ggplot(textdata, aes(x=x, y=y, lab=z2)) +
+  geom_text_sample(aes(label = after_stat(lab)), 
+                   size=3, times=10, 
+                   position = position_jitter(height=0.3, width = 0.3)) +
+  ggtitle("b. Text & jitter") +
+  theme_few() +
+  theme(aspect.ratio = 1, legend.position = "none",
+        axis.text = element_blank(), 
+        axis.title = element_blank(),
+        axis.ticks = element_blank()) 
 
 tiledata <- expand_grid(x = c(1,2,3,4,5), y = c(1,2,3,4,5)) |>
   mutate(z0 = rnorm(25, 0, 10)) |>
-  mutate(z2 = dist_normal(z0, 8))
+  mutate(z2 = dist_normal(z0, 8)) 
 
-
-ggplot(tiledata, aes(x=x, y=y)) +
+p7 <- ggplot(tiledata, aes(x=x, y=y)) +
   geom_tile_sample(aes(fill=z2), times=30) + 
-  geom_tile(colour="white", fill=NA) + 
-  theme_few() +
+  geom_tile(colour="white", fill=NA) +
+  ggtitle("c. Colour & dodging") + 
   scale_fill_viridis_c(option="rocket") + 
-  theme(aspect.ratio = 1, legend.position = "none") 
+  theme_few() +
+  theme(aspect.ratio = 1, legend.position = "none",
+        axis.text = element_blank(), 
+        axis.title = element_blank(),
+        axis.ticks = element_blank())
 
-ggplot(tiledata, aes(x=x, y=y)) +
+p8 <- ggplot(tiledata, aes(x=x, y=y)) +
   geom_tile_sample(aes(fill=z2), times=30, position= "identity", alpha=1.5/30) + 
-  geom_tile(colour="white", fill=NA) + 
-  theme_few() +
+  geom_tile(colour="white", fill=NA) +
+  ggtitle("d. Colour & transparency") + 
   scale_fill_viridis_c(option="rocket") + 
-  theme(aspect.ratio = 1, legend.position = "none") 
+  theme_few() +
+  theme(aspect.ratio = 1, legend.position = "none",
+        axis.text = element_blank(), 
+        axis.title = element_blank(),
+        axis.ticks = element_blank()) 
 
+p5 + p6 + p7 + p8 + plot_layout(ncol=2, widths = c(1, 1))
 ```
 
 

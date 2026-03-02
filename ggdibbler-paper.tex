@@ -1320,73 +1320,27 @@ for our samples, this would prohibit us from making uncertain versions
 of stacked bar charts, which, again, would be an undesirable limitation
 to our uncertainty visualisation system. We can see this problem in
 Figure~\ref{fig-positions}, which shows the visualisation of a stacked
-bar chart of the \texttt{mpg} data, Figure~\ref{fig-positions-1},
-alongside a visualisation of its random counterpart, the
-\texttt{uncertain\_mpg} data, visualised using a ``stack''
-(Figure~\ref{fig-positions-2}), ``stack\_dodge''
-(Figure~\ref{fig-positions-3}), and ``stack\_identity''
-(Figure~\ref{fig-positions-4}), position adjustment. The fact that
-stacking is not a viable approach should be immediately obvious, looking
-at Figure~\ref{fig-positions-2}. The scale has been artificially
-inflated, and the visualisation provides little to no information about
-our data. This makes sense, as stacking is only a viable position
-adjustment when the sum of the stacked groups holds meaning
-\citep{Leland2005}, which is not true for an arbitrary number of
-samples. Interestingly, this split of appropriate versus inappropriate
-position adjustments is opposite to the findings of
-\citet{Bartonicek2025} for interactivity. This suggests some underlying
-orthogonal relationship between uncertainty and interactivity in
-statistical graphics.
+bar chart of the \texttt{mpg} data (a), alongside a visualisation of its
+random counterpart, the \texttt{uncertain\_mpg} data, visualised using a
+``stack'' (b), ``stack\_dodge'' (c), and ``stack\_identity'' (d),
+position adjustment. The fact that stacking is not a viable approach
+should be immediately obvious. The scale has been artificially inflated,
+and the visualisation provides little to no information about our data.
+This makes sense, as stacking is only a viable position adjustment when
+the sum of the stacked groups holds meaning \citep{Leland2005}, which is
+not true for an arbitrary number of samples. Interestingly, this split
+of appropriate versus inappropriate position adjustments is opposite to
+the findings of \citet{Bartonicek2025} for interactivity. This suggests
+some underlying orthogonal relationship between uncertainty and
+interactivity in statistical graphics.
 
 \begin{figure}
-
-\begin{minipage}{0.50\linewidth}
 
 \centering{
 
 \includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-positions-1.png}
 
 }
-
-\subcaption{\label{fig-positions-1}ggplot2: stack}
-
-\end{minipage}%
-%
-\begin{minipage}{0.50\linewidth}
-
-\centering{
-
-\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-positions-2.png}
-
-}
-
-\subcaption{\label{fig-positions-2}ggdibbler: stack}
-
-\end{minipage}%
-\newline
-\begin{minipage}{0.50\linewidth}
-
-\centering{
-
-\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-positions-3.png}
-
-}
-
-\subcaption{\label{fig-positions-3}ggdibbler: stack\_dodge}
-
-\end{minipage}%
-%
-\begin{minipage}{0.50\linewidth}
-
-\centering{
-
-\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-positions-4.png}
-
-}
-
-\subcaption{\label{fig-positions-4}ggdibbler: stack\_identity}
-
-\end{minipage}%
 
 \caption{\label{fig-positions}Four stacked bar charts, each made using a
 different position adjustment, to show the need for nested position
@@ -1421,28 +1375,24 @@ The most appropriate position adjustment is not set in stone and can
 depend on which aesthetic the random variable is mapped to. Different
 position adjustments have different impacts on our ability to read a
 plot. Figure~\ref{fig-rightposition} shows four different plots, two
-with a random variable mapped to text using a transparency
-(Figure~\ref{fig-rightposition-1}) and jitter
-(Figure~\ref{fig-rightposition-2}), and two with a random variable
-mapped to colour using a dodge (Figure~\ref{fig-rightposition-3}) and a
-transparency (Figure~\ref{fig-rightposition-4}). We can see that
-transparency works quite well for text, while position adjustments such
-as jitter make the overlapping text harder to read, regardless of the
-uncertainty in the estimate. We can see that colour works well with
-dodged positions, as it allows us to see the full sample and do the
-final calculation visually. Managing colour with transparency will still
-produce a technically correct plot, but it can lead to colours that
-cannot be matched to the legend as high variance colours mix and create
-new colours that do not belong to the palette. The difference in the
-most appropriate position adjustment can cause conflict when we have
-multiple sources of uncertainty in a plot. It would be interesting to
-investigate this further with a perceptual experiment to test the
-effectiveness of different position adjustments for different
-aesthetics, but that is well beyond the scope of this paper.
+with a random variable mapped to text using a transparency (a) and
+jitter (b), and two with a random variable mapped to colour using a
+dodge (c) and a transparency (d). We can see that transparency works
+quite well for text, while position adjustments such as jitter make the
+overlapping text harder to read, regardless of the uncertainty in the
+estimate. We can see that colour works well with dodged positions, as it
+allows us to see the full sample and do the final calculation visually.
+Managing colour with transparency will still produce a technically
+correct plot, but it can lead to colours that cannot be matched to the
+legend as high variance colours mix and create new colours that do not
+belong to the palette. The difference in the most appropriate position
+adjustment can cause conflict when we have multiple sources of
+uncertainty in a plot. It would be interesting to investigate this
+further with a perceptual experiment to test the effectiveness of
+different position adjustments for different aesthetics, but that is
+well beyond the scope of this paper.
 
 \begin{figure}
-
-\begin{minipage}{0.50\linewidth}
 
 \centering{
 
@@ -1450,53 +1400,13 @@ aesthetics, but that is well beyond the scope of this paper.
 
 }
 
-\subcaption{\label{fig-rightposition-1}Text \& transparency}
-
-\end{minipage}%
-%
-\begin{minipage}{0.50\linewidth}
-
-\centering{
-
-\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-rightposition-2.png}
-
-}
-
-\subcaption{\label{fig-rightposition-2}Text \& jitter}
-
-\end{minipage}%
-\newline
-\begin{minipage}{0.50\linewidth}
-
-\centering{
-
-\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-rightposition-3.png}
-
-}
-
-\subcaption{\label{fig-rightposition-3}Colour \& dodging}
-
-\end{minipage}%
-%
-\begin{minipage}{0.50\linewidth}
-
-\centering{
-
-\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-rightposition-4.png}
-
-}
-
-\subcaption{\label{fig-rightposition-4}Colour \& transparency}
-
-\end{minipage}%
-
-\caption{\label{fig-rightposition}An illustration of the impact
-aesthetic mapping and position adjustment pairings can have on the
-readability of the plot. The plot shows the effect of using transparency
-and dodging/jitter on the aesthetics of text and colour. When we are
-looking to extract shapes or text, transparency with no x/y position
-adjustment is the ideal visualisation. When we are looking at a colour,
-we prefer to have an x/y position adjustment and avoid using
+\caption{\label{fig-rightposition}The impact aesthetic mapping and
+position adjustment pairings can have on the readability of the plot for
+text (a, b) and tiles (c, d). The plot shows the effect of using
+transparency and dodging/jitter on the aesthetics of text and colour.
+When we are looking to extract shapes or text, transparency with no x/y
+position adjustment is the ideal visualisation. When we are looking at a
+colour, we prefer to have an x/y position adjustment and avoid using
 transparency. It would be interesting to verify the optimum
 aesthetic-position mappings through a perceptual experiment.}
 
