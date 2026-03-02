@@ -1,5 +1,5 @@
 ---
-title: "A Functional Framework for Uncertainty Visualisation"
+title: "A Mathematical Framework and Software Implementation for Uncertainty Visualisation"
 author: 
   - name: Harriet Mason
     url: https://harrietmason.netlify.app/
@@ -377,15 +377,17 @@ The illustration in @fig-scale shows that our distribution also changes names (i
 
 ![An illustration that highlights the difference between scaling distributions and scaling deterministic variables. Scaling deterministic variables only requires us to map individual values, but scaling a distribution requires us to scale the distribution's domain](drawings/scale.jpeg){#fig-scale width=80%}
 
-### Data object
+### Specifying the data object
 
 XXX Not sure if this goes here. And it probably needs more on the implications of the different choices.
 
 There are two ways to provide the distribution to the `ggplot2` function: (1) distribution and it's parameters, (2) a set of samples. Both are `list` objects. The data sets in the package, `toy_temp_dist` and `uncertain_mpg`, are examples of each type, respectively.
 
+The purpose of the distribution is to accommodate classical statistics, or even Bayesian thinking, where the distribution is known or specified. The reason for being able to specify the distribution through samples is to accommodate the common situation today that the distribution may not be known, but we can describe it with samples. Such a situation might arise when we have bootstrap samples describing the variability. 
+
 ### Displaying the statistics
 #### Representing a distribution
-Distributions are abstract concepts, therefore without some kind of concrete representation, we are unable to visualise them. 
+Distributions are abstract concepts, needing some kind of concrete representation to visualise them. 
 This is a common consideration in uncertainty visualisation where we frequently see software that lets us visualise our distribution as a sample of outcomes, a mean and variance, a confidence interval, or even several of these statistics at once [@Potter2010; @Kay2023]. 
 Authors often opt for flexibility in the distribution level statistic, with very little consideration as to how this might affect the rest of the plot.
 It is not unreasonable to assume that the distribution statistic should be interchangeable, as this is how the *rest* of the grammar operates.
@@ -779,7 +781,7 @@ $$
 
 This may feel rather anticlimactic, but this visual function is the same function that was used to make every single uncertainty visualisation in this paper, along with an uncertainty visualisation version of any graphic you have ever made in your life.
 
-## Emergent Aesthetics
+### Emergent Aesthetics
 Some may read the previous sections and be amazed by the power that formalism through mathematics can bring, others may we annoyed by what they perceive as mathematical pedantry.
 If you fall into the later category this part of the paper is for you.
 In this final section, we will explain how the rules of visual statistics is *not* mathematical pedantry, but rather a requirement, as it ensures we do not create graphics that are misleading, or downright wrong.

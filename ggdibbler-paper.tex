@@ -167,7 +167,7 @@
 \IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
 \urlstyle{same}
 \hypersetup{
-  pdftitle={A Functional Framework for Uncertainty Visualisation},
+  pdftitle={A Mathematical Framework and Software Implementation for Uncertainty Visualisation},
   pdfauthor={Harriet Mason; Dianne Cook; Sarah Goodwin; Susan VanderPlas},
   colorlinks=true,
   linkcolor={blue},
@@ -188,7 +188,8 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \date{March 2, 2026}
-\title{\bf A Functional Framework for Uncertainty Visualisation}
+\title{\bf A Mathematical Framework and Software Implementation for
+Uncertainty Visualisation}
 \author{
 Harriet Mason\\
 Department of Econometrics and Business Statistics, Monash University\\
@@ -865,7 +866,8 @@ distribution's domain}
 
 \end{figure}%
 
-\subsection{Data object}\label{data-object}
+\subsection{Specifying the data
+object}\label{specifying-the-data-object}
 
 XXX Not sure if this goes here. And it probably needs more on the
 implications of the different choices.
@@ -876,29 +878,36 @@ Both are \texttt{list} objects. The data sets in the package,
 \texttt{toy\_temp\_dist} and \texttt{uncertain\_mpg}, are examples of
 each type, respectively.
 
+The purpose of the distribution is to accommodate classical statistics,
+or even Bayesian thinking, where the distribution is known or specified.
+The reason for being able to specify the distribution through samples is
+to accommodate the common situation today that the distribution may not
+be known, but we can describe it with samples. Such a situation might
+arise when we have bootstrap samples describing the variability.
+
 \subsection{Displaying the statistics}\label{displaying-the-statistics}
 
 \subsubsection{Representing a
 distribution}\label{representing-a-distribution}
 
-Distributions are abstract concepts, therefore without some kind of
-concrete representation, we are unable to visualise them. This is a
-common consideration in uncertainty visualisation where we frequently
-see software that lets us visualise our distribution as a sample of
-outcomes, a mean and variance, a confidence interval, or even several of
-these statistics at once \citep{Potter2010, Kay2023}. Authors often opt
-for flexibility in the distribution level statistic, with very little
-consideration as to how this might affect the rest of the plot. It is
-not unreasonable to assume that the distribution statistic should be
-interchangeable, as this is how the \emph{rest} of the grammar operates.
-Even \citet{Leland2005} himself expressed this sentiment in the
-uncertainty visualisation chapter of The Grammar of Graphics. What this
-sentiment fails to realise is that the interchangeable nature of the
-grammar comes from it's formalisation, a formalisation that uncertainty
-has not properly been integrated into. When we take the time to
-formalise uncertainty within the visualisation function, we quickly see
-that the way we represent our distribution does not have a neutral
-impact on the other components of the grammar.
+Distributions are abstract concepts, needing some kind of concrete
+representation to visualise them. This is a common consideration in
+uncertainty visualisation where we frequently see software that lets us
+visualise our distribution as a sample of outcomes, a mean and variance,
+a confidence interval, or even several of these statistics at once
+\citep{Potter2010, Kay2023}. Authors often opt for flexibility in the
+distribution level statistic, with very little consideration as to how
+this might affect the rest of the plot. It is not unreasonable to assume
+that the distribution statistic should be interchangeable, as this is
+how the \emph{rest} of the grammar operates. Even \citet{Leland2005}
+himself expressed this sentiment in the uncertainty visualisation
+chapter of The Grammar of Graphics. What this sentiment fails to realise
+is that the interchangeable nature of the grammar comes from it's
+formalisation, a formalisation that uncertainty has not properly been
+integrated into. When we take the time to formalise uncertainty within
+the visualisation function, we quickly see that the way we represent our
+distribution does not have a neutral impact on the other components of
+the grammar.
 
 The first problem should be a bit of an obvious one, which is that not
 all distribution representations can perform signal suppression. We will
@@ -1551,7 +1560,7 @@ function that was used to make every single uncertainty visualisation in
 this paper, along with an uncertainty visualisation version of any
 graphic you have ever made in your life.
 
-\section{Emergent Aesthetics}\label{emergent-aesthetics}
+\subsection{Emergent Aesthetics}\label{emergent-aesthetics}
 
 Some may read the previous sections and be amazed by the power that
 formalism through mathematics can bring, others may we annoyed by what
