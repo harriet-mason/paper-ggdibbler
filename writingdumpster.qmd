@@ -4,6 +4,19 @@ author: "Harriet Mason"
 format: html
 ---
 
+# Add from annual reviews
+- @uncertchap2022 People do not over react when an ensemble member barely misses their town and People overreact more when 1/9 enselbles appear to be hitting their town than when 1/33 ensembles.
+- The study by @Hullman2020a found that the most common reasons authors don't visualise uncertainty despite knowing it's moral importance are: not wanting to overwhelm the audience; an inability to calculate the uncertainty; a lack of access to the uncertainty information; and not wanting to make their data seem questionable [@Hullman2020a].
+- (On emergent aesthetics) @uncertchap2022 Sources 3, 54, 55, 56 also used to suggest "people interpret uncertainty information as deterministic information". Exists with visualisation and not with text. Suggests this is because of a "visual-spatial bias". suggest HOPs to aleviate this.
+- Mention that emergent aestheitcs avoid all the heuristics discussed in annual reviews paper
+- @Hullman2016 What was particularly interesting was people's tendancy to ignore uncertainty in a plot all together, and use a pattern in the signal (such as distance between means) to answer questions that require uncertainty information. 
+- she also discusses graphical interface (users have to draw the probability distribution) and framing probabilities as natural frequencies are better choices because they reduce noise in responses [@Hullman2016]
+- people will discount information they perceive as discountable if they are able. Including mean estimates on depictions of mass can cause people to discount the uncertainty information and use the difference between means as a proxy for the probability distribution [@Kale2021].
+- Error is best mapped to fuzziness, location, and colour value; arrangement, size and transparency are an OK second choice; but saturation, hue, orientation and shape are unacceptable and have no intuitive connection to variance [@Maceachren2012]. No only do the graphical elements we map our features to matter, but the direction matters too. Graphical elements that are more fuzzy (fuzziness), further from centre (location), lighter (colour value), poorly arranged (arrangement), smaller (size), more transparent (transparency) are perceived to be more uncertain [@Maceachren2012].
+- There is a reasonable amount of evidence that cumulative displays or discrete displays (such as a quantile dot-plots or histograms) are the best ways to express mass for decision making and probability estimates [@Fernandes2018; @Hofmann2012; Kay2016; @Hullman2018; @kale2019decision]. 
+- Visualisation allow for interactive graphics that provide a more in depth understanding of probability [@Potter2009; @Ancker2009].
+- @uncertchap2022 frequency framing: (e.g. 1 out of 10 rather than 10%) better (plot: icon array, quantile dot plot). 
+- This idea also extends to interval estimation, where questions about probability are best answered with gradients and questions about start and end times are easiest to answer with ambiguation [@Gschwandtnei2016].
 
 # Unused Citation Notes
 - [@Thomson2005] Says that uncertainty itself might be a function of time or location or the collection method (e.g. temp sensor that is only reliable for a certain period of time)- collecting, processing, analysis, and dissemination of information can all add uncertainty to the quality/accuracy
