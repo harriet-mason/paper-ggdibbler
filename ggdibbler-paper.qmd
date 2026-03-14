@@ -99,80 +99,36 @@ The practice of naming plots turns the field into a race, where authors are ince
 This problem is as pervasive as it is frustrating.
 No visualisation problem is too niche as we see visualisations of 2D-intervals called a cross plot, rectangle plot, segment plot, and dandelion plot [@Zhang2022]. 
 No plot change is too small with simulated outcomes on lines called spaghetti plots, on maps called pixel maps [@Vizumap], on bar charts called fuzzygrams [@Kay2023], and when the outcomes are animated, we call them hypothetical outcome plots (HOPs) [@Hullman2015].
-No dead horse too beaten with probability functions having more names than ways to differentiate them with terms like histogram, density plot, violin plot, ridgeline plot, rain plot, dot plot, and gradient plot, only scratching the surface [@Kay2023].
+No dead horse is too beaten with probability functions having more names than ways to differentiate them with terms like histogram, density plot, violin plot, ridgeline plot, rain plot, dot plot, and gradient plot, only scratching the surface [@Kay2023].
 
-It is often said that the computer clears the mind, so we might assume that these hyper-specific naming conventions do not extend to the landscape of uncertainty visualisation software. 
+According to @Leland2005 "the computer woefully focuses the mind", so we might assume that these hyper-specific naming conventions do not extend to the landscape of uncertainty visualisation software. 
 This assumption would be wrong. 
 Even just within the R ecosystem of `ggplot2` extensions, there is an overwhelming number of choices, leaving users unclear when each package should be used and for what purposes.
 A density plot can be made using `ggplot2`, `ggbeeswarm`, `ggridges`, `ggrain`, `ggdist`, `ggpointdensity`, and `ggdensity`, all packages with similar descriptions and overlapping designs.
-This is not to say these packages are pointless, these packages have thousands of downloads per week and met the contribution requirements to be on CRAN. 
-Rather, we seek to illustrate the havoc that a culture of named plots can bring into our software ecosystem. 
+This is not to say these packages are pointless: they have thousands of downloads per week and meet the contribution requirements to be on CRAN. 
+Rather, this example illustrates the havoc that a culture of named plots contributes to our software ecosystem. 
 
-With this wealth of choices in plots and software, it would be reasonable to assume that the field is meeting the needs of its users, albeit in a messy roundabout way.
-This assumption would also be wrong. 
-Despite this wealth of choice, there is a cry for flexibility among the users of uncertainty visualisation software, dating back more than 30 years [@MacEachren1992].
+With this wealth of choices in plots and software, it would be reasonable to assume that the field is meeting the needs of its users, albeit in a messy roundabout way, but this assumption would be incorrect. 
+Despite this wealth of choice, each package is brittle and constrained by it's own set of assumptions.
+There is a cry for flexibility among the users of uncertainty visualisation software, dating back more than 30 years [@MacEachren1992].
 A useful uncertainty visualisation system should allow for exploration with uncertain data from multiple different sources, dimensions, and data types [@Hadjimichael2024; @geointerviews; @MacEachren2005], a flexibility that all current implementations fail to provide. 
 
 This implies the real gap in uncertainty visualisation is not new plots or bespoke software, but structure and the flexibility that comes with it. 
 It is not as though structure does not exist in the visualisation literature.
 Standard statistical graphics have been formalised within **the grammar of graphics** [@Leland2005; @ggplot2] for several decades.
-Rather, the problem is that this structure has largely been ignored by the uncertainty visualisation community, bar the work of @Kay2023 for his work on the `ggdist` R package.
+This structure has largely been ignored by the uncertainty visualisation community, with the exception of @Kay2023 and the `ggdist` R package.
 Along with this formalisation of visualisations of univariate probability functions, Kay expressed hope for a single coherent uncertainty visualisation framework.
-This single unified framework, along with its implementation in `ggdibbler`, is what will be discussed in the rest of this paper. 
+This single unified framework, and its implementation in the `ggdibbler` package is what will be discussed in the rest of this paper. 
 
 ## What is uncertainty visualisation?
 Flexibility is a natural consequence of formalisation.
-By establishing a set of rules that always work, we save ourselves from having to design bespoke software for every single individual case. 
-Developing these rules requires a concrete understanding of what an "uncertainty visualisation" actually is.
-Specifically, this means identifying where the uncertainty is coming from and deciding what we should do with it.
+By establishing a set of rules that will almost always work, we save ourselves from having to design bespoke software for every single individual case. 
+Developing these rules requires a concrete understanding of what an "uncertainty visualisation" actually is: where is the uncertainty coming from, and what should be done with it.
 
-### Statistical inference and exploratory data analysis
-Creating a concrete and well-defined uncertainty visualisation system has proven difficult due to uncertainty's abstract and omnipresent nature. 
-This is made worse by the fact that uncertainty often plays two roles in our analysis: one of noise and one of signal [@Mason2024].
-Uncertainty as a topic of inference in of itself is uncertainty as signal (*XXX it would be helpful to give an example here, like the exceedance map, perhaps?*), while the uncertainty that *interferes* with our inference is uncertainty as noise.
-We argue that uncertainty acting as noise is the only uncertainty we should be concerned with, but the conflation of the two approaches creates a lot of confusion in the literature.
-This confusion is not only created by the "uncertainty" component of uncertainty visualisation, but it can also be created by the dual roles of visualisation itself.
-  
-Visualisations can simultaneously be used for exploratory data analysis (EDA), which is the process of searching for interesting hypotheses, and for confirmatory data analysis (CDA), the process of verifying a hypothesis [@Tukey1977]. 
-Some have argued that the two methods are not entirely distinct, as it is often difficult to draw a hard line between EDA and CDA [@Hullman2021].
-We would argue that the approaches exist on a continuum, where we have an inherent trade-off between the number of hypotheses we can look for and the certainty of any conclusions reached. 
-It can help to think of the knowledge-generating process of EDA and CDA as the settings on a hose, where EDA is a fine misting spray that touches everything in the room, and CDA is a high-pressure jet capable of obliterating any and all debris from any single spot. 
+*(XXX add paragraph about input being random matrix based on Mason paper)*
 
-The quest for a flexible uncertainty visualisation tool is fundamentally a quest for a tool that can perform EDA.
-The problem with this goal is that EDA has uncertainty that is inherent to the approach, which is often conflated with the uncertainty that comes from our data.
-The EDA versus CDA dichotomy is better known as inductive versus deductive reasoning within formal logic, where uncertainty in our conclusions is inherent to induction, but not deduction.
-This means that EDA, inductions counterpart, has uncertainty in any conclusions reached through the method, with the requirement to follow up our new-found hypothesis with CDA if we want true certainty. 
-Visualisation authors often try to account for this inherent uncertainty, believing the uncertainty inherent to EDA can somehow be incorporated into our plots.
-This causes authors to try to perform some kind of statistical super-test, where they pre-emptively hedge against every false inference that could possibly be drawn from a graphic [@Guo2024; @Hullman2021; @Savvides2019]. 
-This is typically done by visualising a null distribution alongside the observed data on a single plot, an approach that is statistically identical to the line-up protocol [@Buja2009]. 
-These methods are, fundamentally, deductive reasoning, and therefore not EDA. 
-This is not to say these approaches are pointless; the line-up protocol is a particularly useful alternative to hypothesis testing, as they allow for statistical inference when there is no classical test available [@Hofmann2012].
-Rather, the problem is just that it is not EDA.
-The sum total of a lot of CDA is not EDA, just as frantically swinging a high-pressure jet around a room is not equivalent to using a misting spray.
-Even if you do manage to wet everything, you are going to use an exorbitant amount of water to do it (and possibly also break a few personal items).
-To truly create an uncertainty visualisation approach that is capable of EDA, we need to accept that uncertainty is inherent to the method, and it cannot be pre-emptively removed from the visualisations. 
-If we accept this fact, then the only possible source of uncertainty in our "flexible uncertainty visualisation system" is from the data itself. 
-
-Viewing the input to an uncertainty visualisation as a distribution is hardly new territory. 
-@Kay2023 originally suggested thinking about uncertainty visualisations with distribution inputs when developing `ggdist`. 
-He proposed a distribution input to replace the commonly used mean and standard deviation, as the latter requires us to assume a Gaussian distribution.
-We would even take this point a step further and assert that a distribution is sufficient to characterise *any* uncertainty, no matter how intangible it is.
-This is in contrast to the assertions made by some authors, who believe abstract notions of uncertainty, such as credibility [@Thomson2005], forecaster confidence [@Padilla2021], or uncertainty about uncertainty [@Hadjimichael2024], are too complex to be quantified. 
-This is simply untrue, as abstract concepts such as human belief are regularly quantified by Bayesians and hierarchical models are often used for uncertainty about uncertainty.
-As a matter of fact, since uncertainty is always a by-product of statistical inference, it should always be possible to quantify it using a distribution, with the only distinction between "quantified" and "unquantified" being an inferential statistic and willingness to quantify the uncertainty [@Mason2024]. 
-
-Quantifying uncertainty and representing it in the data is fundamentally part of the data manipulation stage of our analysis.
-Therefore, according to the philosophy proposed by @ggplot2, it should be kept as separate as possible from the visualisation stage of our analysis to give users full transparency in *what* precisely they are visualising [@ggplot2].
-In `ggdibbler`, this separation is created using `distributional` [@distributional], which allows users to store distributions inside data frames as individual cells. 
-We will work from the assumption that users have already quantified the uncertainty as distributions before attempting to visualise it, and simply design a system that allows for `distributional` inputs. 
-If readers are looking for help on how to do this, you may be better off reading @Mason2024, as that will not be the focus of this work.
-Instead, we will discuss how to redesign a data visualisation such that we can pass a random matrix just as easily as we can pass our deterministic data frame. 
-
-### The signal and noise dichotomy
 Once we have distributions to feed into our visualisation system, what exactly should it *do* with those distributions? 
-Let's investigate this question using an example where we visualise a density plot of our data.
-
-Let's say we have a vector, $X$, that contains the heights of 15 different women, where each $x_i$ represents one measured height.
+Consider the case of a vector, $X$, that contains the heights of 15 different women, where each $x_i$ represents one measured height.
 If we feed this vector into a density plot function, such as `geom_density()` from `ggplot2`, how should it behave? 
 Hopefully, this case is obvious, and the output of this function is shown in @fig-dist-example-1.
 A density curve of our data is estimated and displayed using a line geometry. 
@@ -188,9 +144,9 @@ There are two routes we can take when it comes to visualising this estimate.
 #| layout-ncol: 3
 #| fig-cap: "Three plots that show the alternative interpretations of how a density distribution should be drawn by plotting software when fed a set of distributions. These plots show the behaviour of (a) ggplot2 when fed 15 deterministic variables, (b) ggdist when fed 15 distributions, (c) ggdibbler when fed 15 distributions. We can see how the role of uncertainty as noise or signal changes the appearance and conclusions of the graphic."
 #| fig-subcap: 
-#|   - "ggplot2"
-#|   - "ggdist"
-#|   - "ggdibbler"
+#|   - "ggplot2: single distribution"
+#|   - "ggdistL measurement errors represented"
+#|   - "ggdibbler: distribution carrying measurement errors forward"
 #| fig-height: 5
 #| out-width: 100%
 set.seed(1)
@@ -212,11 +168,11 @@ ggplot(data = density_data) +
   xlab("Height") 
 ```
 
-The distinction between the two approaches presented in @fig-dist-example is the same signal, noise paradigm presented by @Mason2024. 
-In @fig-dist-example-2 as we are interested in the shape of the distribution in and of itself, so we are visualising the uncertainty as a signal.
+The distinction between the two approaches presented in @fig-dist-example is the same signal and noise paradigm presented by @Mason2024. 
+In @fig-dist-example-2 as we are interested in the shape of the distribution of each observation, so we are visualising the uncertainty as a signal.
 In @fig-dist-example-3 we are not interested in the uncertainty in and of itself, but rather, we only included it to see how it would change the conclusions from @fig-dist-example-1. 
 Given these two approaches, which plot is the "correct" plot? 
-Well, there isn't exactly an answer to this question, as it depends on the goals of our analysis and what we are looking to infer from making the plot.
+This necessarily depends on the goals of our analysis and what we are looking to infer from making the plot.
 There is, however, a correct answer to a related question. 
 If you want to know: "Which plot is the correct behaviour of `geom_density` with the distributional input, $\textbf{X}$?" then the answer is, definitively, @fig-dist-example-3. 
 The reasoning is rooted in strong statistical foundations; we just need to expand the concepts to visual statistics.
@@ -224,7 +180,7 @@ The reasoning is rooted in strong statistical foundations; we just need to expan
 ## Visual Statistics
 
 When deciding how uncertainty visualisations *should* behave, we must look to the broader goals of the field for guidance. The purpose of uncertainty visualisation is to perform signal suppression, that is, we should include the uncertainty as "noise" in such a way that the strength of the visual "signal" is directly related to the certainty of our conclusions.  This realistically translates to a desire for visualisations to maintain the statistical properties of the underlying data. 
-More specifically, it is a request that our graphics uphold *continuous mapping theorem* [@mann_wald], albeit a version adapted to our graphical needs. We can also consider when distributions replace single values that the input to the graphics is a *random matrix* rather than a *deterministic matrix*.
+More specifically, it is a request that our graphics uphold the *continuous mapping theorem* @thm-cmt [@mann_wald], albeit a version adapted to our graphical needs. We can also consider when distributions replace single values that the input to the graphics is a *random matrix* rather than a *deterministic matrix*.
 
 ::: {#def-random-matrix}
 ## Random matrix
@@ -358,6 +314,23 @@ Second, we need to update the statistics to give us a distribution statistic alo
 Third, we need to adjust our collision modifiers so that we have ways to visualise all the crowding we get from replacing a single point with an entire distribution. 
 With all these components together, we should have $V(\textbf{X})$, a visualisation function that can accept random matrices.
 
+### The adjustment to `data`
+
+XXX Not sure if this goes here. And it probably needs more on the implications of the different choices.
+
+
+Quantifying uncertainty and representing it in the data is fundamentally part of the data manipulation stage of our analysis.
+Therefore, according to the philosophy proposed by @ggplot2, it should be kept as separate as possible from the visualisation stage of our analysis to give users full transparency in *what* precisely they are visualising [@ggplot2].
+In `ggdibbler`, this separation is created by leveraging the `distributional` package [@distributional], which allows users to store distributions inside data frames as individual cells. 
+`ggdibbler` works from the assumption that users have already quantified the uncertainty as distributions before attempting to visualise it, building a system that allows for `distributional` inputs. 
+For help on how to quantify uncertainty see @Mason2024.
+Here, we will discuss how to redesign a data visualisation such that we can pass a random matrix just as easily as a deterministic data frame. 
+
+There are two ways to provide the distribution to the `ggplot2` function: (1) distribution and its parameters, (2) a set of samples. Both are `list` objects. The data sets in the package, `toy_temp_dist` and `uncertain_mpg`, are examples of each type, respectively.
+
+The purpose of the distribution is to accommodate classical statistics, or even Bayesian thinking, where the distribution is known or specified. The reason for being able to specify the distribution through samples is to accommodate the common situation today that the distribution may not be known, but we can describe it with samples. Such a situation might arise when we have bootstrap samples describing the variability. 
+
+
 ### The adjustment to `scales`
 
 Even if our data is a distribution object, it still needs to be scaled to pass through the rest of the visualisation function.
@@ -365,7 +338,7 @@ Scaling a distribution is not as straightforward as scaling a random variable, b
 This adjusted scale is defined in @def-scale.
 
 ::: {#def-scale}
-## Generalised Scale
+## Generalised scale
 Let $\Omega$ be a sample space and $M$: $\Omega\xrightarrow{} R$ be a scale function that maps our data from $\Omega$ to $R$. 
 Let $\textbf{X}$ be a distribution on the probability space $(\Omega, \mathcal{F}, Pr)$.
 We define $M^*$ such that $M^*(\textbf{X})$ is a distribution on the probability space $(M(\Omega), \mathcal{F}^*, Pr^*)$ where $\forall f \in \mathcal{F}$, $M(f) \in\mathcal{F}^*$ and $Pr^*(M(f)) = Pr(f) \forall f \in \mathcal{F}$.
@@ -378,15 +351,22 @@ We have included an illustration of the process in @fig-scale to make the functi
 The illustration in @fig-scale shows that our distribution also changes names (i.e. we scale a binary categorical random variable to {0,1} to create a Bernoulli distribution), but this name change does not represent any broader change to the distribution
 
 
-### Specifying the data object
 
-XXX Not sure if this goes here. And it probably needs more on the implications of the different choices.
+### The adjustment to `statistics`
+#### Bringing it together
+We can bring these concepts together redefine our statistic function for distribution inputs.
 
-There are two ways to provide the distribution to the `ggplot2` function: (1) distribution and its parameters, (2) a set of samples. Both are `list` objects. The data sets in the package, `toy_temp_dist` and `uncertain_mpg`, are examples of each type, respectively.
+::: {#def-stat}
 
-The purpose of the distribution is to accommodate classical statistics, or even Bayesian thinking, where the distribution is known or specified. The reason for being able to specify the distribution through samples is to accommodate the common situation today that the distribution may not be known, but we can describe it with samples. Such a situation might arise when we have bootstrap samples describing the variability. 
+## Generalised statistic
+Let $\textbf{X}_{n,m}$ be a random matrix on the probability space $(R, \mathcal{F}^*, Pr^*)$.
+Let $S$: $R\xrightarrow{} R$ is a function that transforms the deterministic $X_{n_1,m_1}$ matrix into the $X_{n_2,m_2}$ statistical summary
+Let $S_{sample}: (R, \mathcal{F}^*, Pr^*)\xrightarrow{} R$ be a function that transforms the random matrix $\textbf{X}_{n_1,m_1}$ into the deterministic $X_{n_1,m_1, t}$ array, where $t$ is the number of samples drawn from $\textbf{X}_{n_1,m_1}$.
+We define $S^*: (R, \mathcal{F}^*, Pr^*)\xrightarrow{} R$ to be the composite function $S = S_{sample} \circ S^*$ that transforms the random matrix $\textbf{X}_{n_1,m_1}$ into the deterministic $X_{n_2,m_2, t}$ statistical summary.
 
-### Displaying the statistics
+:::
+
+
 #### Representing a distribution
 Distributions are abstract concepts, needing some kind of concrete representation to visualise them. 
 This is a common consideration in uncertainty visualisation where we frequently see software that lets us visualise our distribution as a sample of outcomes, a mean and variance, a confidence interval, or even several of these statistics at once [@Potter2010; @Kay2023]. 
@@ -603,20 +583,21 @@ ggplot(data = uncertain_mtcars) +
   theme(legend.position="none")
 ```
 
-#### Bringing it together
-We can bring these concepts together redefine our statistic function for distribution inputs.
 
-::: {#def-stat}
+### The adjustment to `geometry`
 
-## Generalised Statistic
-Let $\textbf{X}_{n,m}$ be a random matrix on the probability space $(R, \mathcal{F}^*, Pr^*)$.
-Let $S$: $R\xrightarrow{} R$ is a function that transforms the deterministic $X_{n_1,m_1}$ matrix into the $X_{n_2,m_2}$ statistical summary
-Let $S_{sample}: (R, \mathcal{F}^*, Pr^*)\xrightarrow{} R$ be a function that transforms the random matrix $\textbf{X}_{n_1,m_1}$ into the deterministic $X_{n_1,m_1, t}$ array, where $t$ is the number of samples drawn from $\textbf{X}_{n_1,m_1}$.
-We define $S^*: (R, \mathcal{F}^*, Pr^*)\xrightarrow{} R$ to be the composite function $S = S_{sample} \circ S^*$ that transforms the random matrix $\textbf{X}_{n_1,m_1}$ into the deterministic $X_{n_2,m_2, t}$ statistical summary.
+::: {#def-geom}
+## Generalised geometry
+Let $X_{n_2,m_2, t}$ be a deterministic array of data.
+Let $G$: $R\xrightarrow{} B$ be a our geometry function that transforms our $X_{n_2,m_2, t}$ array of statistical summaries to our $X_{n_2,m_3, t}$ array of geometric positions. We can further decompose $G$ into $G = E\circ P$, where $E:R\xrightarrow{} B$ is the geometry function, and $P:B\xrightarrow{} B$ is the position adjustment function that looks for collisions in the original grouping. Collisions in $P$ are defined as duplicate values in the $X_{n,t}$ matrix that is a subset of the $X_{n,m,t}$ array.
+Let $G^*:R\xrightarrow{} B$ be a geometry function that we can further decompose into:
+$$
+G^* = G\circ P^*
+$$
+Where $P^*:B\xrightarrow{} B$ is the position adjustment function that adjusts for collisions in the samples. Collisions in $P^*$ are defined as duplicate values in the $X_{n,m}$ matrix that is a subset of the $X_{n,m,t}$ array.
 
 :::
 
-### Geometries
 There is one final change we need to make to our visual function to ensure it always works with a random matrix input.
 By displaying each distribution as a sample, we have distilled uncertainty visualisation down to a simple over-plotting problem. 
 We need to ensure that all the draws from our random matrix are visible and equally weighted, such that the graphic always conveys the full distribution of outcomes. 
@@ -762,17 +743,7 @@ p5 + p6 + p7 + p8 + plot_layout(ncol=2, widths = c(1, 1))
 
 With these considerations in mind, we can adjust the geometry component of our visual statistic.
 
-::: {#def-geom}
-## Generalised position
-Let $X_{n_2,m_2, t}$ be a deterministic array of data.
-Let $G$: $R\xrightarrow{} B$ be a our geometry function that transforms our $X_{n_2,m_2, t}$ array of statistical summaries to our $X_{n_2,m_3, t}$ array of geometric positions. We can further decompose $G$ into $G = E\circ P$, where $E:R\xrightarrow{} B$ is the geometry function, and $P:B\xrightarrow{} B$ is the position adjustment function that looks for collisions in the original grouping. Collisions in $P$ are defined as duplicate values in the $X_{n,t}$ matrix that is a subset of the $X_{n,m,t}$ array.
-Let $G^*:R\xrightarrow{} B$ be a geometry function that we can further decompose into:
-$$
-G^* = G\circ P^*
-$$
-Where $P^*:B\xrightarrow{} B$ is the position adjustment function that adjusts for collisions in the samples. Collisions in $P^*$ are defined as duplicate values in the $X_{n,m}$ matrix that is a subset of the $X_{n,m,t}$ array.
 
-:::
 
 
 
