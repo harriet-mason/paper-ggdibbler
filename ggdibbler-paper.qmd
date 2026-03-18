@@ -38,7 +38,7 @@ author:
       city:  Lincoln
       country: United States
 bibliography: paper.bib
-abstract: Random variables are as common as mud in statistics, and visualisations are one of the most versatile tools in the field, so it is a wonder why we do not have a methodology for visualising random variables. This gap is particularly evident for exploratory data analysis (EDA), with the first requests for an uncertainty visualisation tool that can perform EDA dating back more than 30 years. We address this gap by designing a functional framework for visualisation, which argues that we should consider visualisations to be continuous functions that must adhere to principles of continuity. In the case of random variable inputs, this means the visualisations should obey the continuous mapping theorem (CMT). By breaking the visual function down into its components, we are able to identify which parts of the mapping are ill-defined for random variable inputs and redefine them in a way that guarantees both the flexibility required for EDA and the statistical sensibility of CMT. This formalisation represents a complete integration of uncertainty into the grammar of graphics, which we show by implementing the theory in the R package, "ggdibbler". The ggdibbler software is a "ggplot2" extension that allows users to replace the data of any plotting function with a random variable, with the guarantee that the visualisation will have the same convergence properties as its underlying data.
+abstract: Random variables are the bread and butter of statistics, and visualisations are one of the most versatile tools in the field, so it is a wonder why we do not have a methodology for visualising random variables. This gap is particularly evident for exploratory data analysis (EDA), with the first requests for an uncertainty visualisation tool that can perform EDA dating back more than 30 years. We address this gap by designing a functional framework for visualisation, which argues that we should consider visualisations to be continuous functions that must adhere to principles of continuity. In the case of random variable inputs, this means the visualisations should obey the continuous mapping theorem (CMT). By breaking the visual function down into its components, we are able to identify which parts of the mapping are ill-defined for random variable inputs and redefine them in a way that guarantees both the flexibility required for EDA and the statistical sensibility of CMT. This formalisation represents a complete integration of uncertainty into the grammar of graphics, which we show by implementing the theory in the R package, "ggdibbler". The ggdibbler software is a "ggplot2" extension that allows users to replace the data of any plotting function with a random variable, with the guarantee that the visualisation will have the same convergence properties as its underlying data.
 date: last-modified
 toc: false
 number-sections: true
@@ -86,27 +86,27 @@ theme_set( theme_gdocs() +
 
 > "Elegant design requires us to think about a theory of graphics, not charts." @Leland2005
 
-Uncertainty visualisation has suffered from a serious lack of formalisation in recent years, which has resulted in an overwhelming tsunami of named plots.
-The practice of naming plots turns the field into a race, where authors are incentivised to brand their name on as many graphics as possible, rather than work towards a cohesive theory of visualisation.
-This problem is as pervasive as it is frustrating.
+Uncertainty visualisation has suffered from a serious lack of formalisation in recent years, which has resulted in an overwhelming tsunami of named plots, touching every corner of the literature.
 No visualisation problem is too niche as we see visualisations of 2D-intervals called a cross plot, rectangle plot, segment plot, and dandelion plot [@Zhang2022]. 
 No plot change is too small with simulated outcomes on lines called spaghetti plots (or lasagne plots for gradients) [@Swihart2010], on maps called pixel maps [@Vizumap], on bar charts called fuzzygrams [@Kay2023], and when the outcomes are animated, we call them hypothetical outcome plots (HOPs) [@Hullman2015].
 No dead horse is too beaten with probability functions having more names than ways to differentiate them with terms like histogram, density plot, violin plot, ridgeline plot, rain plot, dot plot, and gradient plot, only scratching the surface [@Kay2023].
+The practice of naming plots turns the field into a race, where authors are incentivised to brand their name on as many graphics as possible, rather than work towards a cohesive theory of visualisation.
+This problem is as pervasive as it is frustrating.
 
 According to @Leland2005 "the computer woefully focuses the mind", so we might assume that these hyper-specific naming conventions do not extend to the landscape of uncertainty visualisation software. 
 This assumption would be wrong. 
 Even just within the R ecosystem of `ggplot2` extensions, there is an overwhelming number of choices, leaving users unclear when each package should be used and for what purposes.
 A density plot can be made using `ggplot2`, `ggbeeswarm`, `ggridges`, `ggrain`, `ggdist`, `ggpointdensity`, and `ggdensity`, all packages with similar descriptions and overlapping designs.
-This is not to say these packages are pointless: they have thousands of downloads per week and meet the contribution requirements to be on CRAN. 
-Rather, this example illustrates the havoc that a culture of named plots contributes to our software ecosystem. 
+This is not to say these packages are pointless: they have thousands of downloads per week and were motivated by a gap in the literature.
+Rather, this example illustrates the havoc that named plots contribute to our software ecosystem. 
 
 With this wealth of choices in plots and software, it would be reasonable to assume that the field is meeting the needs of its users, albeit in a messy roundabout way, but this assumption would be incorrect. 
 Despite this wealth of choice, each package is brittle and constrained by it's own set of assumptions.
 There is a cry for flexibility among the users of uncertainty visualisation software, dating back more than 30 years [@MacEachren1992].
 A useful uncertainty visualisation system should allow for exploration with uncertain data from multiple different sources, dimensions, and data types [@Hadjimichael2024; @geointerviews; @MacEachren2005], a flexibility that all current implementations fail to provide. 
 
-This implies the real gap in uncertainty visualisation is not new plots or bespoke software, but structure and the flexibility that comes with it. 
-It is not as though structure does not exist in the visualisation literature.
+This implies the real gap in uncertainty visualisation is not new plots or bespoke software, but structure, and the flexibility that comes with it. 
+Structure is not so alien to the visualisation community that this is an unreasonable request.
 Standard statistical graphics have been formalised within **the grammar of graphics** [@Leland2005; @ggplot2] for several decades.
 This structure has largely been ignored by the uncertainty visualisation community, with the exception of @Kay2023 and the `ggdist` R package.
 Along with this formalisation of visualisations of univariate probability functions, Kay expressed hope for a single coherent uncertainty visualisation framework.
