@@ -4,6 +4,8 @@ author: "Harriet Mason"
 format: html
 ---
 
+The second, is that an uncertainty visualisation should display these distributions in such a way that more uncertain a signal is, the harder it is to read from the plot [@MacEachren1992; @Mason2024].
+
 ### Statistical inference and exploratory data analysis
 Creating a concrete and well-defined uncertainty visualisation system has proven difficult due to uncertainty's abstract and omnipresent nature. 
 This is made worse by the fact that uncertainty often plays two roles in our analysis: one of noise and one of signal [@Mason2024].
