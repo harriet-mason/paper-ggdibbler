@@ -4,6 +4,13 @@ author: "Harriet Mason"
 format: html
 ---
 
+
+When deciding how uncertainty visualisations *should* behave, we must look to the broader goals of the field for guidance. 
+The purpose of uncertainty visualisation is to perform signal suppression, that is, we should include the uncertainty as "noise" in such a way that the strength of the visual "signal" is directly related to the certainty of our conclusions [@MacEachren1992; @Mason2024].  
+
+This realistically translates to a desire for visualisations to maintain the statistical properties of the underlying data. 
+
+
 The second, is that an uncertainty visualisation should display these distributions in such a way that more uncertain a signal is, the harder it is to read from the plot [@MacEachren1992; @Mason2024].
 
 ### Statistical inference and exploratory data analysis

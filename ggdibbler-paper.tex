@@ -130,10 +130,10 @@
 \floatname{codelisting}{Listing}
 \newcommand*\listoflistings{\listof{codelisting}{List of Listings}}
 \usepackage{amsthm}
-\theoremstyle{plain}
-\newtheorem{theorem}{Theorem}[section]
 \theoremstyle{definition}
 \newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
 \theoremstyle{remark}
 \AtBeginDocument{\renewcommand*{\proofname}{Proof}}
 \newtheorem*{remark}{Remark}
@@ -178,7 +178,7 @@
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\date{March 19, 2026}
+\date{March 20, 2026}
 \title{\bf A Mathematical Framework and Software Implementation for
 Uncertainty Visualisation}
 \author{
@@ -397,62 +397,33 @@ statistics.
 
 \section{Visual Statistics}\label{visual-statistics}
 
-When deciding how uncertainty visualisations \emph{should} behave, we
-must look to the broader goals of the field for guidance. The purpose of
-uncertainty visualisation is to perform signal suppression, that is, we
-should include the uncertainty as ``noise'' in such a way that the
-strength of the visual ``signal'' is directly related to the certainty
-of our conclusions. This realistically translates to a desire for
-visualisations to maintain the statistical properties of the underlying
-data. More specifically, it is a request that our graphics uphold the
-\emph{continuous mapping theorem} Theorem~\ref{thm-cmt}, albeit a
-version adapted to our graphical needs. We can also consider when
-distributions replace single values that the input to the graphics is a
-\emph{random matrix} rather than a \emph{deterministic matrix}.
+\subsection{The deterministic visual
+function}\label{the-deterministic-visual-function}
 
-\begin{definition}[Random
-matrix]\protect\hypertarget{def-random-matrix}{}\label{def-random-matrix}
-
-A matrix whose entries are random variables drawn from some probability
-distribution.
-
-\end{definition}
+When you really think about it, what is a visualisation, really? The
+grammar of graphics is a theoretical framework that characterises a
+visualisation as a series of composite functions \citep{Leland2005}.
+Under this formalisation, a visualisation is a function that take a
+deterministic matrix (Definition~\ref{def-deterministic}) as input and
+outputs a statistical graphic. This formalisation is lengthy, so we
+summarise the key aspects of it in Definition~\ref{def-vfunc}, and
+Figure~\ref{fig-gog}, which shows each step of the visualisation process
+with highlighted sections indicating the sections we will need to adjust
+for uncertainty visualisation. Note that these steps summarise the
+underlying architecture of the \texttt{ggplot2} \citep{ggplot2}
+implementation of the grammar, which is an essential foundation for this
+new software. The notation used for visual statistics builds on that
+developed in \citet{Majumder2013} where the term was first introduced in
+the context of conducting statistical inference.
 
 \begin{definition}[Deterministic
-matrix]\protect\hypertarget{def-random-matrix}{}\label{def-random-matrix}
+matrix]\protect\hypertarget{def-deterministic}{}\label{def-deterministic}
 
-A regular matrix with single-value entries.
+Let \(\textbf{A}\) be an \(m \times n\) matrix on the sample space
+\(\Omega\). A is a deterministic matrix if \(a_{i,j} \forall i,j\) are
+single-value (non-random) entries.
 
 \end{definition}
-
-\begin{theorem}[Continuous mapping
-theorem]\protect\hypertarget{thm-cmt}{}\label{thm-cmt}
-
-Let \(\textbf{X}\), be an \(n \times m\) random matrix on the sample
-space \(\Omega\), and let \(X\) be an \(n \times m\) deterministic
-matrix, also on the sample space \(\Omega\). Let
-\(f: E\xrightarrow{} E'\) be a continuous function from one metric
-space, \(E\), to another \(E'\). Then:
-\[\textbf{X} \xrightarrow{p} X \Rightarrow f(\textbf{X}) \xrightarrow{p} f(X)\]
-
-\end{theorem}
-
-What does this mean for our uncertainty visualisation system? Well, if
-we can represent our visualisation as a function that maps from one
-metric space to another, then Theorem~\ref{thm-cmt} should apply.
-Thankfully, half of this job has already been done for us. The grammar
-of graphics is a theoretical framework that characterises a
-visualisation as a series of composite functions \citep{Leland2005}.
-This formalisation is lengthy, so we summarise the key aspects of it in
-Definition~\ref{def-vfunc}, and Figure~\ref{fig-gog}, which shows each
-step of the visualisation process with highlighted sections indicating
-the stages we will need to adjust to achieve uncertainty visualisation.
-Note that these steps summarise the underlying architecture of the
-\texttt{ggplot2} \citep{ggplot2} implementation of the grammar, which is
-an essential foundation for this new software. The notation used for
-visual statistics builds on that developed in \citet{Majumder2013} where
-the term was first introduced in the context of conducting statistical
-inference.
 
 \begin{definition}[The deterministic visual
 function]\protect\hypertarget{def-vfunc}{}\label{def-vfunc}
@@ -495,9 +466,9 @@ V = A \circ O \circ G \circ S \circ M
   \(O\) is a transformation of our coordinate system. The function is a
   transformation from \(B^2\) to \(B^2\).
 \item
-  \(A\) transforms our \(X_{n_2,m_2}\) matrix into physically observable
-  stimuli. The function maps our data from \(B\), to the space of visual
-  statistics \(\Psi\).
+  \(A\) is an injective function that transforms our \(X_{n_2,m_2}\)
+  matrix into physically observable stimuli. The function maps our data
+  from \(B\), to the space of visual statistics \(\Psi\).
 \end{itemize}
 
 \end{definition}
@@ -506,7 +477,7 @@ V = A \circ O \circ G \circ S \circ M
 
 \centering{
 
-\includegraphics{drawings/grammar2.jpeg}
+\includegraphics{drawings/grammar3.jpeg}
 
 }
 
@@ -517,98 +488,193 @@ the position adjustment within the geometry.}
 
 \end{figure}%
 
-The beauty of Definition~\ref{def-vfunc} and Theorem~\ref{thm-cmt}, is
-that if we accept the idea that a visualisation is a continuous
-function, then adhering to Theorem~\ref{thm-cmt} is not a nice property
-but rather a \emph{fundamental requirement} of any visualisation of a
-random matrix. Looking at Definition~\ref{def-vfunc} and
-Theorem~\ref{thm-cmt} side-by-side, there are three glaring
-discrepancies that prevent us from immediately applying
-Theorem~\ref{thm-cmt} to our visual function. The first issue is that
-\(\Omega\) and \(\Psi\) are not necessarily metric spaces. The second
-issue is that, because we have no metric spaces, we have no concept of
-convergence for visual functions. The third issue is that
-Definition~\ref{def-vfunc} is not well-defined for random matrices. We
-will look at each of these, starting with the metric space issue.
+\subsection{Random matricies and continuous mapping
+theorem}\label{random-matricies-and-continuous-mapping-theorem}
 
-\subsection{Visual metric spaces}\label{visual-metric-spaces}
+Unlike a standard visualisation, an uncertainty visualisation has a
+random matrix (Definition~\ref{def-random}) input, where distributions
+replace the single single values of our deterministic matrix
+(Definition~\ref{def-deterministic}).
 
-The idea that both \(\Omega\) and \(\Psi\) are metric spaces is actually
-not particularly strange: one of the core tenets of statistical graphics
-is that they maintain the link between data and visual aesthetic
+\begin{definition}[Random
+matrix]\protect\hypertarget{def-random}{}\label{def-random}
+
+Let \(\textbf{A}\) be an \(m \times n\) matrix valued random variable on
+the probability space \((\Omega, \mathcal{F}, Pr)\). This is a matrix
+where some or all of it's entries are random variables drawn from some
+probability distribution.
+
+\end{definition}
+
+Combined, Definition~\ref{def-random} and Definition~\ref{def-vfunc}
+boil uncertainty visualisation down to a simple problem. Our
+visualisation system needs to be designed in such a way that it follows
+existing mathematical principles of random variables and functions. More
+specifically, our graphics should uphold the \emph{continuous mapping
+theorem} Theorem~\ref{thm-cmt}.
+
+\begin{theorem}[Continuous mapping
+theorem]\protect\hypertarget{thm-cmt}{}\label{thm-cmt}
+
+Let \(\textbf{X}\) and \(\textbf{Y}\) be \(n \times m\) random matrices,
+and let \(Z\) be an \(n \times m\) deterministic matrix. Let
+\(f: E\xrightarrow{} E'\) be a continuous function from one metric
+space, \(E\), to another \(E'\). Then:
+\[\textbf{X} \xrightarrow{} \textbf{Y} \Rightarrow f(\textbf{X}) \xrightarrow{} f(\textbf{Y})\]
+
+and
+
+\[\textbf{X} \xrightarrow{} Z \Rightarrow f(\textbf{X}) \xrightarrow{} f(Z)\]
+
+\end{theorem}
+
+In simple terms, Definition~\ref{def-vfunc} and Theorem~\ref{thm-cmt}
+means that our uncertainty visualisations should have similar
+convergence properties to their underlying distributions. For example,
+if we visualise a \(N(0,1)\) distribution as a sample, and a sample from
+a \(N(0,1)\) distribution, as the size of both samples approach
+\(\infty\), the two visualisations should look identical.
+
+If we accept the definition of idea that a visualisation is a continuous
+function, adhering to Theorem~\ref{thm-cmt} is not a nice property or an
+opinion on how visualisations should behave, but rather a
+\emph{fundamental requirement} of any visualisation of a random matrix.
+Or, at least it will be after we establish that the assumptions of
+Theorem~\ref{thm-cmt} are true. Which will require us to show that
+\(\Omega\) and \(\Psi\) are metric spaces, and then use those metric
+spaces to define convergence for visual functions.
+
+\subsubsection{Visual metric spaces}\label{visual-metric-spaces}
+
+The idea that both \(\Omega\) and \(\Psi\) are metric spaces is not
+particularly strange: one of the core tenets of statistical graphics is
+that they maintain the link between data and visual aesthetic
 \citep{Leland2005}. This point was made rather comically by
 \citet{Bartonicek2025}, who drew two rectangles stacked on top of each
 other, and pointed out that it was not a stacked bar chart. The idea
 that there is some kind of structure, or ordering that we need to
-maintain implies that \(\Omega\) is a metric space. Even if we accept
-that \(\Omega\) itself is not a metric space, the first step of the
-analysis is to scale the data to \(\mathbb{R}^p\), which is a metric
-space. Since the scale function \(M\) translates the meaning of our data
-to the real number line, a visualisation with a different scale may
-create a visually identical graphic, but the interpretation of the
-graphic would be fundamentally different. For this reason, we will
-assume that \(M\) is a fixed component of the metric space. If we turn
-our attention to \(\Psi\), our sense of distance gets a little more
-abstract. The distance metric of ``just noticeable differences'' was
-discussed by \citet{Leland2005} when considering the output of the
-aesthetic function, \(A\), which maps to \(\Psi\). This is similar to
-the distance metric of visual differentiability used by the line-up
-protocol \citep{Buja2009}, although the line-up protocol is measuring
-something closer to Mahalanobis distance on \(\Psi\) rather than a
-Euclidean distance equivalent (\emph{XXX why?}). We will not be using a
-specialised distance metric like Mahalanobis distance, but instead we
-will use the idea of ``just noticeable differences'' to represent \(d\),
-as our metric for \(\Psi\). Metaphorical distances are not outside the
-scope of well-defined distance metrics, and \(d\) does, at least
-intuitively, fit into the general notion of a metric. While this
-discussion is wildly insufficient to formally claim (\(\Psi\), \(d\)) is
-a metric space, for the purposes of this paper, we will assume \(d\) is
-a metric and therefore (\(\Psi\), \(d\)) is a metric space. Readers
-should keep in mind that this claim is not backed up by a formal proof.
+maintain implies that \(\Omega\) is a metric space. In most cases,
+\(\Omega \subseteq \mathbb{R}^p\) and it immediately follows that the
+ordered pair (\(\Omega\), \(d\)) is a metric space, where \(d\) is
+Euclidean distance. In the cases where
+\(\Omega \not\subseteq \mathbb{R}^p\) the first step of the analysis is
+to scale the data to using \(M\) to \(\mathbb{R}^p\), so we can say that
+(\(\Omega\), \(d \circ M\)) is a metric space. For our visual space,
+\(\Psi\), we can actually do exactly the same thing, but in reverse.
+Since our aesthetic function is defined as \(A: B\xrightarrow{} \Psi\),
+and \(B \subseteq \mathbb{R}^p\), we can set out metric to be the
+inverse of our aesthetic function, such that the ordered pair (\(\Psi\),
+\(d \circ A^{-1}\)).
 
-\subsection{Visual convergence}\label{visual-convergence}
+Ideally, as visualisations are designed to be viewed by humans, we would
+have set our distance on \(\Psi\) to be human ability to visually
+differentiate two plots.\\
+This is similar to the notion of distance that is leveraged by the
+line-up protocol \citep{Buja2009}. In the line-up protocol, viewers are
+shown \(M-1\) null plots, \(V(X_{N_i})\), where \(X_{N_i}\) for
+\(i=1, ..., M-1\) are independent draws generated from some null
+distribution, and a visual test statistics, \(V(X_T)\) where \(X_T\) is
+our actual data. If the test statistic, \(V(X_T)\), is significant
+visually different from \(V(X_{N_i}) \forall i\) then viewers will be
+able to pick it out of the line-up, and we would reject our null
+hypothesis that \(X_T\) was generated from the same distribution as
+\(X_{N_i}\). This test actually measures Mahalanobis distance on
+\(\Psi\), as Mahalanobis distance is a multivariate generalisation of a
+Z score, and the line-up protocol is the visual equivalent of a
+hypothesis test. Given that human perception is the natural metric for
+statistical graphics, it is not a metric space. This is because it
+violates triangular inequality due to the existence of ``just noticeable
+differences'' (JND) \citep{Luce1958}. We can show that human perception
+is not a metric space with a quick proof.
+
+\begin{proof}
+\textbf{Proof.} Let \(h: \Psi \xrightarrow{} \mathbb{R}\) be a piecewise
+distance function that measures the human perception of statistical
+graphics, where \[
+h(x, y) = \begin{cases} 
+      g(x,y) & g(x,y) > \epsilon \\
+      0 &  g(x,y) < \epsilon
+   \end{cases}
+\] where \(\epsilon\) is the JND of our human observer, and
+\(g(x,y) = d(A^{-1}(x), A^{-1}(y))\) is our current distance metric
+defined on our space of rendered graphics. Let \(a,b,c \in \Psi\) be
+three different visualisations, where
+\(g(a,b) = \frac {1}{2} \epsilon\), \(g(b, c) = \frac {1}{2} \epsilon\),
+and \(g(a, c) = \frac {1}{2} \epsilon\). If we assume \(h\) is a metric
+space, then the triangular inequality will hold, and we can state
+\[h(a, c) \geq h(a,b) + h(b, c)\] but \[0 \geq \epsilon\] Therefore,
+\(h\) is not a metric.
+\end{proof}
+
+As long as our graphics system does not let \(A\) map to increments
+\(< \epsilon\), this should not be a problem, but due to differences in
+human perception, \(\epsilon\) is not constant for the entire human
+population, and this system would be impossible to implement. This means
+that we might not be able to visually distinguish every plot that is
+different in \(\Psi\), but if we are able to \emph{see} a difference in
+two plots, it is definitely there.
+
+\subsubsection{Visual convergence}\label{visual-convergence}
 
 With the metric space out of the way, we need to define the concept of
 convergence for visual functions. Thankfully, this is also covered by
-our definition of a metric space. Two plots have ``visually converged''
-if a viewer cannot tell the difference between two plots, as stated in
-Definition~\ref{def-converge}.
+our definition of a metric space. Two plots have converged if their
+renderings are identical, although we will usually approximate this
+function by using visual distinguishability, similar to the approach
+taken by the line-up protocol.
 
 \begin{definition}[Visual
 convergence]\protect\hypertarget{def-converge}{}\label{def-converge}
 
-Let \(\textbf{X}\), be an be an \(n \times m\) random matrix on the
-sample space \(\Omega\), and let \(X\) be an \(n \times m\)
-deterministic matrix, also on the sample space \(\Omega\). Let \(V\) be
-a visual function \(V\): \(\Omega\xrightarrow{} \Psi\). Let \(d\) be a
-measure of visual differentiability \(d\): \(\Psi\xrightarrow{} R\). We
-say that \(V(\textbf{X})\) has converged to \(V(X)\) when the two visual
-statistics are visually indistinguishable from one another, that is,
-when \(d[V(\textbf{X}), V(X)] = 0\).
+Let \(\textbf{X}\) and \(\textbf{Y}\), be \(n \times m\) random
+matricies, and let \(Z\) be an \(n \times m\) deterministic matri. Let
+\(V\) be a visual function \(V\): \(\Omega\xrightarrow{} \Psi\). Let
+\(g\): \(\Psi\xrightarrow{} R\) where \(g = d \circ A^{-1}\), and
+\((\Psi, g)\) is a metric space. We say that
+
+\(V(\textbf{X}) \xrightarrow{} V(\textbf{Y})\) when
+\(g(V(\textbf{X}), V(\textbf{Y})) = 0\).
+
+and
+
+\(V(\textbf{X}) \xrightarrow{} V(X)\) when
+\(g(V(\textbf{X}), V(X)) = 0\).
 
 \end{definition}
 
-\subsection{The problem with random matrix
-input}\label{the-problem-with-random-matrix-input}
+\subsection{Returning to the density plot
+example}\label{returning-to-the-density-plot-example}
 
 With these concepts of convergence and visual functions, we can return
-to Figure~\ref{fig-dist-example} and, once again, ask ``Which plot is
-the correct behaviour of \texttt{geom\_density} with the distributional
-input, \(\textbf{X}\)?'' The answer is ``Whichever one obeys the
-continuous mapping theorem''. Since we defined \(\underline{X}\) and
-\(\underline{x}\) such that
-\(\textbf{X}_i \xrightarrow{p} x_i, \forall i = 1,...,n\), then as
-\(var(\textbf{X}_i) \xrightarrow{} 0\), \(\textbf{X}\xrightarrow{p}X\)
+to Figure~\ref{fig-dist-example} and see why
+Figure~\ref{fig-dist-example-3} is the desired behaviour of
+\texttt{geom\_density} with the distributional input, \(\textbf{X}\), as
+it is the plot which will obey continuous mapping theorem. The answer is
+``Whichever one obeys the continuous mapping theorem''. Since we defined
+\(\textbf{X}\) and \(X\) such that
+\(\textbf{x}_i \xrightarrow{p} x_i, \forall i = 1,...,15\), then as
+\(var(\textbf{x}_i) \xrightarrow{} 0\), \(\textbf{X}\xrightarrow{p}X\)
 and we should see \(V(\textbf{X})\xrightarrow{p}V(X)\). That is, as the
-variance of all the heights in \(\textbf{X}\) approaches zero, the
-correct uncertainty visualisation should be visually indistinguishable
-from Figure~\ref{fig-dist-example-1}. Looking at the plots, we would
-observe this behaviour in Figure~\ref{fig-dist-example-3}, but not
-Figure~\ref{fig-dist-example-2}. Again, this does not mean
-Figure~\ref{fig-dist-example-2} is ``wrong'', but rather that it is in
-pursuit of a different goal. Even if the difference is valid, it is
-still important to understand how the two approaches diverge. However,
-we cannot see the divergence in the current version of
+variance of all the heights in \(\textbf{X}\) approaches zero, our
+uncertainty visualisation should be visually indistinguishable from
+Figure~\ref{fig-dist-example-1}. Looking at the plots, we would observe
+this behaviour in Figure~\ref{fig-dist-example-3}, but not
+Figure~\ref{fig-dist-example-2}.
+
+Now that we understand the desirable behaviour of our generalised visual
+function, we need to actually construct it. The current version of
+Definition~\ref{def-vfunc} does not allow for random matricies to be
+passed at all. This means, we will need to redefine our visual function
+such that it accepts random variables.
+
+Again, this does not mean Figure~\ref{fig-dist-example-2} is ``wrong'',
+but rather that it is in pursuit of a different goal. Even if the
+difference is valid, it is still important to understand how the two
+approaches diverge. Currently, Definition~\ref{def-vfunc} is only
+defined for deterministic matricies, so we are unable to look under the
+hood and see how the two approached diverge. Technically, we are unable
+to pass random matricies to our visual functions at all. However, we
+cannot see the divergence in the current version of
 Definition~\ref{def-vfunc} as it is only defined for deterministic
 inputs, so, we need to expand Definition~\ref{def-vfunc} to allow for
 random matrix input. In doing so, we will discuss how each component
@@ -902,8 +968,8 @@ courses. We don't even need multiple distributions for the
 visualisations to suggest that a quantile would produce questionable
 results. Figure~\ref{fig-circle-line-3} depicts an \texttt{abline} made
 using an empirical distribution where the sample has values ranging from
-\(-inf\) to \(+inf\). While the numeric values of the slope have an
-ordering on a standard metric space (i.e.~\(-\infty<x<\infty\)), that
+\(-\infty\) to \(+\infty\). While the numeric values of the slope have
+an ordering on a standard metric space (i.e.~\(-\infty<x<\infty\)), that
 ordering becomes far less intuitive as the visualisation of lines create
 an implicit polar coordinate structure, where lines appear to wrap
 around the \((0,0)\) origin. Even if we tried to work around these
@@ -1283,6 +1349,13 @@ aesthetic-position mappings through a perceptual experiment.}
 
 \subsection{The generalised visual
 function}\label{the-generalised-visual-function}
+
+\begin{itemize}
+\tightlist
+\item
+  add a grid of a bunch of graphics to this part to show what it can
+  make.
+\end{itemize}
 
 Combining the visual function from Definition~\ref{def-vfunc} with the
 changes we made in our sample allows us to define a generalised visual
