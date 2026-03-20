@@ -130,10 +130,10 @@
 \floatname{codelisting}{Listing}
 \newcommand*\listoflistings{\listof{codelisting}{List of Listings}}
 \usepackage{amsthm}
-\theoremstyle{definition}
-\newtheorem{definition}{Definition}[section]
 \theoremstyle{plain}
 \newtheorem{theorem}{Theorem}[section]
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
 \theoremstyle{remark}
 \AtBeginDocument{\renewcommand*{\proofname}{Proof}}
 \newtheorem*{remark}{Remark}
@@ -400,8 +400,9 @@ statistics.
 \subsection{The deterministic visual
 function}\label{the-deterministic-visual-function}
 
-When you really think about it, what is a visualisation, really? The
-grammar of graphics is a theoretical framework that characterises a
+When you really think about it, what is a visualisation? One of the most
+definitive answers to this question can be found in the grammar of
+graphics, which is a theoretical framework that characterises a
 visualisation as a series of composite functions \citep{Leland2005}.
 Under this formalisation, a visualisation is a function that take a
 deterministic matrix (Definition~\ref{def-deterministic}) as input and
@@ -411,10 +412,14 @@ Figure~\ref{fig-gog}, which shows each step of the visualisation process
 with highlighted sections indicating the sections we will need to adjust
 for uncertainty visualisation. Note that these steps summarise the
 underlying architecture of the \texttt{ggplot2} \citep{ggplot2}
-implementation of the grammar, which is an essential foundation for this
-new software. The notation used for visual statistics builds on that
-developed in \citet{Majumder2013} where the term was first introduced in
-the context of conducting statistical inference.
+implementation of the grammar which is an essential foundation for this
+new software. However, the conceptual framework described here is not
+dependent on any particular implementation of the grammar, and could
+easily be implemented in another grammar of graphics system, such as
+Vega-Lite \citep{Satyanarayan2016}. The notation used for visual
+statistics builds on that developed in \citet{Majumder2013} where the
+term was first introduced in the context of conducting statistical
+inference.
 
 \begin{definition}[Deterministic
 matrix]\protect\hypertarget{def-deterministic}{}\label{def-deterministic}
@@ -619,39 +624,32 @@ two plots, it is definitely there.
 With the metric space out of the way, we need to define the concept of
 convergence for visual functions. Thankfully, this is also covered by
 our definition of a metric space. Two plots have converged if their
-renderings are identical, although we will usually approximate this
-function by using visual distinguishability, similar to the approach
-taken by the line-up protocol.
+renderings are identical.
 
 \begin{definition}[Visual
 convergence]\protect\hypertarget{def-converge}{}\label{def-converge}
 
 Let \(\textbf{X}\) and \(\textbf{Y}\), be \(n \times m\) random
-matricies, and let \(Z\) be an \(n \times m\) deterministic matri. Let
+matrices, and let \(Z\) be an \(n \times m\) deterministic matrix. Let
 \(V\) be a visual function \(V\): \(\Omega\xrightarrow{} \Psi\). Let
 \(g\): \(\Psi\xrightarrow{} R\) where \(g = d \circ A^{-1}\), and
-\((\Psi, g)\) is a metric space. We say that
-
+\((\Psi, g)\) is a metric space. We say two random graphics have
+visually converged, that is,
 \(V(\textbf{X}) \xrightarrow{} V(\textbf{Y})\) when
-\(g(V(\textbf{X}), V(\textbf{Y})) = 0\).
-
-and
-
+\(g(V(\textbf{X}), V(\textbf{Y})) = 0\). We say that a random graphic
+has converged to a deterministic graphic, that is,
 \(V(\textbf{X}) \xrightarrow{} V(X)\) when
 \(g(V(\textbf{X}), V(X)) = 0\).
 
 \end{definition}
 
+We will usually approximate this convergence by using visual
+distinguishably, similar to the approach taken by the line-up protocol.
+
 \subsection{Returning to the density plot
 example}\label{returning-to-the-density-plot-example}
 
-With these concepts of convergence and visual functions, we can return
-to Figure~\ref{fig-dist-example} and see why
-Figure~\ref{fig-dist-example-3} is the desired behaviour of
-\texttt{geom\_density} with the distributional input, \(\textbf{X}\), as
-it is the plot which will obey continuous mapping theorem. The answer is
-``Whichever one obeys the continuous mapping theorem''. Since we defined
-\(\textbf{X}\) and \(X\) such that
+In our density example, we defined \(\textbf{X}\) and \(X\) such that
 \(\textbf{x}_i \xrightarrow{p} x_i, \forall i = 1,...,15\), then as
 \(var(\textbf{x}_i) \xrightarrow{} 0\), \(\textbf{X}\xrightarrow{p}X\)
 and we should see \(V(\textbf{X})\xrightarrow{p}V(X)\). That is, as the
@@ -659,29 +657,19 @@ variance of all the heights in \(\textbf{X}\) approaches zero, our
 uncertainty visualisation should be visually indistinguishable from
 Figure~\ref{fig-dist-example-1}. Looking at the plots, we would observe
 this behaviour in Figure~\ref{fig-dist-example-3}, but not
-Figure~\ref{fig-dist-example-2}.
+Figure~\ref{fig-dist-example-2}. This is why we assert that
+Figure~\ref{fig-dist-example-3} is the random matrix version of the
+\texttt{geom\_density} function in Figure~\ref{fig-dist-example-1}.
 
-Now that we understand the desirable behaviour of our generalised visual
-function, we need to actually construct it. The current version of
-Definition~\ref{def-vfunc} does not allow for random matricies to be
-passed at all. This means, we will need to redefine our visual function
-such that it accepts random variables.
-
-Again, this does not mean Figure~\ref{fig-dist-example-2} is ``wrong'',
-but rather that it is in pursuit of a different goal. Even if the
-difference is valid, it is still important to understand how the two
-approaches diverge. Currently, Definition~\ref{def-vfunc} is only
-defined for deterministic matricies, so we are unable to look under the
-hood and see how the two approached diverge. Technically, we are unable
-to pass random matricies to our visual functions at all. However, we
-cannot see the divergence in the current version of
-Definition~\ref{def-vfunc} as it is only defined for deterministic
-inputs, so, we need to expand Definition~\ref{def-vfunc} to allow for
-random matrix input. In doing so, we will discuss how each component
-should be designed to ensure the plots \emph{always} obey
-Theorem~\ref{thm-cmt}. When we finish, we should have a generalised
-visual function that can take random matrix inputs regardless of the
-visualisation defined by the function.
+The plot in Figure~\ref{fig-dist-example-3} is simply an illustration,
+we have no way of actually making this plot as
+Definition~\ref{def-vfunc} in it's current form does not allow for
+random matrix input. This means, we will need to redefine our visual
+function such that it accepts random variables. In doing so, we will
+discuss the requirements of the system that ensure any plot we make will
+always obey Theorem~\ref{thm-cmt}. When we finish, we should have a
+generalised visual function that can take random matrix inputs
+regardless of the visualisation defined by the function.
 
 \section{Generalised visual
 statistics}\label{generalised-visual-statistics}

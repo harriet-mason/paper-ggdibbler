@@ -4,6 +4,12 @@ author: "Harriet Mason"
 format: html
 ---
 
+Again, this does not mean @fig-dist-example-2 is "wrong", but rather that it is in pursuit of a different goal. 
+Even if the difference is valid, it is still important to understand how the two approaches diverge.
+Currently, @def-vfunc is only defined for deterministic matricies, so we are unable to look under the hood and see how the two approached diverge.
+Technically, we are unable to pass random matricies to our visual functions at all.
+However, we cannot see the divergence in the current version of @def-vfunc as it is only defined for deterministic inputs, so, we need to expand @def-vfunc to allow for random matrix input.
+In doing so, we will discuss how each component should be designed to ensure the plots  *always* obey @thm-cmt.
 
 When deciding how uncertainty visualisations *should* behave, we must look to the broader goals of the field for guidance. 
 The purpose of uncertainty visualisation is to perform signal suppression, that is, we should include the uncertainty as "noise" in such a way that the strength of the visual "signal" is directly related to the certainty of our conclusions [@MacEachren1992; @Mason2024].  

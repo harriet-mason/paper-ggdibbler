@@ -169,11 +169,12 @@ The reasoning is rooted in strong statistical foundations; we just need to expan
 
 ## Visual Statistics
 ### The deterministic visual function
-When you really think about it, what is a visualisation, really?
-The grammar of graphics is a theoretical framework that characterises a visualisation as a series of composite functions [@Leland2005]. 
+When you really think about it, what is a visualisation?
+One of the most definitive answers to this question can be found in the grammar of graphics, which is a theoretical framework that characterises a visualisation as a series of composite functions [@Leland2005]. 
 Under this formalisation, a visualisation is a function that take a deterministic matrix (@def-deterministic) as input and outputs a statistical graphic. 
 This formalisation is lengthy, so we summarise the key aspects of it in  @def-vfunc, and @fig-gog, which shows each step of the visualisation process with highlighted sections indicating the sections we will need to adjust for uncertainty visualisation. 
-Note that these steps summarise the underlying architecture of the `ggplot2` [@ggplot2] implementation of the grammar, which is an essential foundation for this new software. 
+Note that these steps summarise the underlying architecture of the `ggplot2` [@ggplot2] implementation of the grammar which is an essential foundation for this new software. 
+However, the conceptual framework described here is not dependent on any particular implementation of the grammar, and could easily be implemented in another grammar of graphics system, such as Vega-Lite [@Satyanarayan2016].
 The notation used for visual statistics builds on that developed in @Majumder2013 where the term was first introduced in the context of conducting statistical inference.
 
 ::: {#def-deterministic}
@@ -201,7 +202,7 @@ where:
 :::
 
 
-![Illustration of the steps to render a plot, as defined by the grammar of graphics. For uncertainty visualisation, changes are needed for the highlighted steps: scales, statistics, and the position adjustment within the geometry. ](drawings/grammar3.jpeg){#fig-gog}
+![Illustration of the steps to render a plot, as defined by the grammar of graphics. For uncertainty visualisation, changes are needed for the highlighted steps: data, scales, statistics, and the position adjustment within the geometry. ](drawings/grammar3.jpeg){#fig-gog}
 
 ### Random matricies and continuous mapping theorem
 Unlike a standard visualisation, an uncertainty visualisation has a random matrix (@def-random) input, where distributions replace the single single values of our deterministic matrix (@def-deterministic).
@@ -274,41 +275,27 @@ As long as our graphics system does not let $A$ map to increments $< \epsilon$, 
 This means that we might not be able to visually distinguish every plot that is different in $\Psi$, but if we are able to *see* a difference in two plots, it is definitely there. 
 
 #### Visual convergence
-With the metric space out of the way, we need to define the concept of convergence for visual functions. 
+With the metric space out of the way, we need to define the concept of convergence for visual functions.
 Thankfully, this is also covered by our definition of a metric space.
-Two plots have converged if their renderings are identical, although we will usually approximate this function by using visual distinguishability, similar to the approach taken by the line-up protocol.
+Two plots have converged if their renderings are identical.
 
 ::: {#def-converge}
 
 ## Visual convergence
-Let $\textbf{X}$ and $\textbf{Y}$, be $n \times m$ random matricies, and let $Z$ be an $n \times m$ deterministic matri. Let $V$ be a visual function $V$: $\Omega\xrightarrow{} \Psi$. Let $g$: $\Psi\xrightarrow{} R$ where $g = d \circ A^{-1}$, and $(\Psi, g)$ is a metric space. We say that 
-
-$V(\textbf{X}) \xrightarrow{} V(\textbf{Y})$ when $g(V(\textbf{X}), V(\textbf{Y})) = 0$.
-
-and
-
-$V(\textbf{X}) \xrightarrow{} V(X)$ when $g(V(\textbf{X}), V(X)) = 0$.
-
+Let $\textbf{X}$ and $\textbf{Y}$, be $n \times m$ random matrices, and let $Z$ be an $n \times m$ deterministic matrix. Let $V$ be a visual function $V$: $\Omega\xrightarrow{} \Psi$. Let $g$: $\Psi\xrightarrow{} R$ where $g = d \circ A^{-1}$, and $(\Psi, g)$ is a metric space. We say two random graphics have visually converged, that is, $V(\textbf{X}) \xrightarrow{} V(\textbf{Y})$ when $g(V(\textbf{X}), V(\textbf{Y})) = 0$. We say that a random graphic has converged to a deterministic graphic, that is, $V(\textbf{X}) \xrightarrow{} V(X)$ when $g(V(\textbf{X}), V(X)) = 0$.
 :::
 
+We will usually approximate this convergence by using visual distinguishably, similar to the approach taken by the line-up protocol.
+
 ### Returning to the density plot example
-With these concepts of convergence and visual functions, we can return to @fig-dist-example and see why @fig-dist-example-3 is the desired behaviour of `geom_density` with the distributional input, $\textbf{X}$, as it is the plot which will obey continuous mapping theorem.
-The answer is "Whichever one obeys the continuous mapping theorem".
-Since we defined $\textbf{X}$ and $X$ such that $\textbf{x}_i \xrightarrow{p} x_i, \forall i = 1,...,15$, then as $var(\textbf{x}_i) \xrightarrow{} 0$, $\textbf{X}\xrightarrow{p}X$ and we should see $V(\textbf{X})\xrightarrow{p}V(X)$. 
+In our density example, we defined $\textbf{X}$ and $X$ such that $\textbf{x}_i \xrightarrow{p} x_i, \forall i = 1,...,15$, then as $var(\textbf{x}_i) \xrightarrow{} 0$, $\textbf{X}\xrightarrow{p}X$ and we should see $V(\textbf{X})\xrightarrow{p}V(X)$. 
 That is, as the variance of all the heights in $\textbf{X}$ approaches zero, our uncertainty visualisation should be visually indistinguishable from @fig-dist-example-1.
 Looking at the plots, we would observe this behaviour in @fig-dist-example-3, but not @fig-dist-example-2.
+This is why we assert that @fig-dist-example-3 is the random matrix version of the `geom_density` function in @fig-dist-example-1.
 
-Now that we understand the desirable behaviour of our generalised visual function, we need to actually construct it.
-The current version of @def-vfunc does not allow for random matricies to be passed at all.
+The plot in @fig-dist-example-3 is simply an illustration, we have no way of actually making this plot as @def-vfunc in it's current form does not allow for random matrix input.
 This means, we will need to redefine our visual function such that it accepts random variables.
-
-
-Again, this does not mean @fig-dist-example-2 is "wrong", but rather that it is in pursuit of a different goal. 
-Even if the difference is valid, it is still important to understand how the two approaches diverge.
-Currently, @def-vfunc is only defined for deterministic matricies, so we are unable to look under the hood and see how the two approached diverge.
-Technically, we are unable to pass random matricies to our visual functions at all.
-However, we cannot see the divergence in the current version of @def-vfunc as it is only defined for deterministic inputs, so, we need to expand @def-vfunc to allow for random matrix input.
-In doing so, we will discuss how each component should be designed to ensure the plots  *always* obey @thm-cmt.
+In doing so, we will discuss the requirements of the system that ensure any plot we make will always obey @thm-cmt.
 When we finish, we should have a generalised visual function that can take random matrix inputs regardless of the visualisation defined by the function.
 
 
