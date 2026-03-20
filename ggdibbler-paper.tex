@@ -132,6 +132,8 @@
 \usepackage{amsthm}
 \theoremstyle{plain}
 \newtheorem{theorem}{Theorem}[section]
+\theoremstyle{plain}
+\newtheorem{proposition}{Proposition}[section]
 \theoremstyle{definition}
 \newtheorem{definition}{Definition}[section]
 \theoremstyle{remark}
@@ -178,7 +180,7 @@
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\date{March 20, 2026}
+\date{March 21, 2026}
 \title{\bf A Mathematical Framework and Software Implementation for
 Uncertainty Visualisation}
 \author{
@@ -488,8 +490,8 @@ V = A \circ O \circ G \circ S \circ M
 
 \caption{\label{fig-gog}Illustration of the steps to render a plot, as
 defined by the grammar of graphics. For uncertainty visualisation,
-changes are needed for the highlighted steps: scales, statistics, and
-the position adjustment within the geometry.}
+changes are needed for the highlighted steps: data, scales, statistics,
+and the position adjustment within the geometry.}
 
 \end{figure}%
 
@@ -592,23 +594,28 @@ violates triangular inequality due to the existence of ``just noticeable
 differences'' (JND) \citep{Luce1958}. We can show that human perception
 is not a metric space with a quick proof.
 
-\begin{proof}
-\textbf{Proof.} Let \(h: \Psi \xrightarrow{} \mathbb{R}\) be a piecewise
-distance function that measures the human perception of statistical
-graphics, where \[
+\begin{proposition}[]\protect\hypertarget{prp-metric}{}\label{prp-metric}
+
+Let \(h: \Psi \xrightarrow{} \mathbb{R}\) be a piecewise distance
+function that measures the human perception of statistical graphics,
+where \[
 h(x, y) = \begin{cases} 
       g(x,y) & g(x,y) > \epsilon \\
       0 &  g(x,y) < \epsilon
    \end{cases}
 \] where \(\epsilon\) is the JND of our human observer, and
 \(g(x,y) = d(A^{-1}(x), A^{-1}(y))\) is our current distance metric
-defined on our space of rendered graphics. Let \(a,b,c \in \Psi\) be
-three different visualisations, where
+defined on our space of rendered graphics; \(h\) is not a metric.
+
+\end{proposition}
+
+\begin{proof}
+Let \(a,b,c \in \Psi\) be three different visualisations, where
 \(g(a,b) = \frac {1}{2} \epsilon\), \(g(b, c) = \frac {1}{2} \epsilon\),
 and \(g(a, c) = \frac {1}{2} \epsilon\). If we assume \(h\) is a metric
 space, then the triangular inequality will hold, and we can state
-\[h(a, c) \geq h(a,b) + h(b, c)\] but \[0 \geq \epsilon\] Therefore,
-\(h\) is not a metric.
+\[h(a, c) \geq h(a,b) + h(b, c)\] which implies \[0 \geq \epsilon\]
+Therefore, by contradition \(h\) is not a metric.
 \end{proof}
 
 As long as our graphics system does not let \(A\) map to increments
@@ -661,6 +668,9 @@ Figure~\ref{fig-dist-example-2}. This is why we assert that
 Figure~\ref{fig-dist-example-3} is the random matrix version of the
 \texttt{geom\_density} function in Figure~\ref{fig-dist-example-1}.
 
+\section{The generalised visual
+function}\label{the-generalised-visual-function}
+
 The plot in Figure~\ref{fig-dist-example-3} is simply an illustration,
 we have no way of actually making this plot as
 Definition~\ref{def-vfunc} in it's current form does not allow for
@@ -670,13 +680,6 @@ discuss the requirements of the system that ensure any plot we make will
 always obey Theorem~\ref{thm-cmt}. When we finish, we should have a
 generalised visual function that can take random matrix inputs
 regardless of the visualisation defined by the function.
-
-\section{Generalised visual
-statistics}\label{generalised-visual-statistics}
-
-Flexibility is a natural consequence of formalisation. By establishing a
-set of rules that will almost always work, we save ourselves from having
-to design bespoke software for every single individual case.
 
 \subsection{\texorpdfstring{The adjustment to
 \texttt{data}}{The adjustment to data}}\label{the-adjustment-to-data}
@@ -1261,7 +1264,7 @@ and interactivity in statistical graphics.
 
 \centering{
 
-\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-positions-1.png}
+\includegraphics[width=0.8\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-positions-1.png}
 
 }
 
@@ -1319,7 +1322,7 @@ well beyond the scope of this paper.
 
 \centering{
 
-\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-rightposition-1.png}
+\includegraphics[width=0.8\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-rightposition-1.png}
 
 }
 
@@ -1336,26 +1339,17 @@ aesthetic-position mappings through a perceptual experiment.}
 \end{figure}%
 
 \subsection{The generalised visual
-function}\label{the-generalised-visual-function}
+function}\label{the-generalised-visual-function-1}
 
-\begin{itemize}
-\tightlist
-\item
-  add a grid of a bunch of graphics to this part to show what it can
-  make.
-\end{itemize}
+If we combine the definitions from Definition~\ref{def-vfunc},
+Definition~\ref{def-scale}, Definition~\ref{def-stat}, and
+Definition~\ref{def-geom} we have a generalised visual function that
+accepts random variable inputs. In this generalised visual function, the
+deterministic graphics made by Definition~\ref{def-vfunc} are simply a
+special case of Definition~\ref{def-vgeneral}, where every cell is a
+degenerate distribution.
 
-Combining the visual function from Definition~\ref{def-vfunc} with the
-changes we made in our sample allows us to define a generalised visual
-function that accepts random variable inputs. In this generalised visual
-function, the deterministic graphics made by Definition~\ref{def-vfunc}
-are simply a special case, where every cell is a degenerate
-distribution. Here, we combine the definitions from
-Definition~\ref{def-vfunc}, Definition~\ref{def-scale},
-Definition~\ref{def-stat}, and Definition~\ref{def-geom} to create a
-visual function that accepts random variable inputs.
-
-\begin{definition}[The visual
+\begin{definition}[The generlaised visual
 function]\protect\hypertarget{def-vgeneral}{}\label{def-vgeneral}
 
 Let \(\textbf{X}\) be a random matrix on the probability space
@@ -1373,7 +1367,39 @@ V = A \circ O \circ G^* \circ S^* \circ M^*
 While anticlimactic this visual function is the same function that was
 used to make every single uncertainty visualisation in this paper, and
 it should allow you to make an uncertainty visualisation version of any
-graphic you have ever made in your life.
+graphic that can be described with the grammar of graphics. It can
+already be used to make an uncertainty visualisation of any plot that
+can be made with \texttt{ggplot2} using \texttt{ggdibbler}.
+Figure~\ref{fig-illustration} illustrates this flexibility by showing a
+collection of plots that were all made using this generalised visual
+function. We can see that there is flexibility in both plot type, as we
+display line plots, maps, pie charts, histograms, bubble charts, and
+network diagrams, and in aesthetic as position, colour, size, slope, and
+other aesthetics all have a random variable mapped to them. A single
+plot can even have multiple sources of uncertainty simultaneously mapped
+to different aesthetics. By establishing a set of rules that will almost
+always work, we save ourselves from having to design bespoke software
+for every single individual case.
+
+\begin{figure}
+
+\centering{
+
+\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-illustration-1.png}
+
+}
+
+\caption{\label{fig-illustration}An illustration of the extensive
+flexibility offered by our formalisation of uncertainty visualisation.
+There is no limitation on visualisation type as we include uncertainty
+in a line, map, pie chart, histogram, bubble chart, and network diagram.
+There is also no limitation on aesthetics, as position, colour, size,
+slope, are all mapped using random variables. The implementation of this
+formalisation in ggdibbler, means that all these plots can be made with
+almost identical syntax as we would use for the deterministic ggplot2
+equivalent.}
+
+\end{figure}%
 
 \section{Underlying programming
 paradigm}\label{underlying-programming-paradigm}
@@ -1676,10 +1702,12 @@ https://doi.org/10.82133/C42F-K220{]}. The R packages were used for this
 work were: \texttt{tidyverse} \citep{tidyverse}, \texttt{distributional}
 \citep{distributional}, \texttt{ggdist} \citep{Kay2023},
 \texttt{ggdibbler} \citep{ggdibbler}, \texttt{patchwork}
-\citep{patchwork}, and \texttt{ggthemes} \citep{ggthemes}. The GitHub
-repository for this paper can be found at
-https://github.com/harriet-mason/paper-ggdibbler which contains the
-files required to reproduce this article in full.
+\citep{patchwork}, \texttt{khroma} \citep{khroma}, \texttt{tidygraph}
+\citep{tidygraph}, \texttt{khroma} \citep{khroma}, \texttt{ggraph}
+\citep{ggraph}, \texttt{ozmaps} \citep{ozmaps}, \texttt{sf} \citep{sf},
+and \texttt{ggthemes} \citep{ggthemes}. The GitHub repository for this
+paper can be found at https://github.com/harriet-mason/paper-ggdibbler
+which contains the files required to reproduce this article in full.
 
 
 \renewcommand\refname{Bibliography}
