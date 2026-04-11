@@ -1,5 +1,5 @@
 ---
-title: "A Mathematical Framework and Software Implementation for Uncertainty Visualisation"
+title: "A Grammar of Random Graphics"
 author: 
   - name: Harriet Mason
     url: https://harrietmason.netlify.app/
