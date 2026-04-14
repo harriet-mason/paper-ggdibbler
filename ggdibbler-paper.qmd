@@ -318,13 +318,14 @@ Scales map our data to a set of real number outcomes, they determine how we perc
 This sentiment is echoed in the construction of our visual statistics, as the scale, $M$ is used to define the distance metric for our metric space.
 To use the same scale, $M$ that was defined for our deterministic matrix $X$ on our random matrix $\textbf{X}$, we will need to perform a "change of variable".
 @Kay2023 would refer to this as a "scale aware" requirement for uncertainty visualisation systems.
+This means we are not changing the function $M$ itself, but we are just expanding the definition to allow for random matrix input. 
 This formalisation of this scale is summarised in  @def-scale, and @fig-scale,
 
 ::: {#def-scale}
 ## Generalised scale
 Let $\Omega$ be a sample space and $M$: $\Omega\xrightarrow{} R$ be a scale function that maps our data from $\Omega$ to $R$. 
-$\textbf{X}$ be a random matrix on the probability space $(\Omega, \mathcal{F}, Pr)$
-We define $M^*$ such that $M^*(\textbf{X})$ is a distribution on the probability space $(M(\Omega), \mathcal{F}^*, Pr^*)$ where $\forall f \in \mathcal{F}$, $M(f) \in\mathcal{F}^*$ and $Pr^*(M(f)) = Pr(f) \forall f \in \mathcal{F}$.
+Let $\textbf{X}$ be a random matrix on the probability space $(\Omega, \mathcal{F}, P)$.
+Then the scale function $M$, applied to $\textbf{X}$ will give us $M(\textbf{X})$ with the induced probability measure $P_{M(X)}(A) = P(M^{-1}(A))$. 
 :::
 
 ![An illustration that highlights the difference between scaling distributions and scaling deterministic variables. Scaling deterministic variables only requires us to map individual values, but scaling a distribution requires us to scale the distribution's domain](drawings/scale.jpeg){#fig-scale width=80%}
@@ -737,7 +738,7 @@ Let $V$ be a function that  maps $\textbf{X}$ from $(\Omega, \mathcal{F}, Pr)$ t
 The visual function, $V$, can be decomposed into the following composite function: 
 
 $$
-V = A \circ O \circ G^* \circ S^* \circ M^*
+V = A \circ O \circ G^* \circ S^* \circ M
 $$ 
 
 :::
