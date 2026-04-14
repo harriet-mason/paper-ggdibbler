@@ -315,28 +315,22 @@ When we finish, we should have a generalised visual function that will accept ra
 
 ### The adjustment to `scales`
 Scales map our data to a set of real number outcomes, they determine how we perceive the size, shape and location of our data, and give our data meaning [@Leland2005].
-This is why a key component of our metric space construction assumes the scale
-One of the assumptions of our metric space construction was that the scale used in our deterministic visual function, $M$, w
-
-
-The scales in @def-vfunc are defined on deterministic data, we need to redefine it for our generalised visual function.
-For our random matrix input, we assume the 
-Even if our data is a distribution object, it still needs to be scaled to pass through the rest of the visualisation function.
-Scaling a distribution is not as straightforward as scaling a random variable, but the $M$ function can be adjusted with relative ease.
-This adjusted scale is defined in @def-scale.
+This sentiment is echoed in the construction of our visual statistics, as the scale, $M$ is used to define the distance metric for our metric space.
+To use the same scale, $M$ that was defined for our deterministic matrix $X$ on our random matrix $\textbf{X}$, we will need to perform a "change of variable".
+@Kay2023 would refer to this as a "scale aware" requirement for uncertainty visualisation systems.
+This formalisation of this scale is summarised in  @def-scale, and @fig-scale,
 
 ::: {#def-scale}
 ## Generalised scale
 Let $\Omega$ be a sample space and $M$: $\Omega\xrightarrow{} R$ be a scale function that maps our data from $\Omega$ to $R$. 
-Let $\textbf{X}$ be a distribution on the probability space $(\Omega, \mathcal{F}, Pr)$.
+$\textbf{X}$ be a random matrix on the probability space $(\Omega, \mathcal{F}, Pr)$
 We define $M^*$ such that $M^*(\textbf{X})$ is a distribution on the probability space $(M(\Omega), \mathcal{F}^*, Pr^*)$ where $\forall f \in \mathcal{F}$, $M(f) \in\mathcal{F}^*$ and $Pr^*(M(f)) = Pr(f) \forall f \in \mathcal{F}$.
 :::
 
 ![An illustration that highlights the difference between scaling distributions and scaling deterministic variables. Scaling deterministic variables only requires us to map individual values, but scaling a distribution requires us to scale the distribution's domain](drawings/scale.jpeg){#fig-scale width=80%}
 
-This basically means that when we pass our distribution through $M^*$, we scale the *domain* of the distribution, but everything else will stay the same.
-We have included an illustration of the process in @fig-scale to make the function easier to understand. 
-The illustration in @fig-scale shows that our distribution also changes names (i.e. we scale a binary categorical random variable to {0,1} to create a Bernoulli distribution), but this name change does not represent any broader change to the distribution
+
+The illustration in @fig-scale shows that our distribution also changes names (i.e. we scale a binary categorical random variable to {0,1} to create a Bernoulli distribution), but this is simply a function of the scaling, and does not represent any meaningful change in the shape of the distributions.
 
 
 
