@@ -303,28 +303,13 @@ Looking at the plots, we would observe this behaviour in @fig-dist-example-3, bu
 This is why we assert that @fig-dist-example-3 is the random matrix version of the `geom_density` function in @fig-dist-example-1.
 
 
-## The generalised visual function
-The plot in @fig-dist-example-3 is simply an illustration, we have no way of actually making this plot as @def-vfunc in it's current form does not allow for random matrix input.
-This means, we will need to redefine our visual function such that it accepts random variables.
-In doing so, we will discuss the requirements of the system that ensure any plot we make will always obey @thm-cmt.
-When we finish, we should have a generalised visual function that can take random matrix inputs regardless of the visualisation defined by the function.
-
-
-### The adjustment to `data`
-
-XXX Not sure if this goes here. And it probably needs more on the implications of the different choices.
-
-
-Quantifying uncertainty and representing it in the data is fundamentally part of the data manipulation stage of our analysis.
-Therefore, according to the philosophy proposed by @ggplot2, it should be kept as separate as possible from the visualisation stage of our analysis to give users full transparency in *what* precisely they are visualising [@ggplot2].
-In `ggdibbler`, this separation is created by leveraging the `distributional` package [@distributional], which allows users to store distributions inside data frames as individual cells. 
-`ggdibbler` works from the assumption that users have already quantified the uncertainty as distributions before attempting to visualise it, building a system that allows for `distributional` inputs. 
-For help on how to quantify uncertainty see @Mason2024.
-Here, we will discuss how to redesign a data visualisation such that we can pass a random matrix just as easily as a deterministic data frame. 
-
-There are two ways to provide the distribution to the `ggplot2` function: (1) distribution and its parameters, (2) a set of samples. Both are `list` objects. The data sets in the package, `toy_temp_dist` and `uncertain_mpg`, are examples of each type, respectively.
-
-The purpose of the distribution is to accommodate classical statistics, or even Bayesian thinking, where the distribution is known or specified. The reason for being able to specify the distribution through samples is to accommodate the common situation today that the distribution may not be known, but we can describe it with samples. Such a situation might arise when we have bootstrap samples describing the variability. 
+## Generalising the visual function
+The visual function, as described in the *grammar of graphics*, has one key limitation; it assumes each data point is deterministic.
+That is, @def-vfunc in it's current form does not allow for random matrix input.
+This is an issue for uncertainty visualisation, as a random matrix input is one of the core assumptions of the approach.
+To redefine our visual function such that it accepts random matrix inputs, we will need to adjust the definition of our **scale**, **statistic**, and **geometry** to generalise @def-vfunc.
+In doing so, we will also ensure we do not make any changes that will result in a violation to @thm-cmt.
+When we finish, we should have a generalised visual function that will accept random matrix inputs for any graphic created using the *grammar of graphics*, with the additional property that the plots always obey @thm-cmt. 
 
 
 ### The adjustment to `scales`
@@ -845,7 +830,7 @@ pline +  ppie + phist + psf  + pcount + pgraph
 ```
 
 
-## Underlying programming paradigm
+## Implementation in `ggdibbler`
 
 <!-- In going through the changes we will make to $V$, we will also discuss the implementation of these changes in `ggdibbler`. 
 Ultimately, we should end up with a deterministic version of $V$, implemented in `ggplot2`, and a random version of $V$, $V^*$, that is implemented in `ggdibbler`.
@@ -884,6 +869,22 @@ First, we need to update the scale to work with distribution inputs.
 Second, we need to update the statistics to give us a distribution statistic alongside our standard plot statistics.
 Third, we need to adjust our position modifiers so that we have ways to visualise all the crowding we get from replacing a single point with an entire distribution. 
 With all these components together, we should have $V(\textbf{X})$, a visualisation function that can accept random matrices.
+
+### The `data` in `ggdibbler`
+
+XXX Not sure if this goes here. And it probably needs more on the implications of the different choices.
+
+
+Quantifying uncertainty and representing it in the data is fundamentally part of the data manipulation stage of our analysis.
+Therefore, according to the philosophy proposed by @ggplot2, it should be kept as separate as possible from the visualisation stage of our analysis to give users full transparency in *what* precisely they are visualising [@ggplot2].
+In `ggdibbler`, this separation is created by leveraging the `distributional` package [@distributional], which allows users to store distributions inside data frames as individual cells. 
+`ggdibbler` works from the assumption that users have already quantified the uncertainty as distributions before attempting to visualise it, building a system that allows for `distributional` inputs. 
+For help on how to quantify uncertainty see @Mason2024.
+Here, we will discuss how to redesign a data visualisation such that we can pass a random matrix just as easily as a deterministic data frame. 
+
+There are two ways to provide the distribution to the `ggplot2` function: (1) distribution and its parameters, (2) a set of samples. Both are `list` objects. The data sets in the package, `toy_temp_dist` and `uncertain_mpg`, are examples of each type, respectively.
+
+The purpose of the distribution is to accommodate classical statistics, or even Bayesian thinking, where the distribution is known or specified. The reason for being able to specify the distribution through samples is to accommodate the common situation today that the distribution may not be known, but we can describe it with samples. Such a situation might arise when we have bootstrap samples describing the variability. 
 
 ## Emergent aesthetics 
 Some may read the previous sections and be amazed by the power that formalism through mathematics can bring; others may be annoyed by what they perceive as mathematical pedantry.
