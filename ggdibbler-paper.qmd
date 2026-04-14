@@ -420,14 +420,17 @@ p3
 ```
 
 Disallowing point estimates doesn't actually limit our flexibility, as we still have samples, quantiles, and probability functions at our disposal.
-This is where the "Mr Potato Head" approach to distributional statistics starts to cause problems as we bump up against the flexibility requirement of our visual plotting system.
-Flexibility requires hthat *every* deterministic graphic should have an uncertain counterpart, even ones that have a pre-defined statistic comprised of point estimates, such as a box plot or bar chart.
+This is where the "Mr Potato Head" approach to distributional statistics starts to cause problems as we bump up against the orthogonality requirement that is built into the grammar of graphics.
+Flexibility requires that *every* deterministic graphic should have an uncertain counterpart, even ones that have a pre-defined statistic comprised of point estimates, such as a box plot or bar chart.
 This is a fundamental requirement, otherwise the system will not be an effective EDA tool. 
-To avoid divergence from the deterministic visual function, any changes we make must not change the actual statistic we are drawing inference on, as changing the inferential statistic can change the role of uncertainty in our analysis.
-The problem is that the inferential statistic *will* change if, for example, our distribution representation maps our data to a completely different space.
-This is exactly what happens when our probability function maps values from $M(\Omega)$ to the probability space, which creates a domain mismatch when $S$ is expecting inputs on $M(\Omega)$.
-That is, if we define a new statistic as $S^* = S \circ S_{dist}$, then $S_{dist}$ cannot map our data to a set of probabilities if our original statistic $S$ is expecting count data.
-Disobeying this rule will result in unusable inputs or nonsensical outputs for $S$, so we will disallow any representations that require a space transformation, namely probability functions, choosing instead functions with a range equivalent to the input space.
+If we allow for any statistic, we will create a mismatch where the values we are trying to feed into our statistic, $S$ is not on the same domain expected by the function.
+To be more explicit, our statistic is expecting values on the domain, $M(\Omega)$.
+If we define a new statistic, $S^* = S \circ S_{dist}$, where the range of $S_{dist}$ is not $M(\Omega)$, such as $P_{M(\Omega)}(M(\Omega))$, then we have produced invalid input for the next stage of our visual function, $S$.
+For example, if our statistic is expecting heights that range from 150 to 200, we cannot feed in a set of probabilities on [0,1] and expect there to be no issues.
+The statistics that create a domain mismatch also tend to create an implicit inference problem, as changing the statistic used to represent the random variables can also change the role of uncertainty in our analysis [@Mason2024].
+This means that violating this rule will not only result in unusable inputs or nonsensical outputs for $S$, it will also fundamentally change our visual function, $V$.
+This change means our visualisation will not adhere to @thm-cmt, which is the primary requirement of our system.
+For these reasons, we can only allow statistical representations that output a range that is equivalent to the input space.
 
 This leaves quantiles and samples as our remaining distribution statistics. 
 It makes sense that these methods would be the most flexible, as a sample is just outcomes on $M(\Omega)$, and quantiles are just ordered samples.
