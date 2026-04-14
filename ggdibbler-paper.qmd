@@ -250,7 +250,7 @@ In the cases where $\Omega \not\subseteq \mathbb{R}^p$ the first step of the ana
 For our visual space, $\Psi$, we can actually do exactly the same thing, but in reverse.
 Since our aesthetic function is defined as $A: B\xrightarrow{} \Psi$, and $B \subseteq \mathbb{R}^p$, we can set out metric to be the inverse of our aesthetic function, such that the ordered pair ($\Psi$, $d \circ A^{-1}$).
 
-Ideally, as visualisations are designed to be viewed by humans, we would have set our distance on $\Psi$ to be human ability to visually differentiate two plots.  
+Ideally, as visualisations are designed to be viewed by humans, we would have set our distance on $\Psi$ to be the human ability to visually differentiate two plots.
 This is similar to the notion of distance that is leveraged by the line-up protocol [@Buja2009].
 In the line-up protocol, viewers are shown $M-1$ null plots, $V(X_{N_i})$, where $X_{N_i}$ for $i=1, ..., M-1$ are independent draws generated from some null distribution, and a visual test statistics, $V(X_T)$ where $X_T$ is our actual data. 
 If the test statistic, $V(X_T)$, is significant visually different from $V(X_{N_i}) \forall i$ then viewers will be able to pick it out of the line-up, and we would reject our null hypothesis that $X_T$ was generated from the same distribution as $X_{N_i}$.
@@ -260,24 +260,25 @@ This is because it violates triangular inequality due to the existence of "just 
 We can show that human perception is not a metric space with a quick proof.
 
 ::: {#prp-metric}
-Let $h: \Psi \xrightarrow{} \mathbb{R}$ be a piecewise distance function that measures the human perception of statistical graphics, where
+Let $h: \Psi \xrightarrow{} \mathbb{R}$ be a piecewise distance function that measures the human perception of statistical graphics, defined as:
 $$
 h(x, y) = \begin{cases} 
-      g(x,y) & g(x,y) > \epsilon \\
+      g(x,y) & g(x,y) \geq \epsilon \\
       0 &  g(x,y) < \epsilon
    \end{cases}
 $$
-where $\epsilon$ is the JND of our human observer, and $g(x,y) = d(A^{-1}(x), A^{-1}(y))$ is our current distance metric defined on our space of rendered graphics; $h$ is not a metric.
+where $\epsilon$ is the JND of our human observer (with $\epsilon>0$), and $g(x,y) = d(A^{-1}(x), A^{-1}(y))$ is the Euclidean distance in the rendered graphics; $h$ is not a metric.
 :::
 
 ::: {.proof}
 
-Let $a,b,c \in \Psi$ be three different visualisations, where $g(a,b) = \frac {1}{2} \epsilon$, $g(b, c) = \frac {1}{2} \epsilon$, and $g(a, c) = \frac {1}{2} \epsilon$.
+Let $a,b,c \in \Psi$ be three different visualisations, where $a$ and $c$ are plots in the metric space, and $b$ is exactly halfway between them, such that $g(a, c) =  \epsilon$, $g(a,b) = \frac {1}{2} \epsilon$, and $g(b, c) = \frac {1}{2} \epsilon$.
+Therefore, $h(a, c) =  \epsilon$, $h(a,b) = 0$, and $h(b, c) = 0$.
 If we assume $h$ is a metric space, then the triangular inequality will hold, and we can state
-$$h(a, c) \geq h(a,b) + h(b, c)$$
+$$h(a, c) \leq h(a,b) + h(b, c)$$
 which implies
-$$0 \geq \epsilon$$
-Therefore, by contradition $h$ is not a metric.
+$$0 \leq \epsilon$$
+Therefore, by contradiction $h$ is not a metric.
 :::
 
 As long as our graphics system does not let $A$ map to increments $< \epsilon$, this should not be a problem, but due to differences in human perception, $\epsilon$ is not constant for the entire human population, and this system would be impossible to implement. 
@@ -313,7 +314,13 @@ When we finish, we should have a generalised visual function that will accept ra
 
 
 ### The adjustment to `scales`
+Scales map our data to a set of real number outcomes, they determine how we perceive the size, shape and location of our data, and give our data meaning [@Leland2005].
+This is why a key component of our metric space construction assumes the scale
+One of the assumptions of our metric space construction was that the scale used in our deterministic visual function, $M$, w
 
+
+The scales in @def-vfunc are defined on deterministic data, we need to redefine it for our generalised visual function.
+For our random matrix input, we assume the 
 Even if our data is a distribution object, it still needs to be scaled to pass through the rest of the visualisation function.
 Scaling a distribution is not as straightforward as scaling a random variable, but the $M$ function can be adjusted with relative ease.
 This adjusted scale is defined in @def-scale.

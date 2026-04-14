@@ -1,27 +1,25 @@
 % Options for packages loaded elsewhere
-% Options for packages loaded elsewhere
 \PassOptionsToPackage{unicode}{hyperref}
 \PassOptionsToPackage{hyphens}{url}
 \PassOptionsToPackage{dvipsnames,svgnames,x11names}{xcolor}
 %
 \documentclass[
   12pt]{article}
-\usepackage{xcolor}
+
 \usepackage{amsmath,amssymb}
-\setcounter{secnumdepth}{5}
 \usepackage{iftex}
 \ifPDFTeX
   \usepackage[T1]{fontenc}
   \usepackage[utf8]{inputenc}
   \usepackage{textcomp} % provide euro and other symbols
 \else % if luatex or xetex
-  \usepackage{unicode-math} % this also loads fontspec
+  \usepackage{unicode-math}
   \defaultfontfeatures{Scale=MatchLowercase}
   \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
 \fi
 \usepackage{lmodern}
-\ifPDFTeX\else
-  % xetex/luatex font selection
+\ifPDFTeX\else  
+    % xetex/luatex font selection
 \fi
 % Use upquote if available, for straight quotes in verbatim environments
 \IfFileExists{upquote.sty}{\usepackage{upquote}}{}
@@ -39,6 +37,9 @@
 }{% if KOMA class
   \KOMAoptions{parskip=half}}
 \makeatother
+\usepackage{xcolor}
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\setcounter{secnumdepth}{5}
 % Make \paragraph and \subparagraph free-standing
 \makeatletter
 \ifx\paragraph\undefined\else
@@ -64,8 +65,8 @@
 \makeatother
 
 
-\usepackage{longtable,booktabs,array}
-\newcounter{none} % for unnumbered tables
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}\usepackage{longtable,booktabs,array}
 \usepackage{calc} % for calculating minipage widths
 % Correct order of tables after \paragraph or \subparagraph
 \usepackage{etoolbox}
@@ -77,35 +78,17 @@
 \makesavenoteenv{longtable}
 \usepackage{graphicx}
 \makeatletter
-\newsavebox\pandoc@box
-\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
-  \sbox\pandoc@box{#1}%
-  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
-  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
-  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
-  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
-  \else\usebox{\pandoc@box}%
-  \fi%
-}
+\def\maxwidth{\ifdim\Gin@nat@width>\linewidth\linewidth\else\Gin@nat@width\fi}
+\def\maxheight{\ifdim\Gin@nat@height>\textheight\textheight\else\Gin@nat@height\fi}
+\makeatother
+% Scale images if necessary, so that they will not overflow the page
+% margins by default, and it is still possible to overwrite the defaults
+% using explicit options in \includegraphics[width, height, ...]{}
+\setkeys{Gin}{width=\maxwidth,height=\maxheight,keepaspectratio}
 % Set default figure placement to htbp
+\makeatletter
 \def\fps@figure{htbp}
 \makeatother
-
-
-
-
-
-\setlength{\emergencystretch}{3em} % prevent overfull lines
-
-\providecommand{\tightlist}{%
-  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
-
-
-
- 
-\usepackage[]{natbib}
-\bibliographystyle{agsm}
-
 
 \addtolength{\oddsidemargin}{-.5in}%
 \addtolength{\evensidemargin}{-1in}%
@@ -147,12 +130,12 @@
 \floatname{codelisting}{Listing}
 \newcommand*\listoflistings{\listof{codelisting}{List of Listings}}
 \usepackage{amsthm}
-\theoremstyle{plain}
-\newtheorem{proposition}{Proposition}[section]
 \theoremstyle{definition}
 \newtheorem{definition}{Definition}[section]
 \theoremstyle{plain}
 \newtheorem{theorem}{Theorem}[section]
+\theoremstyle{plain}
+\newtheorem{proposition}{Proposition}[section]
 \theoremstyle{remark}
 \AtBeginDocument{\renewcommand*{\proofname}{Proof}}
 \newtheorem*{remark}{Remark}
@@ -166,11 +149,18 @@
 \@ifpackageloaded{caption}{}{\usepackage{caption}}
 \@ifpackageloaded{subcaption}{}{\usepackage{subcaption}}
 \makeatother
+
+\ifLuaTeX
+  \usepackage{selnolig}  % disable illegal ligatures
+\fi
+\usepackage[]{natbib}
+\bibliographystyle{agsm}
 \usepackage{bookmark}
+
 \IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
-\urlstyle{same}
+\urlstyle{same} % disable monospaced font for URLs
 \hypersetup{
-  pdftitle={A Mathematical Framework and Software Implementation for Uncertainty Visualisation},
+  pdftitle={A Grammar of Random Graphics},
   pdfauthor={Harriet Mason; Dianne Cook; Sarah Goodwin; Susan VanderPlas},
   colorlinks=true,
   linkcolor={blue},
@@ -190,9 +180,8 @@
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\date{March 22, 2026}
-\title{\bf A Mathematical Framework and Software Implementation for
-Uncertainty Visualisation}
+\date{April 14, 2026}
+\title{\bf A Grammar of Random Graphics}
 \author{
 Harriet Mason\\
 Department of Econometrics and Business Statistics, Monash University\\
@@ -212,11 +201,9 @@ Random variables are the bread and butter of statistics, and
 visualisations are one of the most versatile tools in the field, so it
 is a wonder why we do not have a methodology for visualising random
 variables. This gap is particularly evident for exploratory data
-analysis (EDA), with the first requests for an uncertainty visualisation
-tool that can perform EDA dating back more than 30 years. We address
-this gap by designing a mathematical framework for visualisation, which
-argues that we should consider visualisations to be continuous functions
-that must adhere to principles of continuity. In the case of random
+analysis (EDA). We address this gap by designing a mathematical
+framework for visualisation, which argues that we should consider
+visualisations to be continuous functions. In the case of random
 variable inputs, this means the visualisations should obey the
 continuous mapping theorem (CMT). By breaking the visual function down
 into its components, we are able to identify which parts of the mapping
@@ -338,11 +325,11 @@ that comes with having distributional inputs.
 
 \begin{figure}
 
-\begin{minipage}[t]{0.33\linewidth}
+\begin{minipage}{0.33\linewidth}
 
 \centering{
 
-\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-dist-example-1.png}
+\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-dist-example-1.png}
 
 }
 
@@ -350,11 +337,11 @@ that comes with having distributional inputs.
 
 \end{minipage}%
 %
-\begin{minipage}[t]{0.33\linewidth}
+\begin{minipage}{0.33\linewidth}
 
 \centering{
 
-\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-dist-example-2.png}
+\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-dist-example-2.png}
 
 }
 
@@ -362,11 +349,11 @@ that comes with having distributional inputs.
 
 \end{minipage}%
 %
-\begin{minipage}[t]{0.33\linewidth}
+\begin{minipage}{0.33\linewidth}
 
 \centering{
 
-\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-dist-example-3.png}
+\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-dist-example-3.png}
 
 }
 
@@ -494,7 +481,7 @@ V = A \circ O \circ G \circ S \circ M
 
 \centering{
 
-\pandocbounded{\includegraphics[keepaspectratio]{drawings/grammar3.jpeg}}
+\includegraphics{drawings/grammar3.jpeg}
 
 }
 
@@ -678,62 +665,42 @@ Figure~\ref{fig-dist-example-2}. This is why we assert that
 Figure~\ref{fig-dist-example-3} is the random matrix version of the
 \texttt{geom\_density} function in Figure~\ref{fig-dist-example-1}.
 
-\section{The generalised visual
-function}\label{the-generalised-visual-function}
+\section{Generalising the visual
+function}\label{generalising-the-visual-function}
 
-The plot in Figure~\ref{fig-dist-example-3} is simply an illustration,
-we have no way of actually making this plot as
-Definition~\ref{def-vfunc} in it's current form does not allow for
-random matrix input. This means, we will need to redefine our visual
-function such that it accepts random variables. In doing so, we will
-discuss the requirements of the system that ensure any plot we make will
-always obey Theorem~\ref{thm-cmt}. When we finish, we should have a
-generalised visual function that can take random matrix inputs
-regardless of the visualisation defined by the function.
-
-\subsection{\texorpdfstring{The adjustment to
-\texttt{data}}{The adjustment to data}}\label{the-adjustment-to-data}
-
-XXX Not sure if this goes here. And it probably needs more on the
-implications of the different choices.
-
-Quantifying uncertainty and representing it in the data is fundamentally
-part of the data manipulation stage of our analysis. Therefore,
-according to the philosophy proposed by \citet{ggplot2}, it should be
-kept as separate as possible from the visualisation stage of our
-analysis to give users full transparency in \emph{what} precisely they
-are visualising \citep{ggplot2}. In \texttt{ggdibbler}, this separation
-is created by leveraging the \texttt{distributional} package
-\citep{distributional}, which allows users to store distributions inside
-data frames as individual cells. \texttt{ggdibbler} works from the
-assumption that users have already quantified the uncertainty as
-distributions before attempting to visualise it, building a system that
-allows for \texttt{distributional} inputs. For help on how to quantify
-uncertainty see \citet{Mason2024}. Here, we will discuss how to redesign
-a data visualisation such that we can pass a random matrix just as
-easily as a deterministic data frame.
-
-There are two ways to provide the distribution to the \texttt{ggplot2}
-function: (1) distribution and its parameters, (2) a set of samples.
-Both are \texttt{list} objects. The data sets in the package,
-\texttt{toy\_temp\_dist} and \texttt{uncertain\_mpg}, are examples of
-each type, respectively.
-
-The purpose of the distribution is to accommodate classical statistics,
-or even Bayesian thinking, where the distribution is known or specified.
-The reason for being able to specify the distribution through samples is
-to accommodate the common situation today that the distribution may not
-be known, but we can describe it with samples. Such a situation might
-arise when we have bootstrap samples describing the variability.
+The visual function, as described in the \emph{grammar of graphics}, has
+one key limitation; it assumes each data point is deterministic. That
+is, Definition~\ref{def-vfunc} in it's current form does not allow for
+random matrix input. This is an issue for uncertainty visualisation, as
+a random matrix input is one of the core assumptions of the approach. To
+redefine our visual function such that it accepts random matrix inputs,
+we will need to adjust the definition of our \textbf{scale},
+\textbf{statistic}, and \textbf{geometry} to generalise
+Definition~\ref{def-vfunc}. In doing so, we will also ensure we do not
+make any changes that will result in a violation to
+Theorem~\ref{thm-cmt}. When we finish, we should have a generalised
+visual function that will accept random matrix inputs for any graphic
+created using the \emph{grammar of graphics}, with the additional
+property that the plots always obey Theorem~\ref{thm-cmt}.
 
 \subsection{\texorpdfstring{The adjustment to
 \texttt{scales}}{The adjustment to scales}}\label{the-adjustment-to-scales}
 
-Even if our data is a distribution object, it still needs to be scaled
-to pass through the rest of the visualisation function. Scaling a
-distribution is not as straightforward as scaling a random variable, but
-the \(M\) function can be adjusted with relative ease. This adjusted
-scale is defined in Definition~\ref{def-scale}.
+Scales map our data to a set of real number outcomes, they determine how
+we perceive the size, shape and location of our data, and give our data
+meaning \citep{Leland2005}. This is why a key component of our metric
+space construction assumes the scale One of the assumptions of our
+metric space construction was that the scale used in our deterministic
+visual function, \(M\), w
+
+The scales in Definition~\ref{def-vfunc} are defined on deterministic
+data, we need to redefine it for our generalised visual function. For
+our random matrix input, we assume the Even if our data is a
+distribution object, it still needs to be scaled to pass through the
+rest of the visualisation function. Scaling a distribution is not as
+straightforward as scaling a random variable, but the \(M\) function can
+be adjusted with relative ease. This adjusted scale is defined in
+Definition~\ref{def-scale}.
 
 \begin{definition}[Generalised
 scale]\protect\hypertarget{def-scale}{}\label{def-scale}
@@ -753,7 +720,7 @@ be a scale function that maps our data from \(\Omega\) to \(R\). Let
 
 \centering{
 
-\includegraphics[width=0.8\linewidth,height=\textheight,keepaspectratio]{drawings/scale.jpeg}
+\includegraphics[width=0.8\textwidth,height=\textheight]{drawings/scale.jpeg}
 
 }
 
@@ -858,11 +825,11 @@ more difficult to read.
 
 \begin{figure}
 
-\begin{minipage}[t]{0.25\linewidth}
+\begin{minipage}{0.25\linewidth}
 
 \centering{
 
-\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-meanprob-1.png}
+\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-meanprob-1.png}
 
 }
 
@@ -870,11 +837,11 @@ more difficult to read.
 
 \end{minipage}%
 %
-\begin{minipage}[t]{0.25\linewidth}
+\begin{minipage}{0.25\linewidth}
 
 \centering{
 
-\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-meanprob-2.png}
+\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-meanprob-2.png}
 
 }
 
@@ -882,11 +849,11 @@ more difficult to read.
 
 \end{minipage}%
 %
-\begin{minipage}[t]{0.25\linewidth}
+\begin{minipage}{0.25\linewidth}
 
 \centering{
 
-\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-meanprob-3.png}
+\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-meanprob-3.png}
 
 }
 
@@ -894,11 +861,11 @@ more difficult to read.
 
 \end{minipage}%
 %
-\begin{minipage}[t]{0.25\linewidth}
+\begin{minipage}{0.25\linewidth}
 
 \centering{
 
-\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-meanprob-4.png}
+\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-meanprob-4.png}
 
 }
 
@@ -980,11 +947,11 @@ which is the only real requirement for \texttt{geom\_abline}.
 
 \begin{figure}
 
-\begin{minipage}[t]{0.33\linewidth}
+\begin{minipage}{0.33\linewidth}
 
 \centering{
 
-\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-circle-line-1.png}
+\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-circle-line-1.png}
 
 }
 
@@ -992,11 +959,11 @@ which is the only real requirement for \texttt{geom\_abline}.
 
 \end{minipage}%
 %
-\begin{minipage}[t]{0.33\linewidth}
+\begin{minipage}{0.33\linewidth}
 
 \centering{
 
-\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-circle-line-2.png}
+\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-circle-line-2.png}
 
 }
 
@@ -1004,11 +971,11 @@ which is the only real requirement for \texttt{geom\_abline}.
 
 \end{minipage}%
 %
-\begin{minipage}[t]{0.33\linewidth}
+\begin{minipage}{0.33\linewidth}
 
 \centering{
 
-\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-circle-line-3.png}
+\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-circle-line-3.png}
 
 }
 
@@ -1044,11 +1011,11 @@ shrinks to zero, and our estimated standard errors are wrong.
 
 \begin{figure}
 
-\begin{minipage}[t]{0.50\linewidth}
+\begin{minipage}{0.50\linewidth}
 
 \centering{
 
-\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-grouping-need-1.png}
+\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-grouping-need-1.png}
 
 }
 
@@ -1056,11 +1023,11 @@ shrinks to zero, and our estimated standard errors are wrong.
 
 \end{minipage}%
 %
-\begin{minipage}[t]{0.50\linewidth}
+\begin{minipage}{0.50\linewidth}
 
 \centering{
 
-\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-grouping-need-2.png}
+\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-grouping-need-2.png}
 
 }
 
@@ -1137,11 +1104,11 @@ uniform distributions).
 
 \begin{figure}
 
-\begin{minipage}[t]{0.33\linewidth}
+\begin{minipage}{0.33\linewidth}
 
 \centering{
 
-\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-correct-times-1.png}
+\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-correct-times-1.png}
 
 }
 
@@ -1149,11 +1116,11 @@ uniform distributions).
 
 \end{minipage}%
 %
-\begin{minipage}[t]{0.33\linewidth}
+\begin{minipage}{0.33\linewidth}
 
 \centering{
 
-\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-correct-times-2.png}
+\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-correct-times-2.png}
 
 }
 
@@ -1161,11 +1128,11 @@ uniform distributions).
 
 \end{minipage}%
 %
-\begin{minipage}[t]{0.33\linewidth}
+\begin{minipage}{0.33\linewidth}
 
 \centering{
 
-\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-correct-times-3.png}
+\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-correct-times-3.png}
 
 }
 
@@ -1274,7 +1241,7 @@ and interactivity in statistical graphics.
 
 \centering{
 
-\includegraphics[width=0.8\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-positions-1.png}
+\includegraphics[width=0.8\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-positions-1.png}
 
 }
 
@@ -1332,7 +1299,7 @@ well beyond the scope of this paper.
 
 \centering{
 
-\includegraphics[width=0.8\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-rightposition-1.png}
+\includegraphics[width=0.8\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-rightposition-1.png}
 
 }
 
@@ -1349,7 +1316,7 @@ aesthetic-position mappings through a perceptual experiment.}
 \end{figure}%
 
 \subsection{The generalised visual
-function}\label{the-generalised-visual-function-1}
+function}\label{the-generalised-visual-function}
 
 If we combine the definitions from Definition~\ref{def-vfunc},
 Definition~\ref{def-scale}, Definition~\ref{def-stat}, and
@@ -1395,7 +1362,7 @@ for every single individual case.
 
 \centering{
 
-\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-illustration-1.png}
+\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-illustration-1.png}
 
 }
 
@@ -1411,8 +1378,8 @@ equivalent.}
 
 \end{figure}%
 
-\section{Underlying programming
-paradigm}\label{underlying-programming-paradigm}
+\section{\texorpdfstring{Implementation in
+\texttt{ggdibbler}}{Implementation in ggdibbler}}\label{implementation-in-ggdibbler}
 
 The thinking behind the implementation is that it needs to build on the
 grammar of graphics, which was implemented in \texttt{ggplot2}. From a
@@ -1506,7 +1473,43 @@ entire distribution. With all these components together, we should have
 \(V(\textbf{X})\), a visualisation function that can accept random
 matrices.
 
-\section{Emergent aesthetics}\label{emergent-aesthetics}
+\subsection{\texorpdfstring{The \texttt{data} in
+\texttt{ggdibbler}}{The data in ggdibbler}}\label{the-data-in-ggdibbler}
+
+XXX Not sure if this goes here. And it probably needs more on the
+implications of the different choices.
+
+Quantifying uncertainty and representing it in the data is fundamentally
+part of the data manipulation stage of our analysis. Therefore,
+according to the philosophy proposed by \citet{ggplot2}, it should be
+kept as separate as possible from the visualisation stage of our
+analysis to give users full transparency in \emph{what} precisely they
+are visualising \citep{ggplot2}. In \texttt{ggdibbler}, this separation
+is created by leveraging the \texttt{distributional} package
+\citep{distributional}, which allows users to store distributions inside
+data frames as individual cells. \texttt{ggdibbler} works from the
+assumption that users have already quantified the uncertainty as
+distributions before attempting to visualise it, building a system that
+allows for \texttt{distributional} inputs. For help on how to quantify
+uncertainty see \citet{Mason2024}. Here, we will discuss how to redesign
+a data visualisation such that we can pass a random matrix just as
+easily as a deterministic data frame.
+
+There are two ways to provide the distribution to the \texttt{ggplot2}
+function: (1) distribution and its parameters, (2) a set of samples.
+Both are \texttt{list} objects. The data sets in the package,
+\texttt{toy\_temp\_dist} and \texttt{uncertain\_mpg}, are examples of
+each type, respectively.
+
+The purpose of the distribution is to accommodate classical statistics,
+or even Bayesian thinking, where the distribution is known or specified.
+The reason for being able to specify the distribution through samples is
+to accommodate the common situation today that the distribution may not
+be known, but we can describe it with samples. Such a situation might
+arise when we have bootstrap samples describing the variability.
+
+\section{The perception of random
+plots}\label{the-perception-of-random-plots}
 
 Some may read the previous sections and be amazed by the power that
 formalism through mathematics can bring; others may be annoyed by what
@@ -1551,7 +1554,7 @@ specific source of uncertainty.
 
 \centering{
 
-\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-fuzzy-blur-1.png}
+\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-fuzzy-blur-1.png}
 
 }
 
@@ -1721,7 +1724,7 @@ which contains the files required to reproduce this article in full.
 
 
 \renewcommand\refname{Bibliography}
-\bibliography{paper.bib}
+  \bibliography{paper.bib}
 
 
 
