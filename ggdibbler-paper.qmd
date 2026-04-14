@@ -381,13 +381,14 @@ Allowing you to include the point estimates, because the visualisation is too no
 Therefore, whichever representation we choose, it needs to convey a complete view of this distribution, a point estimate cannot do that. 
 @fig-meanprob shows how `ggdibbler` handles increasing variance in a contour plot. 
 If you zoom in on the plots, you can see that the graininess corresponds to small contours.
-As the variance increases, these dominate the plot, making the point estimate more difficult to read.
+If we think of the plot as showing the height of waves in the ocean, and the uncertainty as the "choppiness" of the plot, as the "choppiness" increases, it will eventually be registered as individual waves, which creates the small bubbles we see in the plot.
+As the variance increases, these grains dominate the plot, making the visualisation harder to read.
 
 
 ```{r}
 #| label: fig-meanprob
 #| layout-ncol: 4
-#| fig-cap: "A set of six plots that illustrate the problem with selecting a single valued representaion of the distribution, such as the mean. We can see that as the variance in the estimates increases, the visualisation of the mean stays unchanged, while the visualisation of the sample becomes harder to read and conveys more uncertainty."
+#| fig-cap: "A set of six contour plots that illustrate the problem with selecting a single valued representaion of the distribution, such as the mean. We can see that as the variance in the estimates increases, the visualisation of the mean stays unchanged, while the visualisation of the sample becomes harder to read and conveys more uncertainty. While you might expect an 'uncertain' contour plot to just produce wavy lines, we actually get small 'bubbles' in our contour plot. We can think of uncertainty creating 'white peaks' in our data, that get bigger as our data becomes more uncertain. Eventually, if the uncertainty is high enough, individual contour lines will start cutting through the 'choppy' data, creating these small contour bubbles we see in the chart."
 #| fig-subcap: 
 #|   - "Expected value visualisation"
 #|   - "Low variance"
