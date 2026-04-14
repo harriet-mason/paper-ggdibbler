@@ -336,22 +336,28 @@ The illustration in @fig-scale shows that our distribution also changes names (i
 
 
 ### The adjustment to `statistics`
-The deterministic statistic function $S$ is only well defined for deterministic inputs.
-We have just written a scale that is still spitting out random variables, and we need to transform these random variables into data to pass it through the rest of the $V$.
-The adjusted statistic function that accepts random variables is shown in @def-stat.
-
+Statistics provide a summary of our data.
+Several graphics, such as box plots, or bar charts are inherently linked to a statistic (the five number summary and summation respectively).
+This is the current role of our statistic function, $S$, which is only well defined for deterministic inputs.
+Unlike deterministic variables, random variables are more abstract, and cannot be expressed as a single concrete value.
+Therefore, there is a second statistic that needs to be computed, which is the statistic that represents the distribution.
+The distributional statistic must be calculated at this stage, as the geometry assumes we are working with concrete values that can be mapped to a position in Euclidean space.
+Therefore, in uncertainty visualisation, there are two statistics that must be defined: the statistic that represents the distribution, and the statistic that summarises the data.
+The generalised statistic function that accepts random variables is shown in @def-stat.
 
 ::: {#def-stat}
 
 ## Generalised statistic
-Let $\textbf{X}_{n,m}$ be a random matrix on the probability space $(R, \mathcal{F}^*, Pr^*)$.
-Let $S$: $R\xrightarrow{} R$ is a function that transforms the deterministic $X_{n_1,m_1}$ matrix into the $X_{n_2,m_2}$ statistical summary
-Let $S_{sample}: (R, \mathcal{F}^*, Pr^*)\xrightarrow{} R$ be a function that transforms the random matrix $\textbf{X}_{n_1,m_1}$ into the deterministic $X_{n_1,m_1, t}$ array, where $t$ is the number of samples drawn from $\textbf{X}_{n_1,m_1}$.
-We define $S^*: (R, \mathcal{F}^*, Pr^*)\xrightarrow{} R$ to be the composite function $S = S_{sample} \circ S^*$ that transforms the random matrix $\textbf{X}_{n_1,m_1}$ into the deterministic $X_{n_2,m_2, t}$ statistical summary.
+Let $\textbf{X}_{n_1,m_1}$ be a random matrix on the probability space $(R, \mathcal{F}, P)$.
+Let $S_{sample}: (R, \mathcal{F}, P)\xrightarrow{} R$ be a function that transforms the random matrix $\textbf{X}_{n_1,m_1}$ into the deterministic $X_{n_1,m_1, t}$ array, where $t$ is the number of samples drawn from $\textbf{X}_{n_1,m_1}$.
+Let $S$: $R\xrightarrow{} R$ is a function that transforms the deterministic matrix, $X_{n_1,m_1, t}$ into a statistical summary, $X_{n_2,m_2, t}$.
+Note that $S$ covers all statistics that can be implemented in the deterministic grammar of graphics.
+We define $S^*: (R, \mathcal{F}, P)\xrightarrow{} R$ to be the composite function $S = S_{sample} \circ S^*$ that transforms the random matrix $\textbf{X}_{n_1,m_1}$ into the deterministic matrix, $X_{n_2,m_2, t}$.
 
 :::
 
-We will spend the rest of this section detailing why we must use this specific definition.
+The definition presented in @def-stat may leave you with some questions, specifically, why we have limited the distribution representation to a sample of outcomes. 
+This is the question we will spend the rest of this section answering.
 
 #### Representing a distribution
 Distributions are abstract concepts, needing some kind of concrete representation to visualise them. 
