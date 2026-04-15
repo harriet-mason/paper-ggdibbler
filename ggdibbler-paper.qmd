@@ -439,55 +439,101 @@ For these reasons, we can only allow statistical representations that output a r
 
 This leaves quantiles and samples as our remaining distribution statistics. 
 It makes sense that these methods would be the most flexible, as a sample is just outcomes on $M(\Omega)$, and quantiles are just ordered samples.
-The requirement for ordering is also a problem for the flexibility of our visualisations.
-The first problem is that quantiles provide an explicit ordering on $\Omega$.
+However, the notion of "ordering" which is required for quantile representations produce two problems for a flexibile visualisation system. 
+The first problem is that quantiles communicate an explicit ordering on $\Omega$.
 While the data at this stage is technically on the real line $M(\Omega)$, the quantiles will not have meaning if $\Omega$ is unordered.
-Ignoring this limitation would stop us from visualising uncertain categorical data, which is a common output of classification models. 
-The second problem with quantiles is that they don't extend to multivariate data.
+When visualising 
+Using quantiles to visualise uncertain categorical data will either result in meaningless graphics, or an inability to visualise the data at all.
+This limitation would prevent us from visualising uncertain categorical data, which is a common output of classification models. 
+The second problem with quantiles is that they don't have a natural extension to multivariate data.
 Quantiles are well-defined for univariate cases, but multivariate spaces require several assumptions on the relative magnitude of our variables, which are unlikely to always be correct. 
-The issues with the quantile approach are visualised in @fig-circle-line, which shows three different scenarios, visualised as a sample, that we might come across when passing a random matrix to the slope or intercept of a `geom_abline`. 
-@fig-circle-line-1 shows a case where the only random variable is the intercept, the quantiles are well-defined on the x-axis, and we have no issues.
-In @fig-circle-line-2 we add a second independent random variable in the slope, and our notion of ordering disappears.
-This visualisation isn't even uncommon, as a linear regression with a random intercept and slope a common topic even in introductory statistics courses.
-We don't even need multiple distributions for the visualisations to suggest that a quantile would produce questionable results.
-@fig-circle-line-3 depicts an `abline` made using an empirical distribution where the sample has values ranging from $-\infty$ to $+\infty$. 
-While the numeric values of the slope have an ordering on a standard metric space (i.e. $-\infty<x<\infty$), that ordering becomes far less intuitive as the visualisation of lines create an implicit polar coordinate structure, where lines appear to wrap around the $(0,0)$ origin.
-Even if we tried to work around these problems by coming up with some abstract definition of a visual quantile, we wouldn't be able to draw the output with a straight line, which is the only real requirement for `geom_abline`.
+@fig-circle-line visualises the four scenarios that arise from passing a univariate or multivariate random variable, represented as a quantile or a sample, to the slope or intercept of a `geom_abline`.
+This not an unreasonable scenario, as a linear regression with a random intercept and slope a common topic even in introductory statistics courses.
+We can see that in the univariate case, where the intercept of the line is am $N(0,1)$ distribution the information conveyed by the sample and the quantile are very similar.
+This is because quantiles are well defined in the univariate case.
+However, for the multivariate case, adding a second random variable in the slope (such that we are now visualising a multivariate normal distribution with marginal distributions $N(0,1)$, and a covariance of $-0.8$) throws our notion of ordering out the window.
+In this case, quantiles are not well defined, as any quantile, $q$, will have an infinite number of (intercept, slope) pairs that could produce that probability, and are better conveyed by a function (hence why contour plots are typically used).
+As we cannot visualise the slope of a line as a function, a sensible alternative might be to use the marginal or equicoordinate quantiles [@Bornkamp2018].
+We opted to use the marginal quantiles, which is also used to colour the lines in both representations, but the conclusions are the same if we use the equicoordinate approach instead.
+This allows us to see the danger of using quantiles as our distribution representation.
+The first issue is that the notion of ordering we have imposed on the quantiles does not translate in the multivariate case, which can be seen in the haphazard colouring of the lines in the sample, which was not a problem in the univariate case.
+The implicit pairing of values has also changed the point of intersection of the lines, and the neatness of the quantiles conveys more certainty in our conclusions than is warranted by the actual data.
+Even if we tried to work around these problems by coming up with some abstract definition of a visual quantile we wouldn't be able to draw the output with a straight line, which is the only real requirement for `geom_abline`.
 
 ```{r}
 #| label: fig-circle-line
-#| layout-ncol: 3
-#| fig-cap: "Three plots that show three different distributions, represented as samples, to illustrate the problem with using quantiles. A univariate real number output is well-defined and shown in (a). A multivariate distribution quickly causes problems, as the sample in plot (b) has no intuitive ordering. Finally, even cases that have a well-defined ordering in the original variable input space can create non-uniform orderings in the visual space, as shown in plot (c), where the slope ranges from +infinity to -infinity. Taken together, it illustrates that quantiles have too many problems to be used as a distribution representation."
-#| fig-subcap: 
-#|   - "Uniform intercept"
-#|   - "Uniform intercept and slope"
-#|   - "Empirical slope"
-#| fig-height: 5
+#| fig-cap: "Four plots that illustrate the issues with using a quantile to represent our distribution variables. All visualisations depict a multivariate normal distribution with marginal distributions of N(0,1) and a covariance of -0.8 and are coloured using the same notion of distance that is used to construct the quantiles. The quantile and sample plot are very similar in the univariate case when distance is well defined. In the multivariate case, the distance is not well defined, and we can see the approaches diverge in the erratic colouring of the lines. We can also see the artificial ordering imposed by the quantiles have altered some important visual features, such as the intersection of the lines. Therefore, if we want to explore multivatiate random variables, unincombered by the limitations of assumptions, we must represent our distributions with a sample. "
+#| fig-height: 12
+#| fig-width: 14
 #| out-width: 100%
 
 # Random intercept
-ggplot() + 
-  geom_abline_sample(intercept = dist_uniform(-1, 1), slope = 1, 
-                     times=100, alpha=0.3) +
+
+# Generate multivariate data
+set.seed(112)
+dist <- dist_multivariate_normal(mu = list(c(0,0)), 
+                                 #sigma = list(matrix(c(1,0,0,1), ncol=2)))
+                                 sigma = list(matrix(c(1,-0.8,-0.8,1), ncol=2)))
+dimnames(dist) <- c("x", "y")
+
+a <- quantile(dist, p = seq(0, 1, length.out = 100),
+              type = "marginal") 
+qdf <- tibble(x = unlist(a)[1:100],
+              y = unlist(a)[101:200]) |>
+  rownames_to_column() |>
+  mutate(rowname = as.numeric(rowname)) 
+
+b <- generate(dist, times = 100)
+sdf <- tibble(x = unlist(b)[1:100],
+              y = unlist(b)[101:200]) |>
+  rownames_to_column() |>
+  mutate(rowname = as.numeric(rowname),
+         distance = sqrt(x^2 + y^2),
+         rawdist = x + y)
+
+
+q1 <- qdf |>
+  ggplot() + 
+  geom_abline(aes(intercept = x, slope = 1, colour = x), 
+              alpha=0.7, linewidth=1.5) +
+  scale_colour_continuous_sequential(palette = "Batlow") +
   scale_x_continuous_distribution(limits = c(-2,2)) +
-  scale_y_continuous_distribution(limits = c(-2,2))
+  scale_y_continuous_distribution(limits = c(-2,2)) +
+  ggtitle("Quantile: Random Intercept") +
+  theme(legend.position="none")
 
-# Random slope and intercept
-ggplot() + 
-  geom_abline_sample(intercept = dist_uniform(-1, 1), 
-                     slope = dist_uniform(-1, 1), 
-                     times=100, alpha=0.3) +
-  scale_x_continuous_distribution(limits = c(-1,1)) +
-  scale_y_continuous_distribution(limits = c(-1,1))
+q2 <- sdf |>
+  ggplot() + 
+  geom_abline(aes(intercept = x, slope = 1, colour = x), 
+              alpha=0.7, linewidth=1.5) +
+  scale_colour_continuous_sequential(palette = "Batlow") +
+  scale_x_continuous_distribution(limits = c(-2,2)) +
+  scale_y_continuous_distribution(limits = c(-2,2)) +
+  ggtitle("Sample: Random Intercept") +
+  theme(legend.position="none")
 
-sample_vals <- c(unlist(generate(log(dist_uniform(0, 1)), 1000)), 
-                 unlist(generate(exp(dist_uniform(-10, 10)), 1000)))
-ggplot() + 
-  geom_abline_sample(intercept = 0, slope = dist_sample(list(sample_vals)), 
-                     times=1000, alpha=0.1) +
-  scale_x_continuous_distribution(limits = c(-1,1)) +
-  scale_y_continuous_distribution(limits = c(-1,1))
+q3 <- qdf |>
+  ggplot() + 
+  geom_abline(aes(intercept = x, slope = y, colour = rowname), 
+              alpha=0.7, linewidth=1.5) +
+  scale_colour_continuous_sequential(palette = "Batlow") +
+  scale_x_continuous_distribution(limits = c(-2,2)) +
+  scale_y_continuous_distribution(limits = c(-2,2)) +
+  ggtitle("Quantile: Random Intercept and Sample") +
+  theme(legend.position="none")
 
+q4 <- sdf |>
+  ggplot() + 
+  geom_abline(aes(intercept = x, slope = y, colour = rawdist), 
+              alpha=0.7, linewidth=1.5) +
+  scale_colour_continuous_sequential(palette = "Batlow") +
+  scale_x_continuous_distribution(limits = c(-2,2)) +
+  scale_y_continuous_distribution(limits = c(-2,2)) +
+  ggtitle("Sample: Random Intercept and Sample") +
+  theme(legend.position="none")
+
+
+q1 + q2 + q3 + q4
 ```
  
 This means that the only representation of a distribution that is equally as flexible as a point prediction is a sample of outcomes.
@@ -1013,6 +1059,7 @@ A full list of the planned changes is available, along with the package source c
 The first author of this paper is supported in part by a scholarship from the the Australian Energy Market Operator.
 This research was supported by the Commonwealth through an Australian Government Research Training Program Scholarship [DOI: https://doi.org/10.82133/C42F-K220]. 
 The R packages were used for this work were: `tidyverse` [@tidyverse], `distributional` [@distributional], `ggdist` [@Kay2023], `ggdibbler` [@ggdibbler], `patchwork` [@patchwork], `khroma` [@khroma], `tidygraph` [@tidygraph], `khroma` [@khroma], `ggraph` [@ggraph], `ozmaps` [@ozmaps], `sf` [@sf], and `ggthemes` [@ggthemes].
+The first author would also like to thank Mitchell O'Hara-Wild, Cynthia Huang, and Ze-Yu Zhong for their comments and feedback that substantially improved the work.
 The GitHub repository for this paper can be found at https://github.com/harriet-mason/paper-ggdibbler which contains the files required to reproduce this article in full.
 
 

@@ -180,7 +180,7 @@
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\date{April 15, 2026}
+\date{April 16, 2026}
 \title{\bf A Mathematical Framework and Software Implementation for
 Uncertainty Visualisation}
 \author{
@@ -884,43 +884,55 @@ output a range that is equivalent to the input space.
 This leaves quantiles and samples as our remaining distribution
 statistics. It makes sense that these methods would be the most
 flexible, as a sample is just outcomes on \(M(\Omega)\), and quantiles
-are just ordered samples. The requirement for ordering is also a problem
-for the flexibility of our visualisations. The first problem is that
-quantiles provide an explicit ordering on \(\Omega\). While the data at
-this stage is technically on the real line \(M(\Omega)\), the quantiles
-will not have meaning if \(\Omega\) is unordered. Ignoring this
-limitation would stop us from visualising uncertain categorical data,
+are just ordered samples. However, the notion of ``ordering'' which is
+required for quantile representations produce two problems for a
+flexibile visualisation system. The first problem is that quantiles
+communicate an explicit ordering on \(\Omega\). While the data at this
+stage is technically on the real line \(M(\Omega)\), the quantiles will
+not have meaning if \(\Omega\) is unordered. When visualising Using
+quantiles to visualise uncertain categorical data will either result in
+meaningless graphics, or an inability to visualise the data at all. This
+limitation would prevent us from visualising uncertain categorical data,
 which is a common output of classification models. The second problem
-with quantiles is that they don't extend to multivariate data. Quantiles
-are well-defined for univariate cases, but multivariate spaces require
-several assumptions on the relative magnitude of our variables, which
-are unlikely to always be correct. The issues with the quantile approach
-are visualised in Figure~\ref{fig-circle-line}, which shows three
-different scenarios, visualised as a sample, that we might come across
-when passing a random matrix to the slope or intercept of a
-\texttt{geom\_abline}. Figure~\ref{fig-circle-line-1} shows a case where
-the only random variable is the intercept, the quantiles are
-well-defined on the x-axis, and we have no issues. In
-Figure~\ref{fig-circle-line-2} we add a second independent random
-variable in the slope, and our notion of ordering disappears. This
-visualisation isn't even uncommon, as a linear regression with a random
-intercept and slope a common topic even in introductory statistics
-courses. We don't even need multiple distributions for the
-visualisations to suggest that a quantile would produce questionable
-results. Figure~\ref{fig-circle-line-3} depicts an \texttt{abline} made
-using an empirical distribution where the sample has values ranging from
-\(-\infty\) to \(+\infty\). While the numeric values of the slope have
-an ordering on a standard metric space (i.e.~\(-\infty<x<\infty\)), that
-ordering becomes far less intuitive as the visualisation of lines create
-an implicit polar coordinate structure, where lines appear to wrap
-around the \((0,0)\) origin. Even if we tried to work around these
-problems by coming up with some abstract definition of a visual
-quantile, we wouldn't be able to draw the output with a straight line,
-which is the only real requirement for \texttt{geom\_abline}.
+with quantiles is that they don't have a natural extension to
+multivariate data. Quantiles are well-defined for univariate cases, but
+multivariate spaces require several assumptions on the relative
+magnitude of our variables, which are unlikely to always be correct.
+Figure~\ref{fig-circle-line} visualises the four scenarios that arise
+from passing a univariate or multivariate random variable, represented
+as a quantile or a sample, to the slope or intercept of a
+\texttt{geom\_abline}. This not an unreasonable scenario, as a linear
+regression with a random intercept and slope a common topic even in
+introductory statistics courses. We can see that in the univariate case,
+where the intercept of the line is am \(N(0,1)\) distribution the
+information conveyed by the sample and the quantile are very similar.
+This is because quantiles are well defined in the univariate case.
+However, for the multivariate case, adding a second random variable in
+the slope (such that we are now visualising a multivariate normal
+distribution with marginal distributions \(N(0,1)\), and a covariance of
+\(-0.8\)) throws our notion of ordering out the window. In this case,
+quantiles are not well defined, as any quantile, \(q\), will have an
+infinite number of (intercept, slope) pairs that could produce that
+probability, and are better conveyed by a function (hence why contour
+plots are typically used). As we cannot visualise the slope of a line as
+a function, a sensible alternative might be to use the marginal or
+equicoordinate quantiles \citep{Bornkamp2018}. We opted to use the
+marginal quantiles, which is also used to colour the lines in both
+representations, but the conclusions are the same if we use the
+equicoordinate approach instead. This allows us to see the danger of
+using quantiles as our distribution representation. The first issue is
+that the notion of ordering we have imposed on the quantiles does not
+translate in the multivariate case, which can be seen in the haphazard
+colouring of the lines in the sample, which was not a problem in the
+univariate case. The implicit pairing of values has also changed the
+point of intersection of the lines, and the neatness of the quantiles
+conveys more certainty in our conclusions than is warranted by the
+actual data. Even if we tried to work around these problems by coming up
+with some abstract definition of a visual quantile we wouldn't be able
+to draw the output with a straight line, which is the only real
+requirement for \texttt{geom\_abline}.
 
 \begin{figure}
-
-\begin{minipage}{0.33\linewidth}
 
 \centering{
 
@@ -928,44 +940,19 @@ which is the only real requirement for \texttt{geom\_abline}.
 
 }
 
-\subcaption{\label{fig-circle-line-1}Uniform intercept}
-
-\end{minipage}%
-%
-\begin{minipage}{0.33\linewidth}
-
-\centering{
-
-\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-circle-line-2.png}
-
-}
-
-\subcaption{\label{fig-circle-line-2}Uniform intercept and slope}
-
-\end{minipage}%
-%
-\begin{minipage}{0.33\linewidth}
-
-\centering{
-
-\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-circle-line-3.png}
-
-}
-
-\subcaption{\label{fig-circle-line-3}Empirical slope}
-
-\end{minipage}%
-
-\caption{\label{fig-circle-line}Three plots that show three different
-distributions, represented as samples, to illustrate the problem with
-using quantiles. A univariate real number output is well-defined and
-shown in (a). A multivariate distribution quickly causes problems, as
-the sample in plot (b) has no intuitive ordering. Finally, even cases
-that have a well-defined ordering in the original variable input space
-can create non-uniform orderings in the visual space, as shown in plot
-(c), where the slope ranges from +infinity to -infinity. Taken together,
-it illustrates that quantiles have too many problems to be used as a
-distribution representation.}
+\caption{\label{fig-circle-line}Four plots that illustrate the issues
+with using a quantile to represent our distribution variables. All
+visualisations depict a multivariate normal distribution with marginal
+distributions of N(0,1) and a covariance of -0.8 and are coloured using
+the same notion of distance that is used to construct the quantiles. The
+quantile and sample plot are very similar in the univariate case when
+distance is well defined. In the multivariate case, the distance is not
+well defined, and we can see the approaches diverge in the erratic
+colouring of the lines. We can also see the artificial ordering imposed
+by the quantiles have altered some important visual features, such as
+the intersection of the lines. Therefore, if we want to explore
+multivatiate random variables, unincombered by the limitations of
+assumptions, we must represent our distributions with a sample.}
 
 \end{figure}%
 
@@ -1691,9 +1678,12 @@ work were: \texttt{tidyverse} \citep{tidyverse}, \texttt{distributional}
 \citep{patchwork}, \texttt{khroma} \citep{khroma}, \texttt{tidygraph}
 \citep{tidygraph}, \texttt{khroma} \citep{khroma}, \texttt{ggraph}
 \citep{ggraph}, \texttt{ozmaps} \citep{ozmaps}, \texttt{sf} \citep{sf},
-and \texttt{ggthemes} \citep{ggthemes}. The GitHub repository for this
-paper can be found at https://github.com/harriet-mason/paper-ggdibbler
-which contains the files required to reproduce this article in full.
+and \texttt{ggthemes} \citep{ggthemes}. The first author would also like
+to thank Mitchell O'Hara-Wild, Cynthia Huang, and Ze-Yu Zhong for their
+comments and feedback that substantially improved the work. The GitHub
+repository for this paper can be found at
+https://github.com/harriet-mason/paper-ggdibbler which contains the
+files required to reproduce this article in full.
 
 
 \renewcommand\refname{Bibliography}
