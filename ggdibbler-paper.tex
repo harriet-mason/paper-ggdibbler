@@ -1,27 +1,25 @@
 % Options for packages loaded elsewhere
-% Options for packages loaded elsewhere
 \PassOptionsToPackage{unicode}{hyperref}
 \PassOptionsToPackage{hyphens}{url}
 \PassOptionsToPackage{dvipsnames,svgnames,x11names}{xcolor}
 %
 \documentclass[
   12pt]{article}
-\usepackage{xcolor}
+
 \usepackage{amsmath,amssymb}
-\setcounter{secnumdepth}{5}
 \usepackage{iftex}
 \ifPDFTeX
   \usepackage[T1]{fontenc}
   \usepackage[utf8]{inputenc}
   \usepackage{textcomp} % provide euro and other symbols
 \else % if luatex or xetex
-  \usepackage{unicode-math} % this also loads fontspec
+  \usepackage{unicode-math}
   \defaultfontfeatures{Scale=MatchLowercase}
   \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
 \fi
 \usepackage{lmodern}
-\ifPDFTeX\else
-  % xetex/luatex font selection
+\ifPDFTeX\else  
+    % xetex/luatex font selection
 \fi
 % Use upquote if available, for straight quotes in verbatim environments
 \IfFileExists{upquote.sty}{\usepackage{upquote}}{}
@@ -39,6 +37,9 @@
 }{% if KOMA class
   \KOMAoptions{parskip=half}}
 \makeatother
+\usepackage{xcolor}
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\setcounter{secnumdepth}{5}
 % Make \paragraph and \subparagraph free-standing
 \makeatletter
 \ifx\paragraph\undefined\else
@@ -64,8 +65,8 @@
 \makeatother
 
 
-\usepackage{longtable,booktabs,array}
-\newcounter{none} % for unnumbered tables
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}\usepackage{longtable,booktabs,array}
 \usepackage{calc} % for calculating minipage widths
 % Correct order of tables after \paragraph or \subparagraph
 \usepackage{etoolbox}
@@ -77,35 +78,17 @@
 \makesavenoteenv{longtable}
 \usepackage{graphicx}
 \makeatletter
-\newsavebox\pandoc@box
-\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
-  \sbox\pandoc@box{#1}%
-  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
-  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
-  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
-  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
-  \else\usebox{\pandoc@box}%
-  \fi%
-}
+\def\maxwidth{\ifdim\Gin@nat@width>\linewidth\linewidth\else\Gin@nat@width\fi}
+\def\maxheight{\ifdim\Gin@nat@height>\textheight\textheight\else\Gin@nat@height\fi}
+\makeatother
+% Scale images if necessary, so that they will not overflow the page
+% margins by default, and it is still possible to overwrite the defaults
+% using explicit options in \includegraphics[width, height, ...]{}
+\setkeys{Gin}{width=\maxwidth,height=\maxheight,keepaspectratio}
 % Set default figure placement to htbp
+\makeatletter
 \def\fps@figure{htbp}
 \makeatother
-
-
-
-
-
-\setlength{\emergencystretch}{3em} % prevent overfull lines
-
-\providecommand{\tightlist}{%
-  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
-
-
-
- 
-\usepackage[]{natbib}
-\bibliographystyle{agsm}
-
 
 \addtolength{\oddsidemargin}{-.5in}%
 \addtolength{\evensidemargin}{-1in}%
@@ -148,11 +131,11 @@
 \newcommand*\listoflistings{\listof{codelisting}{List of Listings}}
 \usepackage{amsthm}
 \theoremstyle{plain}
-\newtheorem{proposition}{Proposition}[section]
-\theoremstyle{plain}
 \newtheorem{theorem}{Theorem}[section]
 \theoremstyle{definition}
 \newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{proposition}{Proposition}[section]
 \theoremstyle{remark}
 \AtBeginDocument{\renewcommand*{\proofname}{Proof}}
 \newtheorem*{remark}{Remark}
@@ -166,11 +149,18 @@
 \@ifpackageloaded{caption}{}{\usepackage{caption}}
 \@ifpackageloaded{subcaption}{}{\usepackage{subcaption}}
 \makeatother
+
+\ifLuaTeX
+  \usepackage{selnolig}  % disable illegal ligatures
+\fi
+\usepackage[]{natbib}
+\bibliographystyle{agsm}
 \usepackage{bookmark}
+
 \IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
-\urlstyle{same}
+\urlstyle{same} % disable monospaced font for URLs
 \hypersetup{
-  pdftitle={A Grammar of Random Graphics},
+  pdftitle={A Mathematical Framework and Software Implementation for Uncertainty Visualisation},
   pdfauthor={Harriet Mason; Dianne Cook; Sarah Goodwin; Susan VanderPlas},
   colorlinks=true,
   linkcolor={blue},
@@ -191,7 +181,8 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \date{April 15, 2026}
-\title{\bf A Grammar of Random Graphics}
+\title{\bf A Mathematical Framework and Software Implementation for
+Uncertainty Visualisation}
 \author{
 Harriet Mason\\
 Department of Econometrics and Business Statistics, Monash University\\
@@ -335,11 +326,11 @@ that comes with having distributional inputs.
 
 \begin{figure}
 
-\begin{minipage}[t]{0.33\linewidth}
+\begin{minipage}{0.33\linewidth}
 
 \centering{
 
-\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-dist-example-1.png}
+\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-dist-example-1.png}
 
 }
 
@@ -347,11 +338,11 @@ that comes with having distributional inputs.
 
 \end{minipage}%
 %
-\begin{minipage}[t]{0.33\linewidth}
+\begin{minipage}{0.33\linewidth}
 
 \centering{
 
-\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-dist-example-2.png}
+\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-dist-example-2.png}
 
 }
 
@@ -359,11 +350,11 @@ that comes with having distributional inputs.
 
 \end{minipage}%
 %
-\begin{minipage}[t]{0.33\linewidth}
+\begin{minipage}{0.33\linewidth}
 
 \centering{
 
-\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-dist-example-3.png}
+\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-dist-example-3.png}
 
 }
 
@@ -491,7 +482,7 @@ V = A \circ O \circ G \circ S \circ M
 
 \centering{
 
-\pandocbounded{\includegraphics[keepaspectratio]{drawings/grammar3.jpeg}}
+\includegraphics{drawings/grammar3.jpeg}
 
 }
 
@@ -727,7 +718,7 @@ probability measure \(P_{M(X)}(A) = P(M^{-1}(A))\).
 
 \centering{
 
-\includegraphics[width=0.8\linewidth,height=\textheight,keepaspectratio]{drawings/scale.jpeg}
+\includegraphics[width=0.8\textwidth,height=\textheight]{drawings/scale.jpeg}
 
 }
 
@@ -832,79 +823,31 @@ uncertainty information to be ignored \citep{uncertchap2022}. The whole
 point of signal suppression is that it hides a signal that is
 statistically invalid. Allowing you to include the point estimates,
 because the visualisation is too noisy, defeats the entire purpose of
-the approach. Therefore, whichever representation we choose, it needs to
-convey a complete view of this distribution, a point estimate cannot do
-that. Figure~\ref{fig-meanprob} shows how \texttt{ggdibbler} handles
-increasing variance in a contour plot. If you zoom in on the plots, you
-can see that the graininess corresponds to small contours. If we think
-of the plot as showing the height of waves in the ocean, and the
-uncertainty as the ``choppiness'' of the plot, as the ``choppiness''
-increases, it will eventually be registered as individual waves, which
-creates the small bubbles we see in the plot. As the variance increases,
-these grains dominate the plot, making the visualisation harder to read.
+the approach. This property should also ensure the convergence to
+another distribution, as covered by Theorem~\ref{thm-cmt}. If we are
+only concerned about convergence to constant values, we do not need to
+include uncertainty at all. Therefore, whichever representation we
+choose, it needs to convey a complete view of this distribution, a point
+estimate cannot do that. Figure~\ref{fig-meanprob} shows how
+\texttt{ggdibbler} handles increasing variance in a contour plot, as the
+``graininess'' of the plot increases with the uncertainty. As the
+variance increases, these grains dominate the plot, making the
+visualisation harder to read.
 
 \begin{figure}
 
-\begin{minipage}[t]{0.25\linewidth}
-
 \centering{
 
-\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-meanprob-1.png}
+\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-meanprob-1.png}
 
 }
 
-\subcaption{\label{fig-meanprob-1}Expected value visualisation}
-
-\end{minipage}%
-%
-\begin{minipage}[t]{0.25\linewidth}
-
-\centering{
-
-\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-meanprob-2.png}
-
-}
-
-\subcaption{\label{fig-meanprob-2}Low variance}
-
-\end{minipage}%
-%
-\begin{minipage}[t]{0.25\linewidth}
-
-\centering{
-
-\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-meanprob-3.png}
-
-}
-
-\subcaption{\label{fig-meanprob-3}Moderate variance}
-
-\end{minipage}%
-%
-\begin{minipage}[t]{0.25\linewidth}
-
-\centering{
-
-\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-meanprob-4.png}
-
-}
-
-\subcaption{\label{fig-meanprob-4}High variance}
-
-\end{minipage}%
-
-\caption{\label{fig-meanprob}A set of six contour plots that illustrate
+\caption{\label{fig-meanprob}A set of six raster plots that illustrate
 the problem with selecting a single valued representaion of the
 distribution, such as the mean. We can see that as the variance in the
-estimates increases, the visualisation of the mean stays unchanged,
-while the visualisation of the sample becomes harder to read and conveys
-more uncertainty. While you might expect an `uncertain' contour plot to
-just produce wavy lines, we actually get small `bubbles' in our contour
-plot. We can think of uncertainty creating `white peaks' in our data,
-that get bigger as our data becomes more uncertain. Eventually, if the
-uncertainty is high enough, individual contour lines will start cutting
-through the `choppy' data, creating these small contour bubbles we see
-in the chart.}
+estimates increases, the visualisation of the sample becomes harder to
+read and conveys more uncertainty, but the visualisation of the mean
+will remain unchanged.}
 
 \end{figure}%
 
@@ -977,11 +920,11 @@ which is the only real requirement for \texttt{geom\_abline}.
 
 \begin{figure}
 
-\begin{minipage}[t]{0.33\linewidth}
+\begin{minipage}{0.33\linewidth}
 
 \centering{
 
-\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-circle-line-1.png}
+\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-circle-line-1.png}
 
 }
 
@@ -989,11 +932,11 @@ which is the only real requirement for \texttt{geom\_abline}.
 
 \end{minipage}%
 %
-\begin{minipage}[t]{0.33\linewidth}
+\begin{minipage}{0.33\linewidth}
 
 \centering{
 
-\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-circle-line-2.png}
+\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-circle-line-2.png}
 
 }
 
@@ -1001,11 +944,11 @@ which is the only real requirement for \texttt{geom\_abline}.
 
 \end{minipage}%
 %
-\begin{minipage}[t]{0.33\linewidth}
+\begin{minipage}{0.33\linewidth}
 
 \centering{
 
-\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-circle-line-3.png}
+\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-circle-line-3.png}
 
 }
 
@@ -1041,11 +984,11 @@ shrinks to zero, and our estimated standard errors are wrong.
 
 \begin{figure}
 
-\begin{minipage}[t]{0.50\linewidth}
+\begin{minipage}{0.50\linewidth}
 
 \centering{
 
-\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-grouping-need-1.png}
+\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-grouping-need-1.png}
 
 }
 
@@ -1053,11 +996,11 @@ shrinks to zero, and our estimated standard errors are wrong.
 
 \end{minipage}%
 %
-\begin{minipage}[t]{0.50\linewidth}
+\begin{minipage}{0.50\linewidth}
 
 \centering{
 
-\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-grouping-need-2.png}
+\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-grouping-need-2.png}
 
 }
 
@@ -1134,11 +1077,11 @@ uniform distributions).
 
 \begin{figure}
 
-\begin{minipage}[t]{0.33\linewidth}
+\begin{minipage}{0.33\linewidth}
 
 \centering{
 
-\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-correct-times-1.png}
+\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-correct-times-1.png}
 
 }
 
@@ -1146,11 +1089,11 @@ uniform distributions).
 
 \end{minipage}%
 %
-\begin{minipage}[t]{0.33\linewidth}
+\begin{minipage}{0.33\linewidth}
 
 \centering{
 
-\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-correct-times-2.png}
+\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-correct-times-2.png}
 
 }
 
@@ -1158,11 +1101,11 @@ uniform distributions).
 
 \end{minipage}%
 %
-\begin{minipage}[t]{0.33\linewidth}
+\begin{minipage}{0.33\linewidth}
 
 \centering{
 
-\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-correct-times-3.png}
+\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-correct-times-3.png}
 
 }
 
@@ -1271,7 +1214,7 @@ and interactivity in statistical graphics.
 
 \centering{
 
-\includegraphics[width=0.8\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-positions-1.png}
+\includegraphics[width=0.8\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-positions-1.png}
 
 }
 
@@ -1329,7 +1272,7 @@ well beyond the scope of this paper.
 
 \centering{
 
-\includegraphics[width=0.8\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-rightposition-1.png}
+\includegraphics[width=0.8\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-rightposition-1.png}
 
 }
 
@@ -1392,7 +1335,7 @@ for every single individual case.
 
 \centering{
 
-\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-illustration-1.png}
+\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-illustration-1.png}
 
 }
 
@@ -1584,7 +1527,7 @@ specific source of uncertainty.
 
 \centering{
 
-\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-fuzzy-blur-1.png}
+\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-fuzzy-blur-1.png}
 
 }
 
@@ -1754,7 +1697,7 @@ which contains the files required to reproduce this article in full.
 
 
 \renewcommand\refname{Bibliography}
-\bibliography{paper.bib}
+  \bibliography{paper.bib}
 
 
 

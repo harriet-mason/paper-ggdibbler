@@ -388,6 +388,8 @@ As the variance increases, these grains dominate the plot, making the visualisat
 ```{r}
 #| label: fig-meanprob
 #| fig-cap: "A set of six raster plots that illustrate the problem with selecting a single valued representaion of the distribution, such as the mean. We can see that as the variance in the estimates increases, the visualisation of the sample becomes harder to read and conveys more uncertainty, but the visualisation of the mean will remain unchanged."
+#| fig-height: 6
+#| fig-width: 14
 #| out-width: 100%
 library(colorspace)
 p0 <- ggplot(uncertain_faithfuld, aes(x = waiting, 
