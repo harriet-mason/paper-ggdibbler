@@ -1,25 +1,27 @@
 % Options for packages loaded elsewhere
+% Options for packages loaded elsewhere
 \PassOptionsToPackage{unicode}{hyperref}
 \PassOptionsToPackage{hyphens}{url}
 \PassOptionsToPackage{dvipsnames,svgnames,x11names}{xcolor}
 %
 \documentclass[
   12pt]{article}
-
+\usepackage{xcolor}
 \usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{5}
 \usepackage{iftex}
 \ifPDFTeX
   \usepackage[T1]{fontenc}
   \usepackage[utf8]{inputenc}
   \usepackage{textcomp} % provide euro and other symbols
 \else % if luatex or xetex
-  \usepackage{unicode-math}
+  \usepackage{unicode-math} % this also loads fontspec
   \defaultfontfeatures{Scale=MatchLowercase}
   \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
 \fi
 \usepackage{lmodern}
-\ifPDFTeX\else  
-    % xetex/luatex font selection
+\ifPDFTeX\else
+  % xetex/luatex font selection
 \fi
 % Use upquote if available, for straight quotes in verbatim environments
 \IfFileExists{upquote.sty}{\usepackage{upquote}}{}
@@ -37,9 +39,6 @@
 }{% if KOMA class
   \KOMAoptions{parskip=half}}
 \makeatother
-\usepackage{xcolor}
-\setlength{\emergencystretch}{3em} % prevent overfull lines
-\setcounter{secnumdepth}{5}
 % Make \paragraph and \subparagraph free-standing
 \makeatletter
 \ifx\paragraph\undefined\else
@@ -65,8 +64,8 @@
 \makeatother
 
 
-\providecommand{\tightlist}{%
-  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}\usepackage{longtable,booktabs,array}
+\usepackage{longtable,booktabs,array}
+\newcounter{none} % for unnumbered tables
 \usepackage{calc} % for calculating minipage widths
 % Correct order of tables after \paragraph or \subparagraph
 \usepackage{etoolbox}
@@ -78,17 +77,35 @@
 \makesavenoteenv{longtable}
 \usepackage{graphicx}
 \makeatletter
-\def\maxwidth{\ifdim\Gin@nat@width>\linewidth\linewidth\else\Gin@nat@width\fi}
-\def\maxheight{\ifdim\Gin@nat@height>\textheight\textheight\else\Gin@nat@height\fi}
-\makeatother
-% Scale images if necessary, so that they will not overflow the page
-% margins by default, and it is still possible to overwrite the defaults
-% using explicit options in \includegraphics[width, height, ...]{}
-\setkeys{Gin}{width=\maxwidth,height=\maxheight,keepaspectratio}
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
 % Set default figure placement to htbp
-\makeatletter
 \def\fps@figure{htbp}
 \makeatother
+
+
+
+
+
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+
+
+ 
+\usepackage[]{natbib}
+\bibliographystyle{agsm}
+
 
 \addtolength{\oddsidemargin}{-.5in}%
 \addtolength{\evensidemargin}{-1in}%
@@ -130,12 +147,12 @@
 \floatname{codelisting}{Listing}
 \newcommand*\listoflistings{\listof{codelisting}{List of Listings}}
 \usepackage{amsthm}
+\theoremstyle{plain}
+\newtheorem{proposition}{Proposition}[section]
 \theoremstyle{definition}
 \newtheorem{definition}{Definition}[section]
 \theoremstyle{plain}
 \newtheorem{theorem}{Theorem}[section]
-\theoremstyle{plain}
-\newtheorem{proposition}{Proposition}[section]
 \theoremstyle{remark}
 \AtBeginDocument{\renewcommand*{\proofname}{Proof}}
 \newtheorem*{remark}{Remark}
@@ -149,16 +166,9 @@
 \@ifpackageloaded{caption}{}{\usepackage{caption}}
 \@ifpackageloaded{subcaption}{}{\usepackage{subcaption}}
 \makeatother
-
-\ifLuaTeX
-  \usepackage{selnolig}  % disable illegal ligatures
-\fi
-\usepackage[]{natbib}
-\bibliographystyle{agsm}
 \usepackage{bookmark}
-
 \IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
-\urlstyle{same} % disable monospaced font for URLs
+\urlstyle{same}
 \hypersetup{
   pdftitle={A Grammar of Random Graphics},
   pdfauthor={Harriet Mason; Dianne Cook; Sarah Goodwin; Susan VanderPlas},
@@ -180,7 +190,7 @@
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\date{April 14, 2026}
+\date{April 15, 2026}
 \title{\bf A Grammar of Random Graphics}
 \author{
 Harriet Mason\\
@@ -325,11 +335,11 @@ that comes with having distributional inputs.
 
 \begin{figure}
 
-\begin{minipage}{0.33\linewidth}
+\begin{minipage}[t]{0.33\linewidth}
 
 \centering{
 
-\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-dist-example-1.png}
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-dist-example-1.png}
 
 }
 
@@ -337,11 +347,11 @@ that comes with having distributional inputs.
 
 \end{minipage}%
 %
-\begin{minipage}{0.33\linewidth}
+\begin{minipage}[t]{0.33\linewidth}
 
 \centering{
 
-\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-dist-example-2.png}
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-dist-example-2.png}
 
 }
 
@@ -349,11 +359,11 @@ that comes with having distributional inputs.
 
 \end{minipage}%
 %
-\begin{minipage}{0.33\linewidth}
+\begin{minipage}[t]{0.33\linewidth}
 
 \centering{
 
-\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-dist-example-3.png}
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-dist-example-3.png}
 
 }
 
@@ -481,7 +491,7 @@ V = A \circ O \circ G \circ S \circ M
 
 \centering{
 
-\includegraphics{drawings/grammar3.jpeg}
+\pandocbounded{\includegraphics[keepaspectratio]{drawings/grammar3.jpeg}}
 
 }
 
@@ -571,48 +581,50 @@ inverse of our aesthetic function, such that the ordered pair (\(\Psi\),
 \(d \circ A^{-1}\)).
 
 Ideally, as visualisations are designed to be viewed by humans, we would
-have set our distance on \(\Psi\) to be human ability to visually
-differentiate two plots.\\
-This is similar to the notion of distance that is leveraged by the
-line-up protocol \citep{Buja2009}. In the line-up protocol, viewers are
-shown \(M-1\) null plots, \(V(X_{N_i})\), where \(X_{N_i}\) for
-\(i=1, ..., M-1\) are independent draws generated from some null
-distribution, and a visual test statistics, \(V(X_T)\) where \(X_T\) is
-our actual data. If the test statistic, \(V(X_T)\), is significant
-visually different from \(V(X_{N_i}) \forall i\) then viewers will be
-able to pick it out of the line-up, and we would reject our null
-hypothesis that \(X_T\) was generated from the same distribution as
-\(X_{N_i}\). This test actually measures Mahalanobis distance on
-\(\Psi\), as Mahalanobis distance is a multivariate generalisation of a
-Z score, and the line-up protocol is the visual equivalent of a
-hypothesis test. Given that human perception is the natural metric for
-statistical graphics, it is not a metric space. This is because it
-violates triangular inequality due to the existence of ``just noticeable
-differences'' (JND) \citep{Luce1958}. We can show that human perception
-is not a metric space with a quick proof.
+have set our distance on \(\Psi\) to be the human ability to visually
+differentiate two plots. This is similar to the notion of distance that
+is leveraged by the line-up protocol \citep{Buja2009}. In the line-up
+protocol, viewers are shown \(M-1\) null plots, \(V(X_{N_i})\), where
+\(X_{N_i}\) for \(i=1, ..., M-1\) are independent draws generated from
+some null distribution, and a visual test statistics, \(V(X_T)\) where
+\(X_T\) is our actual data. If the test statistic, \(V(X_T)\), is
+significant visually different from \(V(X_{N_i}) \forall i\) then
+viewers will be able to pick it out of the line-up, and we would reject
+our null hypothesis that \(X_T\) was generated from the same
+distribution as \(X_{N_i}\). This test actually measures Mahalanobis
+distance on \(\Psi\), as Mahalanobis distance is a multivariate
+generalisation of a Z score, and the line-up protocol is the visual
+equivalent of a hypothesis test. Given that human perception is the
+natural metric for statistical graphics, it is not a metric space. This
+is because it violates triangular inequality due to the existence of
+``just noticeable differences'' (JND) \citep{Luce1958}. We can show that
+human perception is not a metric space with a quick proof.
 
 \begin{proposition}[]\protect\hypertarget{prp-metric}{}\label{prp-metric}
 
 Let \(h: \Psi \xrightarrow{} \mathbb{R}\) be a piecewise distance
 function that measures the human perception of statistical graphics,
-where \[
+defined as: \[
 h(x, y) = \begin{cases} 
-      g(x,y) & g(x,y) > \epsilon \\
+      g(x,y) & g(x,y) \geq \epsilon \\
       0 &  g(x,y) < \epsilon
    \end{cases}
-\] where \(\epsilon\) is the JND of our human observer, and
-\(g(x,y) = d(A^{-1}(x), A^{-1}(y))\) is our current distance metric
-defined on our space of rendered graphics; \(h\) is not a metric.
+\] where \(\epsilon\) is the JND of our human observer (with
+\(\epsilon>0\)), and \(g(x,y) = d(A^{-1}(x), A^{-1}(y))\) is the
+Euclidean distance in the rendered graphics; \(h\) is not a metric.
 
 \end{proposition}
 
 \begin{proof}
-Let \(a,b,c \in \Psi\) be three different visualisations, where
-\(g(a,b) = \frac {1}{2} \epsilon\), \(g(b, c) = \frac {1}{2} \epsilon\),
-and \(g(a, c) = \frac {1}{2} \epsilon\). If we assume \(h\) is a metric
+Let \(a,b,c \in \Psi\) be three different visualisations, where \(a\)
+and \(c\) are plots in the metric space, and \(b\) is exactly halfway
+between them, such that \(g(a, c) =  \epsilon\),
+\(g(a,b) = \frac {1}{2} \epsilon\), and
+\(g(b, c) = \frac {1}{2} \epsilon\). Therefore, \(h(a, c) =  \epsilon\),
+\(h(a,b) = 0\), and \(h(b, c) = 0\). If we assume \(h\) is a metric
 space, then the triangular inequality will hold, and we can state
-\[h(a, c) \geq h(a,b) + h(b, c)\] which implies \[0 \geq \epsilon\]
-Therefore, by contradition \(h\) is not a metric.
+\[h(a, c) \leq h(a,b) + h(b, c)\] which implies \[0 \leq \epsilon\]
+Therefore, by contradiction \(h\) is not a metric.
 \end{proof}
 
 As long as our graphics system does not let \(A\) map to increments
@@ -688,31 +700,26 @@ property that the plots always obey Theorem~\ref{thm-cmt}.
 
 Scales map our data to a set of real number outcomes, they determine how
 we perceive the size, shape and location of our data, and give our data
-meaning \citep{Leland2005}. This is why a key component of our metric
-space construction assumes the scale One of the assumptions of our
-metric space construction was that the scale used in our deterministic
-visual function, \(M\), w
-
-The scales in Definition~\ref{def-vfunc} are defined on deterministic
-data, we need to redefine it for our generalised visual function. For
-our random matrix input, we assume the Even if our data is a
-distribution object, it still needs to be scaled to pass through the
-rest of the visualisation function. Scaling a distribution is not as
-straightforward as scaling a random variable, but the \(M\) function can
-be adjusted with relative ease. This adjusted scale is defined in
-Definition~\ref{def-scale}.
+meaning \citep{Leland2005}. This sentiment is echoed in the construction
+of our visual statistics, as the scale, \(M\) is used to define the
+distance metric for our metric space. To use the same scale, \(M\) that
+was defined for our deterministic matrix \(X\) on our random matrix
+\(\textbf{X}\), we will need to perform a ``change of variable''.
+\citet{Kay2023} would refer to this as a ``scale aware'' requirement for
+uncertainty visualisation systems. This means we are not changing the
+function \(M\) itself, but we are just expanding the definition to allow
+for random matrix input. This formalisation of this scale is summarised
+in Definition~\ref{def-scale}, and Figure~\ref{fig-scale},
 
 \begin{definition}[Generalised
 scale]\protect\hypertarget{def-scale}{}\label{def-scale}
 
 Let \(\Omega\) be a sample space and \(M\): \(\Omega\xrightarrow{} R\)
 be a scale function that maps our data from \(\Omega\) to \(R\). Let
-\(\textbf{X}\) be a distribution on the probability space
-\((\Omega, \mathcal{F}, Pr)\). We define \(M^*\) such that
-\(M^*(\textbf{X})\) is a distribution on the probability space
-\((M(\Omega), \mathcal{F}^*, Pr^*)\) where
-\(\forall f \in \mathcal{F}\), \(M(f) \in\mathcal{F}^*\) and
-\(Pr^*(M(f)) = Pr(f) \forall f \in \mathcal{F}\).
+\(\textbf{X}\) be a random matrix on the probability space
+\((\Omega, \mathcal{F}, P)\). Then the scale function \(M\), applied to
+\(\textbf{X}\) will give us \(M(\textbf{X})\) with the induced
+probability measure \(P_{M(X)}(A) = P(M^{-1}(A))\).
 
 \end{definition}
 
@@ -720,7 +727,7 @@ be a scale function that maps our data from \(\Omega\) to \(R\). Let
 
 \centering{
 
-\includegraphics[width=0.8\textwidth,height=\textheight]{drawings/scale.jpeg}
+\includegraphics[width=0.8\linewidth,height=\textheight,keepaspectratio]{drawings/scale.jpeg}
 
 }
 
@@ -732,45 +739,55 @@ distribution's domain}
 
 \end{figure}%
 
-This basically means that when we pass our distribution through \(M^*\),
-we scale the \emph{domain} of the distribution, but everything else will
-stay the same. We have included an illustration of the process in
-Figure~\ref{fig-scale} to make the function easier to understand. The
-illustration in Figure~\ref{fig-scale} shows that our distribution also
-changes names (i.e.~we scale a binary categorical random variable to
-\{0,1\} to create a Bernoulli distribution), but this name change does
-not represent any broader change to the distribution
+The illustration in Figure~\ref{fig-scale} shows that our distribution
+also changes names (i.e.~we scale a binary categorical random variable
+to \{0,1\} to create a Bernoulli distribution), but this is simply a
+function of the scaling, and does not represent any meaningful change in
+the shape of the distributions.
 
 \subsection{\texorpdfstring{The adjustment to
 \texttt{statistics}}{The adjustment to statistics}}\label{the-adjustment-to-statistics}
 
-The deterministic statistic function \(S\) is only well defined for
-deterministic inputs. We have just written a scale that is still
-spitting out random variables, and we need to transform these random
-variables into data to pass it through the rest of the \(V\). The
-adjusted statistic function that accepts random variables is shown in
+Statistics provide a summary of our data. Several graphics, such as box
+plots, or bar charts are inherently linked to a statistic (the five
+number summary and summation respectively). This is the current role of
+our statistic function, \(S\), which is only well defined for
+deterministic inputs. Unlike deterministic variables, random variables
+are more abstract, and cannot be expressed as a single concrete value.
+Therefore, there is a second statistic that needs to be computed, which
+is the statistic that represents the distribution. The distributional
+statistic must be calculated at this stage, as the geometry assumes we
+are working with concrete values that can be mapped to a position in
+Euclidean space. Therefore, in uncertainty visualisation, there are two
+statistics that must be defined: the statistic that represents the
+distribution, and the statistic that summarises the data. The
+generalised statistic function that accepts random variables is shown in
 Definition~\ref{def-stat}.
 
 \begin{definition}[Generalised
 statistic]\protect\hypertarget{def-stat}{}\label{def-stat}
 
-Let \(\textbf{X}_{n,m}\) be a random matrix on the probability space
-\((R, \mathcal{F}^*, Pr^*)\). Let \(S\): \(R\xrightarrow{} R\) is a
-function that transforms the deterministic \(X_{n_1,m_1}\) matrix into
-the \(X_{n_2,m_2}\) statistical summary Let
-\(S_{sample}: (R, \mathcal{F}^*, Pr^*)\xrightarrow{} R\) be a function
-that transforms the random matrix \(\textbf{X}_{n_1,m_1}\) into the
+Let \(\textbf{X}_{n_1,m_1}\) be a random matrix on the probability space
+\((R, \mathcal{F}, P)\). Let
+\(S_{sample}: (R, \mathcal{F}, P)\xrightarrow{} R\) be a function that
+transforms the random matrix \(\textbf{X}_{n_1,m_1}\) into the
 deterministic \(X_{n_1,m_1, t}\) array, where \(t\) is the number of
-samples drawn from \(\textbf{X}_{n_1,m_1}\). We define
-\(S^*: (R, \mathcal{F}^*, Pr^*)\xrightarrow{} R\) to be the composite
+samples drawn from \(\textbf{X}_{n_1,m_1}\). Let \(S\):
+\(R\xrightarrow{} R\) is a function that transforms the deterministic
+matrix, \(X_{n_1,m_1, t}\) into a statistical summary,
+\(X_{n_2,m_2, t}\). Note that \(S\) covers all statistics that can be
+implemented in the deterministic grammar of graphics. We define
+\(S^*: (R, \mathcal{F}, P)\xrightarrow{} R\) to be the composite
 function \(S = S_{sample} \circ S^*\) that transforms the random matrix
-\(\textbf{X}_{n_1,m_1}\) into the deterministic \(X_{n_2,m_2, t}\)
-statistical summary.
+\(\textbf{X}_{n_1,m_1}\) into the deterministic matrix,
+\(X_{n_2,m_2, t}\).
 
 \end{definition}
 
-We will spend the rest of this section detailing why we must use this
-specific definition.
+The definition presented in Definition~\ref{def-stat} may leave you with
+some questions, specifically, why we have limited the distribution
+representation to a sample of outcomes. This is the question we will
+spend the rest of this section answering.
 
 \subsubsection{Representing a
 distribution}\label{representing-a-distribution}
@@ -819,17 +836,20 @@ the approach. Therefore, whichever representation we choose, it needs to
 convey a complete view of this distribution, a point estimate cannot do
 that. Figure~\ref{fig-meanprob} shows how \texttt{ggdibbler} handles
 increasing variance in a contour plot. If you zoom in on the plots, you
-can see that the graininess corresponds to small contours. As the
-variance increases, these dominate the plot, making the point estimate
-more difficult to read.
+can see that the graininess corresponds to small contours. If we think
+of the plot as showing the height of waves in the ocean, and the
+uncertainty as the ``choppiness'' of the plot, as the ``choppiness''
+increases, it will eventually be registered as individual waves, which
+creates the small bubbles we see in the plot. As the variance increases,
+these grains dominate the plot, making the visualisation harder to read.
 
 \begin{figure}
 
-\begin{minipage}{0.25\linewidth}
+\begin{minipage}[t]{0.25\linewidth}
 
 \centering{
 
-\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-meanprob-1.png}
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-meanprob-1.png}
 
 }
 
@@ -837,11 +857,11 @@ more difficult to read.
 
 \end{minipage}%
 %
-\begin{minipage}{0.25\linewidth}
+\begin{minipage}[t]{0.25\linewidth}
 
 \centering{
 
-\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-meanprob-2.png}
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-meanprob-2.png}
 
 }
 
@@ -849,11 +869,11 @@ more difficult to read.
 
 \end{minipage}%
 %
-\begin{minipage}{0.25\linewidth}
+\begin{minipage}[t]{0.25\linewidth}
 
 \centering{
 
-\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-meanprob-3.png}
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-meanprob-3.png}
 
 }
 
@@ -861,11 +881,11 @@ more difficult to read.
 
 \end{minipage}%
 %
-\begin{minipage}{0.25\linewidth}
+\begin{minipage}[t]{0.25\linewidth}
 
 \centering{
 
-\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-meanprob-4.png}
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-meanprob-4.png}
 
 }
 
@@ -873,12 +893,18 @@ more difficult to read.
 
 \end{minipage}%
 
-\caption{\label{fig-meanprob}A set of six plots that illustrate the
-problem with selecting a single valued representaion of the
+\caption{\label{fig-meanprob}A set of six contour plots that illustrate
+the problem with selecting a single valued representaion of the
 distribution, such as the mean. We can see that as the variance in the
 estimates increases, the visualisation of the mean stays unchanged,
 while the visualisation of the sample becomes harder to read and conveys
-more uncertainty.}
+more uncertainty. While you might expect an `uncertain' contour plot to
+just produce wavy lines, we actually get small `bubbles' in our contour
+plot. We can think of uncertainty creating `white peaks' in our data,
+that get bigger as our data becomes more uncertain. Eventually, if the
+uncertainty is high enough, individual contour lines will start cutting
+through the `choppy' data, creating these small contour bubbles we see
+in the chart.}
 
 \end{figure}%
 
@@ -886,27 +912,31 @@ Disallowing point estimates doesn't actually limit our flexibility, as
 we still have samples, quantiles, and probability functions at our
 disposal. This is where the ``Mr Potato Head'' approach to
 distributional statistics starts to cause problems as we bump up against
-the flexibility requirement of our visual plotting system. Flexibility
-requires hthat \emph{every} deterministic graphic should have an
-uncertain counterpart, even ones that have a pre-defined statistic
-comprised of point estimates, such as a box plot or bar chart. This is a
-fundamental requirement, otherwise the system will not be an effective
-EDA tool. To avoid divergence from the deterministic visual function,
-any changes we make must not change the actual statistic we are drawing
-inference on, as changing the inferential statistic can change the role
-of uncertainty in our analysis. The problem is that the inferential
-statistic \emph{will} change if, for example, our distribution
-representation maps our data to a completely different space. This is
-exactly what happens when our probability function maps values from
-\(M(\Omega)\) to the probability space, which creates a domain mismatch
-when \(S\) is expecting inputs on \(M(\Omega)\). That is, if we define a
-new statistic as \(S^* = S \circ S_{dist}\), then \(S_{dist}\) cannot
-map our data to a set of probabilities if our original statistic \(S\)
-is expecting count data. Disobeying this rule will result in unusable
-inputs or nonsensical outputs for \(S\), so we will disallow any
-representations that require a space transformation, namely probability
-functions, choosing instead functions with a range equivalent to the
-input space.
+the orthogonality requirement that is built into the grammar of
+graphics. Flexibility requires that \emph{every} deterministic graphic
+should have an uncertain counterpart, even ones that have a pre-defined
+statistic comprised of point estimates, such as a box plot or bar chart.
+This is a fundamental requirement, otherwise the system will not be an
+effective EDA tool. If we allow for any statistic, we will create a
+mismatch where the values we are trying to feed into our statistic,
+\(S\) is not on the same domain expected by the function. To be more
+explicit, our statistic is expecting values on the domain,
+\(M(\Omega)\). If we define a new statistic, \(S^* = S \circ S_{dist}\),
+where the range of \(S_{dist}\) is not \(M(\Omega)\), such as
+\(P_{M(\Omega)}(M(\Omega))\), then we have produced invalid input for
+the next stage of our visual function, \(S\). For example, if our
+statistic is expecting heights that range from 150 to 200, we cannot
+feed in a set of probabilities on {[}0,1{]} and expect there to be no
+issues. The statistics that create a domain mismatch also tend to create
+an implicit inference problem, as changing the statistic used to
+represent the random variables can also change the role of uncertainty
+in our analysis \citep{Mason2024}. This means that violating this rule
+will not only result in unusable inputs or nonsensical outputs for
+\(S\), it will also fundamentally change our visual function, \(V\).
+This change means our visualisation will not adhere to
+Theorem~\ref{thm-cmt}, which is the primary requirement of our system.
+For these reasons, we can only allow statistical representations that
+output a range that is equivalent to the input space.
 
 This leaves quantiles and samples as our remaining distribution
 statistics. It makes sense that these methods would be the most
@@ -947,11 +977,11 @@ which is the only real requirement for \texttt{geom\_abline}.
 
 \begin{figure}
 
-\begin{minipage}{0.33\linewidth}
+\begin{minipage}[t]{0.33\linewidth}
 
 \centering{
 
-\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-circle-line-1.png}
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-circle-line-1.png}
 
 }
 
@@ -959,11 +989,11 @@ which is the only real requirement for \texttt{geom\_abline}.
 
 \end{minipage}%
 %
-\begin{minipage}{0.33\linewidth}
+\begin{minipage}[t]{0.33\linewidth}
 
 \centering{
 
-\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-circle-line-2.png}
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-circle-line-2.png}
 
 }
 
@@ -971,11 +1001,11 @@ which is the only real requirement for \texttt{geom\_abline}.
 
 \end{minipage}%
 %
-\begin{minipage}{0.33\linewidth}
+\begin{minipage}[t]{0.33\linewidth}
 
 \centering{
 
-\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-circle-line-3.png}
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-circle-line-3.png}
 
 }
 
@@ -1011,11 +1041,11 @@ shrinks to zero, and our estimated standard errors are wrong.
 
 \begin{figure}
 
-\begin{minipage}{0.50\linewidth}
+\begin{minipage}[t]{0.50\linewidth}
 
 \centering{
 
-\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-grouping-need-1.png}
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-grouping-need-1.png}
 
 }
 
@@ -1023,11 +1053,11 @@ shrinks to zero, and our estimated standard errors are wrong.
 
 \end{minipage}%
 %
-\begin{minipage}{0.50\linewidth}
+\begin{minipage}[t]{0.50\linewidth}
 
 \centering{
 
-\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-grouping-need-2.png}
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-grouping-need-2.png}
 
 }
 
@@ -1104,11 +1134,11 @@ uniform distributions).
 
 \begin{figure}
 
-\begin{minipage}{0.33\linewidth}
+\begin{minipage}[t]{0.33\linewidth}
 
 \centering{
 
-\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-correct-times-1.png}
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-correct-times-1.png}
 
 }
 
@@ -1116,11 +1146,11 @@ uniform distributions).
 
 \end{minipage}%
 %
-\begin{minipage}{0.33\linewidth}
+\begin{minipage}[t]{0.33\linewidth}
 
 \centering{
 
-\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-correct-times-2.png}
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-correct-times-2.png}
 
 }
 
@@ -1128,11 +1158,11 @@ uniform distributions).
 
 \end{minipage}%
 %
-\begin{minipage}{0.33\linewidth}
+\begin{minipage}[t]{0.33\linewidth}
 
 \centering{
 
-\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-correct-times-3.png}
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-correct-times-3.png}
 
 }
 
@@ -1241,7 +1271,7 @@ and interactivity in statistical graphics.
 
 \centering{
 
-\includegraphics[width=0.8\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-positions-1.png}
+\includegraphics[width=0.8\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-positions-1.png}
 
 }
 
@@ -1299,7 +1329,7 @@ well beyond the scope of this paper.
 
 \centering{
 
-\includegraphics[width=0.8\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-rightposition-1.png}
+\includegraphics[width=0.8\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-rightposition-1.png}
 
 }
 
@@ -1336,7 +1366,7 @@ visual statistics, \(\Psi\). The visual function, \(V\), can be
 decomposed into the following composite function:
 
 \[
-V = A \circ O \circ G^* \circ S^* \circ M^*
+V = A \circ O \circ G^* \circ S^* \circ M
 \]
 
 \end{definition}
@@ -1362,7 +1392,7 @@ for every single individual case.
 
 \centering{
 
-\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-illustration-1.png}
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-illustration-1.png}
 
 }
 
@@ -1554,7 +1584,7 @@ specific source of uncertainty.
 
 \centering{
 
-\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-fuzzy-blur-1.png}
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-fuzzy-blur-1.png}
 
 }
 
@@ -1724,7 +1754,7 @@ which contains the files required to reproduce this article in full.
 
 
 \renewcommand\refname{Bibliography}
-  \bibliography{paper.bib}
+\bibliography{paper.bib}
 
 
 
