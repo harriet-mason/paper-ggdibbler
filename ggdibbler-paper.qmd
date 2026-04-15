@@ -378,6 +378,8 @@ You may still want to visualise summary statistics alongside other representatio
 This might seem absurd, and there is a reasonable amount of evidence that visualising summary statistics alongside uncertainty information causes that uncertainty information to be ignored [@uncertchap2022].
 The whole point of signal suppression is that it hides a signal that is statistically invalid.
 Allowing you to include the point estimates, because the visualisation is too noisy, defeats the entire purpose of the approach.
+This property should also ensure the convergence to another distribution, as covered by @thm-cmt.
+If we are only concerned about convergence to constant values, we do not need to include uncertainty at all.
 Therefore, whichever representation we choose, it needs to convey a complete view of this distribution, a point estimate cannot do that. 
 @fig-meanprob shows how `ggdibbler` handles increasing variance in a contour plot, as the "graininess" of the plot increases with the uncertainty. 
 As the variance increases, these grains dominate the plot, making the visualisation harder to read.
@@ -385,42 +387,39 @@ As the variance increases, these grains dominate the plot, making the visualisat
 
 ```{r}
 #| label: fig-meanprob
-#| layout-ncol: 4
 #| fig-cap: "A set of six raster plots that illustrate the problem with selecting a single valued representaion of the distribution, such as the mean. We can see that as the variance in the estimates increases, the visualisation of the sample becomes harder to read and conveys more uncertainty, but the visualisation of the mean will remain unchanged."
-#| fig-subcap: 
-#|   - "Expected value visualisation"
-#|   - "Low variance"
-#|   - "Moderate variance"
-#|   - "High variance"
-#| fig-height: 10
 #| out-width: 100%
 library(colorspace)
 p0 <- ggplot(uncertain_faithfuld, aes(x = waiting, 
                                       y = eruptions, 
                                       fill = mean(density0)))+
   geom_raster() +
-  ggtitle("mean(x)") +
-  scale_fill_continuous_sequential(palette = "BurgYl", rev = FALSE)
+  ggtitle("Mean") +
+  scale_fill_continuous_sequential(palette = "Terrain", rev = FALSE) +
+  theme(legend.position = "bottom", legend.direction = "horizontal") +
+  labs(fill = "density")
 
-p1 <- ggplot(uncertain_faithfuld, aes(waiting, eruptions, fill = density0))+
-  ggtitle("sample(x)") +
+p1 <- ggplot(faithfuld |> mutate(density = dist_normal(density, 0.003)), aes(waiting, eruptions, fill = density)) +
   geom_raster_sample()+
-  scale_fill_continuous_sequential(palette = "BurgYl", rev = FALSE)
+  ggtitle("Sample - Low error") +
+  scale_fill_continuous_sequential(palette = "Terrain", rev = FALSE)+
+  theme(legend.position = "bottom", legend.direction = "horizontal")
 
-p2 <-ggplot(uncertain_faithfuld, aes(waiting, eruptions, fill = density))+
-  ggtitle("sample(x)") +
+p2 <- ggplot(faithfuld |> mutate(density = dist_normal(density, 0.01)), aes(waiting, eruptions, fill = density))  +
   geom_raster_sample() +
-  scale_fill_continuous_sequential(palette = "BurgYl", rev = FALSE)
+  ggtitle("Sample - Moderate error") +
+  scale_fill_continuous_sequential(palette = "Terrain", rev = FALSE)+
+  theme(legend.position = "bottom", legend.direction = "horizontal")
 
-p3 <- ggplot(uncertain_faithfuld, aes(waiting, eruptions, fill = density2))+
-  ggtitle("sample(x)") +
+
+p3 <- ggplot(faithfuld |> mutate(density = dist_normal(density, 0.05)), aes(waiting, eruptions, fill = density)) +
+  ggtitle("Sample - High error") +
   geom_raster_sample() +
-  scale_fill_continuous_sequential(palette = "BurgYl", rev = FALSE)
+  scale_fill_continuous_sequential(palette = "Terrain", rev = FALSE)+
+  theme(legend.position = "bottom", legend.direction = "horizontal")
 
-p0
-p1
-p2
-p3
+p0 + p1 + p2 + p3 + plot_layout(ncol=4)
+
 ```
 
 Disallowing point estimates doesn't actually limit our flexibility, as we still have samples, quantiles, and probability functions at our disposal.
