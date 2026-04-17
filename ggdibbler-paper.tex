@@ -131,11 +131,11 @@
 \newcommand*\listoflistings{\listof{codelisting}{List of Listings}}
 \usepackage{amsthm}
 \theoremstyle{plain}
+\newtheorem{proposition}{Proposition}[section]
+\theoremstyle{plain}
 \newtheorem{theorem}{Theorem}[section]
 \theoremstyle{definition}
 \newtheorem{definition}{Definition}[section]
-\theoremstyle{plain}
-\newtheorem{proposition}{Proposition}[section]
 \theoremstyle{remark}
 \AtBeginDocument{\renewcommand*{\proofname}{Proof}}
 \newtheorem*{remark}{Remark}
@@ -180,7 +180,7 @@
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\date{April 16, 2026}
+\date{April 17, 2026}
 \title{\bf A Mathematical Framework and Software Implementation for
 Uncertainty Visualisation}
 \author{
@@ -842,7 +842,7 @@ visualisation harder to read.
 
 }
 
-\caption{\label{fig-meanprob}A set of six raster plots that illustrate
+\caption{\label{fig-meanprob}A set of four raster plots that illustrate
 the problem with selecting a single valued representaion of the
 distribution, such as the mean. We can see that as the variance in the
 estimates increases, the visualisation of the sample becomes harder to
@@ -959,11 +959,11 @@ assumptions, we must represent our distributions with a sample.}
 This means that the only representation of a distribution that is
 equally as flexible as a point prediction is a sample of outcomes. Of
 course, we don't want a sample of individual points; we want a sample of
-the geometric object. To get this, we need to pass the data through the
+geometric objects. To get this, we need to pass the data through the
 visual function in batches, where each batch represents an outcome of
 the full random matrix. In practice, this translates to ``splitting'' on
 the \texttt{drawID} in the Grammar of Graphics \citep{Leland2005}, or
-updating the \texttt{group} variable to include the \texttt{drawID} in
+changing the \texttt{group} variable to include the \texttt{drawID} in
 \texttt{ggplot2} \citep{ggplot2}. Figure~\ref{fig-grouping-need}
 demonstrates the effect of grouping in the implementation. Without the
 grouping, the standard error on \texttt{geom\_smooth} artificially
@@ -1008,170 +1008,97 @@ having the insight to use distributional inputs, did not have the full
 flexibility required for EDA. By allowing flexible distribution
 representations, \texttt{ggdist} is focused on looking at distribution
 as values in their own right, rather than integrating uncertainty into
-existing visualisation systems. This is why we repeatedly say that
-\texttt{ggdist} is for looking at uncertainty as signal, and
-\texttt{ggdibbler} is for looking at uncertainty as noise. This is also
-how the visual function in Figure~\ref{fig-dist-example-2} diverges from
-the visual function in Figure~\ref{fig-dist-example-1}. The distinction
-between the two approaches translates directly from the philosophy of
+existing visualisation systems. This is also how the visual function in
+Figure~\ref{fig-dist-example-2} diverges from the visual function in
+Figure~\ref{fig-dist-example-1}. It is important to understand that
+neither approach is a subset of the other, they are orthogonal, and most
+of the plots made in \texttt{ggdist} cannot be made using
+\texttt{ggdibbler}. While there are instances that both \texttt{ggdist}
+and \texttt{ggdibbler} produce similar looking plots, these plots cannot
+be made using the same data or the same code. The distinction between
+the two approaches translates directly from the philosophy of
 \citet{Mason2024}, who pointed out that the difference between the role
 of signal and noise is in our inferential statistics. By having the
 distribution statistic subsume the statistic of the plot, we are
 changing our inferential statistic and visualising uncertainty as a
-signal.
-
-\subsubsection{Choice of sample size}\label{choice-of-sample-size}
-
-The eagle-eyed Bayesians out there might read the previous section and
-think, ``Isn't this just a reinvention of the Monte Carlo (MC) method
-applied to a visual function?'' To which we would reply, ``Yes, yes, it
-is''. This approach to uncertainty visualisation is functionally a MC
-method, with the final aggregation of the data performed visually rather
-than computationally. This means that \texttt{ggdibbler} can encounter
-similar problems to the MC method.
-
-When selecting a sample size, we need to consider a few things: the
-trade-off between computational cost and accuracy, and the curse of
-dimensionality. This means that the more random variables you feed into
-the plot, the bigger the sample size needs to be. But the bigger the
-sample size gets, the more computationally expensive the plots become to
-make and render. In \texttt{ggdibbler}, this sample size is controlled
-by the \texttt{times} argument, which is set to \texttt{10} by default.
-Sometimes this is appropriate, sometimes it is not; it depends on the
-variance of the distributions, the particular plot type, the number of
-random variables fed in, etc. We cannot set a reliable and sensible
-\texttt{times} argument that works for every plot in every situation, so
-instead we advise you pick a sample size that allows your plot to
-converge. This is a different type of convergence to the convergence to
-the deterministic \texttt{ggplot2} plot we discussed earlier.
-Technically, a \texttt{ggdibbler} visualisation is a random variable, so
-every time you print one, it will draw a new random sample and look
-slightly different to the previous renderings. If your sample size is
-big enough, the variability between each visualisation should be small
-enough that your conclusions do not change between renderings. We could
-take this a little further and suggest that your sample size should be
-large enough that different renderings are visually indistinguishable
-from one another. In other words, they have visually converged by
-Definition~\ref{def-converge}. To be more specific, let
-\(V(\textbf{X})_i\) be the \(i^{th}\) rendering of a \texttt{ggdibbler}
-plot, then we would say that the plot has converged (and our sample size
-is large enough) when
-\(d(V(\textbf{X})_i, V(\textbf{X})_j)=0 \forall i\). This process of
-visual convergence is shown in Figure~\ref{fig-correct-times}. We can
-see that the full shape of the distribution becomes more visible as the
-\texttt{times} argument increases (the input is a scatter plot of
-uniform distributions).
-
-\begin{figure}
-
-\begin{minipage}{0.33\linewidth}
-
-\centering{
-
-\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-correct-times-1.png}
-
-}
-
-\subcaption{\label{fig-correct-times-1}times = 10}
-
-\end{minipage}%
-%
-\begin{minipage}{0.33\linewidth}
-
-\centering{
-
-\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-correct-times-2.png}
-
-}
-
-\subcaption{\label{fig-correct-times-2}times = 100}
-
-\end{minipage}%
-%
-\begin{minipage}{0.33\linewidth}
-
-\centering{
-
-\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-correct-times-3.png}
-
-}
-
-\subcaption{\label{fig-correct-times-3}times = 1000}
-
-\end{minipage}%
-
-\caption{\label{fig-correct-times}A scatter plot of a random matrix
-version of the mtcars data from the `datasets' R package, with the
-aesthetic mapping x=mpg, y=wt and colour=cyl. This plot shows the impact
-of an appropriately chosen times argument. We can see that as the sample
-size increases, the distributions form cohesive units and stop looking
-like a collection of separate points with little connection. This is not
-always achievable due to computational cost, but we should, at the very
-least, select a sample size that means our conclusions are not changing
-between renderings of the plot.}
-
-\end{figure}%
+signal. This is why we repeatedly say that \texttt{ggdist} is for
+looking at uncertainty as signal, and \texttt{ggdibbler} is for looking
+at uncertainty as noise.
 
 \subsection{\texorpdfstring{The adjustment to
 \texttt{geometry}}{The adjustment to geometry}}\label{the-adjustment-to-geometry}
 
-There is one final change we need to make to our visual function to
-ensure it always works with a random matrix input. By displaying each
-distribution as a sample, we have distilled uncertainty visualisation
-down to a simple over-plotting problem. We need to ensure that all the
-draws from our random matrix are visible and equally weighted, such that
-the graphic always conveys the full distribution of outcomes without
-reduction to the range of outcomes absent probabilistic weighting. This
-is the final change we will make to our visual function to allow the
-visualisation of random variables.
+The geometry component of the grammar translates our data to a magnitude
+in space \citep{Leland2005}. By displaying each distribution as a
+sample, we have distilled uncertainty visualisation down to a simple
+over-plotting problem; where we previously had a matrix, \(X_{n,m}\), we
+now have an array, \(X_{n,m,t}\). Therefore, to pass our data through
+the following stages of the grammar, we need to flatten our array back
+into a matrix in such a way that we ensure each outcome from our random
+matrix is equally weighted. Over-plotting is usually managed by the
+geometry component of our visual function by using position adjustments
+such as dodging to prevent overlap or transparency to make the
+overlapping visible \citep{Cook2016, ggplot2, Leland2005}. Position
+adjustments are an umbrella term used to describe any small changes to
+the position of a geometric object, and are usually implemented to
+ensure different groups are equally visible. We can replicate this
+system with a nested position system, that performs our sample position
+adjustment within any position adjustments already existing in the plot.
+This is the final change we will make to our visual function to allow
+the visualisation of random variables, and it is formalised in
+Definition~\ref{def-geom}.
 
 \begin{definition}[Generalised
 geometry]\protect\hypertarget{def-geom}{}\label{def-geom}
 
-Let \(X_{n_2,m_2, t}\) be a deterministic array of data. Let \(G\):
-\(R\xrightarrow{} B\) be a our geometry function that transforms our
-\(X_{n_2,m_2, t}\) array of statistical summaries to our
-\(X_{n_2,m_3, t}\) array of geometric positions. We can further
-decompose \(G\) into \(G = E\circ P\), where \(E:R\xrightarrow{} B\) is
-the geometry function, and \(P:B\xrightarrow{} B\) is the position
-adjustment function that looks for collisions in the original grouping.
-Collisions in \(P\) are defined as duplicate values in the \(X_{n,t}\)
-matrix that is a subset of the \(X_{n,m,t}\) array. Let
-\(G^*:R\xrightarrow{} B\) be a geometry function that we can further
-decompose into: \[
-G^* = G\circ P^*
-\] Where \(P^*:B\xrightarrow{} B\) is the position adjustment function
-that adjusts for collisions in the samples. Collisions in \(P^*\) are
-defined as duplicate values in the \(X_{n,m}\) matrix that is a subset
-of the \(X_{n,m,t}\) array.
+Let \(G^*\): \(R\xrightarrow{} B\) be a geometry function that
+transforms an array of data into a matrix of geometric positions. We can
+further decompose \(G^*\) into \(G = E\circ P^*\), where
+\(E:R\xrightarrow{} B\) is the geometry function, and
+\(P^*:B\xrightarrow{} B\) is the position adjustment. Let \(C_{n,m,t}\),
+\(B_{n,m,t}\), \(A_{n \times t,m}\) be matrices of geometric positions.
+We can further decompose \(P^*\) into
+\(P^* = P_{within} \circ P_{between}\), where
+
+\begin{itemize}
+\tightlist
+\item
+  \(P_{within}\) is a within sample position adjustment that transforms
+  \(C_{n,m,t}\) to \(B_{n,m,t}\), by identifying overlapping points on
+  \(C_{n,m,i}\) \(\forall i = 1,...,t\) and applying the specified
+  sample position function, and.\\
+\item
+  \(P_{between}\) is a between sample position adjustment that
+  transforms \(B_{n,m,t}\) to \(A_{n \times t,m}\) by flattening
+  \(B_{n,m,t}\) into \(B_{n\times t,m}\), identifying overlapping points
+  on \(B_{n\times t,m}\) and applying the specified position adjustment.
+\end{itemize}
 
 \end{definition}
+
+We will spend the rest of this section detailing the nested position
+system.
 
 \subsection{Nested position
 adjustments}\label{nested-position-adjustments}
 
-Over-plotting is usually managed by the geometry component of our visual
-function by using position adjustments such as dodging to prevent
-overlap or transparency to make the overlapping visible
-\citep{Cook2016, ggplot2, Leland2005}. Position adjustments are an
-umbrella term used to describe any small changes to the position of a
-geometric object. They achieve this by placing objects beside one
-another (dodging), stacking them on top of each other (stacking),
-placing them in front of each other and making them see through
-(transparency), or showing them one after each other in quick succession
-(animations). These options make up the four dimensions that we have
-available for position adjustments: x (dodge), y (stack), z
-(transparency), and time (animation). Including transparency and time as
-position adjustments is not the standard approach in the literature, as
-these plots are typically considered separate axes. This is not unique
-to uncertainty visualisation, even \citet{Leland2005} did not discuss
-positions relative to the axis of x-y-z-t, but rather specified position
-adjustments as being on the measured scale (stack) or in the spare space
-(dodge). Differentiating between the measured scale and spare scales
-does make a big difference when implementing position adjustments; it is
-just that transparency, dodging, and animation all work equally well as
-a spare scale. This means we technically have three spare scales, not
-one.
+Position adjustments adjust the location or size of a geometric object
+to prevent overlap and ensure all geometric objects remain visible. They
+achieve this by placing objects beside one another (dodging), stacking
+them on top of each other (stacking), placing them in front of each
+other and making them see through (transparency), or showing them one
+after each other in quick succession (animations). These options make up
+the four dimensions that we have available for position adjustments: x
+(dodge), y (stack), z (transparency), and time (animation). Including
+transparency and time as position adjustments is not the standard
+approach in the literature, as these plots are typically considered
+separate axes. This is not unique to uncertainty visualisation, even
+\citet{Leland2005} did not discuss positions relative to the axis of
+x-y-z-t, but rather specified position adjustments as being on the
+measured scale (stack) or in the spare space (dodge). This is an
+important distinction, but we choose to frame the positions in terms of
+x-y-z-t to highlight that there may be multiple measured or spare axis
+in a single plot.
 
 Unlike the statistics, (most) position adjustments do not meaningfully
 change the inferential statistic of our plot, so we can nest them freely
@@ -1188,14 +1115,21 @@ random counterpart, the \texttt{uncertain\_mpg} data, visualised using a
 ``stack'' (b), ``stack\_dodge'' (c), and ``stack\_identity'' (d),
 position adjustment. The fact that stacking is not a viable approach
 should be obvious: the scale has been artificially inflated, and the
-visualisation provides little to no information about our data. This
-makes sense, as stacking is only a viable position adjustment when the
-sum of the stacked groups holds meaning \citep{Leland2005}, which is not
-true for an arbitrary number of samples. Interestingly, this split of
-appropriate versus inappropriate position adjustments is opposite to the
-findings of \citet{Bartonicek2025} for interactivity. This suggests the
-possibility of an underlying orthogonal relationship between uncertainty
-and interactivity in statistical graphics.
+visualisation provides little to no information about our data. In the
+case of a bar chart, stacking is aligned with our measurement axis (y),
+which is that leads it to being a problematic adjustment, as our between
+sample position adjustment, \(P_{between}\), can only be a implemented
+on an axis representing spare space. In other words, stacking is only a
+viable position adjustment when the sum of the stacked groups holds
+meaning \citep{Leland2005}, which is not true for an arbitrary number of
+samples. Interestingly, this split of appropriate versus inappropriate
+position adjustments is opposite to the findings of
+\citet{Bartonicek2025}, who found that stacking was the only appropriate
+axis to use for interactivity, for similar arbitrary scale change
+issues. This suggests the possibility of an underlying orthogonal
+relationship between uncertainty and interactivity in statistical
+graphics, that would allow us to implement both interactivity and
+uncertainty visualisation simultaneously.
 
 \begin{figure}
 
@@ -1467,6 +1401,68 @@ The reason for being able to specify the distribution through samples is
 to accommodate the common situation today that the distribution may not
 be known, but we can describe it with samples. Such a situation might
 arise when we have bootstrap samples describing the variability.
+
+\subsubsection{Choice of sample size}\label{choice-of-sample-size}
+
+The eagle-eyed Bayesians out there might read the previous section and
+think, ``Isn't this just a reinvention of the Monte Carlo (MC) method
+applied to a visual function?'' To which we would reply, ``Yes, yes, it
+is''. This approach to uncertainty visualisation is functionally a MC
+method, with the final aggregation of the data performed visually rather
+than computationally. This means that \texttt{ggdibbler} can encounter
+similar problems to the MC method.
+
+When selecting a sample size, we need to consider a few things: the
+trade-off between computational cost and accuracy, and the curse of
+dimensionality. This means that the more random variables you feed into
+the plot, the bigger the sample size needs to be. But the bigger the
+sample size gets, the more computationally expensive the plots become to
+make and render. In \texttt{ggdibbler}, this sample size is controlled
+by the \texttt{times} argument, which is set to \texttt{10} by default.
+Sometimes this is appropriate, sometimes it is not; it depends on the
+variance of the distributions, the particular plot type, the number of
+random variables fed in, etc. We cannot set a reliable and sensible
+\texttt{times} argument that works for every plot in every situation, so
+instead we advise you pick a sample size that allows your plot to
+converge. This is a different type of convergence to the convergence to
+the deterministic \texttt{ggplot2} plot we discussed earlier.
+Technically, a \texttt{ggdibbler} visualisation is a random variable, so
+every time you print one, it will draw a new random sample and look
+slightly different to the previous renderings. If your sample size is
+big enough, the variability between each visualisation should be small
+enough that your conclusions do not change between renderings. We could
+take this a little further and suggest that your sample size should be
+large enough that different renderings are visually indistinguishable
+from one another. In other words, they have visually converged by
+Definition~\ref{def-converge}. To be more specific, let
+\(V(\textbf{X})_i\) be the \(i^{th}\) rendering of a \texttt{ggdibbler}
+plot, then we would say that the plot has converged (and our sample size
+is large enough) when
+\(d(V(\textbf{X})_i, V(\textbf{X})_j)=0 \forall i\). This process of
+visual convergence is shown in Figure~\ref{fig-correct-times}. We can
+see that the full shape of the distribution becomes more visible as the
+\texttt{times} argument increases (the input is a scatter plot of
+uniform distributions).
+
+\begin{figure}
+
+\centering{
+
+\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-correct-times-1.png}
+
+}
+
+\caption{\label{fig-correct-times}A scatter plot of a random matrix
+version of the mtcars data from the `datasets' R package, with the
+aesthetic mapping x=mpg, y=wt and colour=cyl. This plot shows the impact
+of an appropriately chosen times argument. We can see that as the sample
+size increases, the distributions form cohesive units and stop looking
+like a collection of separate points with little connection. This is not
+always achievable due to computational cost, but we should, at the very
+least, select a sample size that means our conclusions are not changing
+between renderings of the plot.}
+
+\end{figure}%
 
 \section{The perception of random
 plots}\label{the-perception-of-random-plots}
