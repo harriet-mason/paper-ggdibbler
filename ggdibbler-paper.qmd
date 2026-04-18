@@ -179,6 +179,7 @@ When you really think about it, what is a visualisation?
 One of the most definitive answers to this question can be found in the grammar of graphics, which is a theoretical framework that characterises a visualisation as a series of composite functions [@Leland2005]. 
 Under this formalisation, a visualisation is a function that take a deterministic matrix (@def-deterministic) as input and outputs a statistical graphic. 
 This formalisation is lengthy, so we summarise the key aspects of it in  @def-vfunc, and @fig-gog, which shows each step of the visualisation process with highlighted sections indicating the sections we will need to adjust for uncertainty visualisation. 
+By leveraging the graphics pipeline we make the implicit explicit, which will allow us to compare different uncertainty visualisation systems on a deeper and more objective level [@Wickham2009].
 Note that these steps summarise the underlying architecture of the `ggplot2` [@ggplot2] implementation of the grammar which is an essential foundation for this new software. 
 However, the conceptual framework described here is not dependent on any particular implementation of the grammar, and could easily be implemented in another grammar of graphics system, such as Vega-Lite [@Satyanarayan2016].
 The notation used for visual statistics builds on that developed in @Majumder2013 where the term was first introduced in the context of conducting statistical inference.
@@ -849,12 +850,10 @@ While we have established the conceptual theory for a flexible system for uncert
 Here we will detail these components of the implementation.
 
 ### Representing uncertainty using `distributional`
-
-XXX Not sure if this goes here. And it probably needs more on the implications of the different choices.
-
-
-Quantifying uncertainty and representing it in the data is fundamentally part of the data manipulation stage of our analysis.
-Therefore, according to the philosophy proposed by @ggplot2, it should be kept as separate as possible from the visualisation stage of our analysis to give users full transparency in *what* precisely they are visualising [@ggplot2].
+The theoretical framework we have presented assumes you already have a random matrix input and thus far, we have somewhat ignored how you would go about making one. 
+This is a philosophical decision as much as much as it is a practical one.
+Quantifying uncertainty and representing it in the data is fundamentally part of the data manipulation stage of our analysis, so it should be kept as separate as possible from the visualisation stage [@ggplot2].
+This gives users full transparency in *what* precisely they are visualising [@ggplot2].
 In `ggdibbler`, this separation is created by leveraging the `distributional` package [@distributional], which allows users to store distributions inside data frames as individual cells. 
 `ggdibbler` works from the assumption that users have already quantified the uncertainty as distributions before attempting to visualise it, building a system that allows for `distributional` inputs. 
 For help on how to quantify uncertainty see @Mason2024.
@@ -865,8 +864,14 @@ There are two ways to provide the distribution to the `ggplot2` function: (1) di
 The purpose of the distribution is to accommodate classical statistics, or even Bayesian thinking, where the distribution is known or specified. The reason for being able to specify the distribution through samples is to accommodate the common situation today that the distribution may not be known, but we can describe it with samples. Such a situation might arise when we have bootstrap samples describing the variability. 
 
 
-### Visual shorthand
-The way that a user interacts with a piece of software can help communicate the underlying mechanism. 
+### Form following function in `ggdibbler`
+The way that a user interacts with a piece of software can help communicate the mechanisms or theory that underpins the object.
+The idea that the appearance of an object should relate to its intended function or purpose is often expressed through the phrase "form follows function".
+The statistical theory underpinning the `ggdibbler` package can be somewhat complicated, the random matrices, convergence in visual statistics, and abstract applications of continuous mapping theorem, might be a bit much for someone trying to make a simple scatter plot.
+Therefore, when designing the functions, we opted to subtly communicate these ideas through the user interface and respective coding paradigm.
+
+
+
 Theoretically, the function applied in the deterministic and random case is identical, it is only the input that is different.
 The deterministic case should be easily connected to any random case, as it technically represents the limiting plot.
 Therefore, from a a user perspective, the interface should seamlessly flow between determinsitic and random data inputs.
@@ -905,7 +910,7 @@ Second, we need to update the statistics to give us a distribution statistic alo
 Third, we need to adjust our position modifiers so that we have ways to visualise all the crowding we get from replacing a single point with an entire distribution. 
 With all these components together, we should have $V(\textbf{X})$, a visualisation function that can accept random matrices.
 
-### Computational complexity
+### Additional computational complexity 
 The eagle-eyed Bayesians out there might read the previous section and think, "Isn't this just a reinvention of the Monte Carlo (MC) method applied to a visual function?" 
 To which we would reply, "Yes, yes, it is". 
 This approach to uncertainty visualisation is functionally a MC method, with the final aggregation of the data performed visually rather than computationally. 
@@ -960,7 +965,13 @@ s1 + s2 + s3
 ```
 
 
-### The visual appearance of "dibbled" plots
+### The visual appearance of "dibbled" plots (remove title when finished)
+Given this additional complexity, we might opt to skip the entire sampling procedure and instead just map the "uncertainty" to some kind of aesthetic.
+
+
+There may be one remaining question for these plots, which is "does this work"?
+Hopefully, the series of examples we have thus far illustrated would suggest "yes", but
+
 Despite only using samples to depict uncertainty, the `ggdibbler` documentation (along with this paper) is littered with plots that appear to be using the explicit mappings that are commonly associated with uncertainty.
 Blur, fuzziness, colour lightness, and shape/size frequently appear despite never being controlled through the aesthetics. 
 
