@@ -4,6 +4,7 @@ author: "Harriet Mason"
 format: html
 ---
 
+
 ## Emergent Aesthetics
 Some may read the previous sections and be amazed by the power that formalism through mathematics can bring; others may be annoyed by what they perceive as mathematical pedantry.
 If you fall into the latter category, this part of the paper is for you.
@@ -80,6 +81,12 @@ Similar findings can be found time and time again in the visualisation literatur
 
 
 ## Misc
+The eagle-eyed Bayesians out there might read the previous section and think, "Isn't this just a reinvention of the Monte Carlo (MC) method applied to a visual function?" 
+To which we would reply, "Yes, yes, it is". 
+This approach to uncertainty visualisation is functionally a MC method, with the final aggregation of the data performed visually rather than computationally. 
+This means that `ggdibbler` can encounter similar problems to the MC method. 
+
+
 Again, this does not mean @fig-dist-example-2 is "wrong", but rather that it is in pursuit of a different goal. 
 Even if the difference is valid, it is still important to understand how the two approaches diverge.
 Currently, @def-vfunc is only defined for deterministic matricies, so we are unable to look under the hood and see how the two approached diverge.

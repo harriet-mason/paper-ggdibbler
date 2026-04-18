@@ -130,12 +130,12 @@
 \floatname{codelisting}{Listing}
 \newcommand*\listoflistings{\listof{codelisting}{List of Listings}}
 \usepackage{amsthm}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
 \theoremstyle{plain}
 \newtheorem{proposition}{Proposition}[section]
 \theoremstyle{plain}
 \newtheorem{theorem}{Theorem}[section]
-\theoremstyle{definition}
-\newtheorem{definition}{Definition}[section]
 \theoremstyle{remark}
 \AtBeginDocument{\renewcommand*{\proofname}{Proof}}
 \newtheorem*{remark}{Remark}
@@ -180,7 +180,7 @@
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\date{April 17, 2026}
+\date{April 19, 2026}
 \title{\bf A Mathematical Framework and Software Implementation for
 Uncertainty Visualisation}
 \author{
@@ -307,7 +307,7 @@ different women, where each \(x_i \in \mathbb{R}\) represents one
 measured height. If we feed this vector into a density plot function,
 such as \texttt{geom\_density()} from \texttt{ggplot2}, how should it
 behave? Hopefully, this case is obvious, and the output of this function
-is shown in Figure~\ref{fig-dist-example-1}. A density curve of our data
+is shown in \textbf{?@fig-dist-example-1}. A density curve of our data
 is estimated and displayed using a line geometry. This is a
 straightforward example, but what happens when our input is a
 distribution? This can occur if, for example, the tool used to record
@@ -317,51 +317,20 @@ the heights has an inherent measurement error. Now, we have a vector,
 recorded value, and \(\sigma_i\) is an estimated variance based on the
 environmental conditions of the measurement. There are two routes we can
 take when it comes to visualising this estimate.
-Figure~\ref{fig-dist-example-2} is made using \texttt{ggdist}, and it
+\textbf{?@fig-dist-example-2} is made using \texttt{ggdist}, and it
 shows the case where we are interested in the distribution of each
-individual measurement. Figure~\ref{fig-dist-example-3} is made using
+individual measurement. \textbf{?@fig-dist-example-3} is made using
 \texttt{ggdibbler}, and it shows the distribution of the entire
 population, \emph{but} carries forward the variability in the density
 that comes with having distributional inputs.
 
 \begin{figure}
 
-\begin{minipage}{0.33\linewidth}
-
 \centering{
 
 \includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-dist-example-1.png}
 
 }
-
-\subcaption{\label{fig-dist-example-1}ggplot2: sample density}
-
-\end{minipage}%
-%
-\begin{minipage}{0.33\linewidth}
-
-\centering{
-
-\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-dist-example-2.png}
-
-}
-
-\subcaption{\label{fig-dist-example-2}ggdist: measurement densities}
-
-\end{minipage}%
-%
-\begin{minipage}{0.33\linewidth}
-
-\centering{
-
-\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-dist-example-3.png}
-
-}
-
-\subcaption{\label{fig-dist-example-3}ggdibbler: sample density with
-measurement error}
-
-\end{minipage}%
 
 \caption{\label{fig-dist-example}Three plots that show the alternative
 interpretations of how a density distribution should be drawn by
@@ -375,12 +344,12 @@ appearance and conclusions of the graphic.}
 
 The distinction between the two approaches presented in
 Figure~\ref{fig-dist-example} is the same signal and noise paradigm
-presented by \citet{Mason2024}. In Figure~\ref{fig-dist-example-2} as we
+presented by \citet{Mason2024}. In \textbf{?@fig-dist-example-2} as we
 are interested in the shape of the distribution of each observation, so
 we are visualising the uncertainty as a signal. In
-Figure~\ref{fig-dist-example-3} we are not interested in the uncertainty
+\textbf{?@fig-dist-example-3} we are not interested in the uncertainty
 in and of itself, but rather, we only included it to see how it would
-change the conclusions from Figure~\ref{fig-dist-example-1}, thus,
+change the conclusions from \textbf{?@fig-dist-example-1}, thus,
 visualising it as noise. Given these two approaches, which plot is the
 ``correct'' visualisation depends on the goals of our analysis and what
 we are looking to infer from making the plot.
@@ -391,7 +360,7 @@ have an ``uncertain'' counterpart. Therefore, we are actually interested
 in a slightly different question: ``Which plot is the correct behaviour
 of \texttt{geom\_density} with the distributional input,
 \(\textbf{X}\)?''. The answer to this question is definitively,
-Figure~\ref{fig-dist-example-3}. The reasoning is rooted in strong
+\textbf{?@fig-dist-example-3}. The reasoning is rooted in strong
 statistical foundations; we just need to expand the concepts to visual
 statistics.
 
@@ -410,16 +379,18 @@ outputs a statistical graphic. This formalisation is lengthy, so we
 summarise the key aspects of it in Definition~\ref{def-vfunc}, and
 Figure~\ref{fig-gog}, which shows each step of the visualisation process
 with highlighted sections indicating the sections we will need to adjust
-for uncertainty visualisation. Note that these steps summarise the
-underlying architecture of the \texttt{ggplot2} \citep{ggplot2}
-implementation of the grammar which is an essential foundation for this
-new software. However, the conceptual framework described here is not
-dependent on any particular implementation of the grammar, and could
-easily be implemented in another grammar of graphics system, such as
-Vega-Lite \citep{Satyanarayan2016}. The notation used for visual
-statistics builds on that developed in \citet{Majumder2013} where the
-term was first introduced in the context of conducting statistical
-inference.
+for uncertainty visualisation. By leveraging the graphics pipeline we
+make the implicit explicit, which will allow us to compare different
+uncertainty visualisation systems on a deeper and more objective level
+\citep{Wickham2009}. Note that these steps summarise the underlying
+architecture of the \texttt{ggplot2} \citep{ggplot2} implementation of
+the grammar which is an essential foundation for this new software.
+However, the conceptual framework described here is not dependent on any
+particular implementation of the grammar, and could easily be
+implemented in another grammar of graphics system, such as Vega-Lite
+\citep{Satyanarayan2016}. The notation used for visual statistics builds
+on that developed in \citet{Majumder2013} where the term was first
+introduced in the context of conducting statistical inference.
 
 \begin{definition}[Deterministic
 matrix]\protect\hypertarget{def-deterministic}{}\label{def-deterministic}
@@ -493,8 +464,8 @@ and the position adjustment within the geometry.}
 
 \end{figure}%
 
-\subsection{Random matricies and continuous mapping
-theorem}\label{random-matricies-and-continuous-mapping-theorem}
+\subsection{Random matrices and continuous mapping
+theorem}\label{random-matrices-and-continuous-mapping-theorem}
 
 Unlike a standard visualisation, an uncertainty visualisation has a
 random matrix (Definition~\ref{def-random}) input, where distributions
@@ -662,11 +633,11 @@ In our density example, we defined \(\textbf{X}\) and \(X\) such that
 and we should see \(V(\textbf{X})\xrightarrow{p}V(X)\). That is, as the
 variance of all the heights in \(\textbf{X}\) approaches zero, our
 uncertainty visualisation should be visually indistinguishable from
-Figure~\ref{fig-dist-example-1}. Looking at the plots, we would observe
-this behaviour in Figure~\ref{fig-dist-example-3}, but not
-Figure~\ref{fig-dist-example-2}. This is why we assert that
-Figure~\ref{fig-dist-example-3} is the random matrix version of the
-\texttt{geom\_density} function in Figure~\ref{fig-dist-example-1}.
+\textbf{?@fig-dist-example-1}. Looking at the plots, we would observe
+this behaviour in \textbf{?@fig-dist-example-3}, but not
+\textbf{?@fig-dist-example-2}. This is why we assert that
+\textbf{?@fig-dist-example-3} is the random matrix version of the
+\texttt{geom\_density} function in \textbf{?@fig-dist-example-1}.
 
 \section{Generalising the visual
 function}\label{generalising-the-visual-function}
@@ -886,7 +857,7 @@ statistics. It makes sense that these methods would be the most
 flexible, as a sample is just outcomes on \(M(\Omega)\), and quantiles
 are just ordered samples. However, the notion of ``ordering'' which is
 required for quantile representations produce two problems for a
-flexibile visualisation system. The first problem is that quantiles
+flexible visualisation system. The first problem is that quantiles
 communicate an explicit ordering on \(\Omega\). While the data at this
 stage is technically on the real line \(M(\Omega)\), the quantiles will
 not have meaning if \(\Omega\) is unordered. When visualising Using
@@ -1009,8 +980,8 @@ flexibility required for EDA. By allowing flexible distribution
 representations, \texttt{ggdist} is focused on looking at distribution
 as values in their own right, rather than integrating uncertainty into
 existing visualisation systems. This is also how the visual function in
-Figure~\ref{fig-dist-example-2} diverges from the visual function in
-Figure~\ref{fig-dist-example-1}. It is important to understand that
+\textbf{?@fig-dist-example-2} diverges from the visual function in
+\textbf{?@fig-dist-example-1}. It is important to understand that
 neither approach is a subset of the other, they are orthogonal, and most
 of the plots made in \texttt{ggdist} cannot be made using
 \texttt{ggdibbler}. While there are instances that both \texttt{ggdist}
@@ -1220,7 +1191,7 @@ deterministic graphics made by Definition~\ref{def-vfunc} are simply a
 special case of Definition~\ref{def-vgeneral}, where every cell is a
 degenerate distribution.
 
-\begin{definition}[The generlaised visual
+\begin{definition}[The generalised visual
 function]\protect\hypertarget{def-vgeneral}{}\label{def-vgeneral}
 
 Let \(\textbf{X}\) be a random matrix on the probability space
@@ -1235,22 +1206,25 @@ V = A \circ O \circ G^* \circ S^* \circ M
 
 \end{definition}
 
-While anticlimactic this visual function is the same function that was
-used to make every single uncertainty visualisation in this paper, and
-it should allow you to make an uncertainty visualisation version of any
-graphic that can be described with the grammar of graphics. It can
-already be used to make an uncertainty visualisation of any plot that
-can be made with \texttt{ggplot2} using \texttt{ggdibbler}.
-Figure~\ref{fig-illustration} illustrates this flexibility by showing a
-collection of plots that were all made using this generalised visual
-function. We can see that there is flexibility in both plot type, as we
-display line plots, maps, pie charts, histograms, bubble charts, and
-network diagrams, and in aesthetic as position, colour, size, slope, and
-other aesthetics all have a random variable mapped to them. A single
-plot can even have multiple sources of uncertainty simultaneously mapped
-to different aesthetics. By establishing a set of rules that will almost
-always work, we save ourselves from having to design bespoke software
-for every single individual case.
+\section{\texorpdfstring{Implementation in
+\texttt{ggdibbler}}{Implementation in ggdibbler}}\label{implementation-in-ggdibbler}
+
+The visual function given by Definition~\ref{def-vgeneral} should allow
+you to make an uncertainty visualisation version of any graphic that can
+be described with the grammar of graphics. We have implemented this
+theory in the R package, \texttt{ggdibbler}, which is a \texttt{ggplot2}
+extension that allows users to create an uncertain version of any
+\texttt{ggplot2} graphic. Figure~\ref{fig-illustration} illustrates this
+flexibility by showing a collection of plots that were all made using
+this generalised visual function. We can see that there is flexibility
+in both plot type, as we display line plots, maps, pie charts,
+histograms, bubble charts, and network diagrams, and in aesthetic as
+position, colour, size, slope, and other aesthetics all have a random
+variable mapped to them. A single plot can even have multiple sources of
+uncertainty simultaneously mapped to different aesthetics. By
+establishing a set of rules that will almost always work, we save
+ourselves from having to design bespoke software for every single
+individual case.
 
 \begin{figure}
 
@@ -1272,21 +1246,32 @@ equivalent.}
 
 \end{figure}%
 
-\section{\texorpdfstring{Implementation in
-\texttt{ggdibbler}}{Implementation in ggdibbler}}\label{implementation-in-ggdibbler}
+While we have established the conceptual theory that would underpin a
+flexible uncertainty visualisation system, there are considerations that
+need to be made when implementing the theory as practical software.
+Specifically, we should discuss the data objects that allow us to work
+with random matrices, the design of the user interface, and the
+computational complexity that comes with uncertain plots. This section,
+will detail these components.
 
-The thinking behind the implementation is that it needs to build on the
-grammar of graphics, which was implemented in \texttt{ggplot2}. From a
-user perspective, the interface should seamlessly flow between the
-deterministic and the random matrix input to define their plots. Here,
-we explain how this is achieved.
+\subsection{The software design}\label{the-software-design}
+
+The way that a user interacts with a piece of software can help
+communicate the mechanisms or theory that underpins it. The statistical
+theory behind random matricies, visual convergence, and continuous
+mapping theorem that underpins the \texttt{ggdibbler} package might be
+too complicated for someone trying to make a simple scatter plot, but a
+basic understanding of these ideas is required to use the package
+correctly. Therefore, when designing the functions, we opted to subtly
+communicate these ideas through coding paradigms and function names.
 
 Readers familiar with programming paradigms might look at
 Definition~\ref{def-vfunc} and Theorem~\ref{thm-cmt} and immediately
-think of object-oriented programming (OOP). And, they would be right,
-\texttt{ggplot2} can be considered to be an object-oriented system with
-a functional-feeling interface. Actually, the bulk of functionality
-underlying R structures can be considered to be object-oriented.
+think of object-oriented programming (OOP). These readers would be
+right, \texttt{ggplot2} can be considered to be an object-oriented
+system with a functional-feeling interface. Actually, the bulk of
+functionality underlying R structures can be considered to be
+object-oriented.
 
 In OOP systems, data is stored as objects and methods that operate on
 these objects. The user interacts with these objects only through the
@@ -1311,8 +1296,8 @@ same function to different classes of input \citep{Wickham2019}. For
 example, this paradigm would allow us to create a \texttt{draw} function
 that accepts both \texttt{polygons} and \texttt{lines}, drawing either
 one without any special input from the user. The \texttt{sf} package's
-\texttt{geom\_sf} funtion allows users to indiscriminately pass points,
-lines, and polygons to the function which responsd exactly as the user
+\texttt{geom\_sf} function allows users to indiscriminately pass points,
+lines, and polygons to the function which responds exactly as the user
 expects, plotting geoms appropriate to the spatial class passed in. OOP
 is the logical approach for uncertainty visualisation, as we want to
 convey that \(V\) is the same function regardless of the input type.
@@ -1323,15 +1308,18 @@ Not only is OOP theoretically consistent with our goals, but it is also
 the most practical approach. Using OOP allows us to hide unnecessary
 complexity, which is particularly helpful for uncertainty visualisation,
 as the abstract nature of uncertainty causes it to be quite error-prone.
-This approach will also make it easier to perform EDA, as the most
-flexible programming systems make no assumptions about our data;
-instead, they react to the object input by the user to determine the
-initial mapping \citep{Leland2005}. This principle is already carried
-through in \texttt{ggplot2}, where plots automatically adapt to
-categorical, continuous, discrete, or date-time inputs by having an OOP
-scale, \(M\). While it would be nice to implement \texttt{ggdibbler} as
-an uncertainty visualisation system requires more intensive changes to
-\(V\).
+Visualising uncertainty without the guardrails put up by
+\texttt{ggdibbler} can lead to cases where uncertainty is visualised as
+a separate variable, and the graphic does not have the statistical
+properties guaranteed by the package. This approach will also make it
+easier to perform EDA, as the most flexible programming systems make no
+assumptions about our data; instead, they react to the object input by
+the user to determine the initial mapping \citep{Leland2005}. This
+principle is already carried through in \texttt{ggplot2}, where plots
+automatically adapt to categorical, continuous, discrete, or date-time
+inputs by having an OOP scale, \(M\). While it would be nice to
+implement \texttt{ggdibbler} as an uncertainty visualisation system
+requires more intensive changes to \(V\).
 
 The implicit relationship between \texttt{ggdibbler} and
 \texttt{ggplot2} is communicated through the syntax of the code.
@@ -1339,8 +1327,8 @@ Ideally, if all of \texttt{ggplot2} were built on an OOP system, we
 could just create an ``uncertainty'' version of all the \texttt{ggplot2}
 functions, allowing users to pass distributions without even noticing
 the change in the underlying package. That is, both
-Figure~\ref{fig-dist-example-1} and Figure~\ref{fig-dist-example-3}
-would use the syntax,
+\textbf{?@fig-dist-example-1} and \textbf{?@fig-dist-example-3} would
+use the syntax,
 \texttt{ggplot(data\ =\ density\_data)\ +\ geom\_density(aes(x\ =\ x))}
 where the visualisation software runs the \texttt{ggdibler} code if
 \texttt{x} is a \texttt{distirbutional} object. As \texttt{ggplot2} is
@@ -1349,76 +1337,95 @@ not built on an OOP system, this is not possible, so instead,
 name. This allows us to maintain similar naming conventions to the
 related \texttt{ggplot2} function, while also being explicit about what
 the function does. For example, the code that makes
-Figure~\ref{fig-dist-example-1} is
+\textbf{?@fig-dist-example-1} is
 \texttt{ggplot(data\ =\ density\_data)\ +\ geom\_density(aes(x\ =\ xmean))},
-while the code that makes Figure~\ref{fig-dist-example-3} is
+while the code that makes \textbf{?@fig-dist-example-3} is
 \texttt{ggplot(data\ =\ density\_data)\ +\ geom\_density\_sample(aes(x=xdist))}.
 This syntax still conveys the idea that the visual function is
 identical; it is only the input that has changed.
 
-While this appears seamless when users interact with it, there are
-several changes to \(V\) that are required to have these functions work
-as well as they do. First, we need to update the scale to work with
-distribution inputs. Second, we need to update the statistics to give us
-a distribution statistic alongside our standard plot statistics. Third,
-we need to adjust our position modifiers so that we have ways to
-visualise all the crowding we get from replacing a single point with an
-entire distribution. With all these components together, we should have
-\(V(\textbf{X})\), a visualisation function that can accept random
-matrices.
+This strong theoretical foundation doesn't only give us an intuitive
+function design, but it also allows us to have a lot of versatility
+built on a shockingly simple code base. Despite the package covering the
+full range of geoms in \texttt{ggplot2}, the bulk of \texttt{ggdibbler}
+is a single function that does the sample and group adjustment, and a
+second function that nests the positions (if needed). Every
+\texttt{geom\_*} has a \texttt{geom\_*\_sample} counterpart that calls
+these core functions, and then passes the data through the standard
+\texttt{geom\_*} pipeline, with no little to no bespoke adjustments for
+individual geoms. A significant amount of the simplicity of the design
+comes from the packages dependencies: \texttt{distributional}
+\citep{distributional}, \texttt{ggplot2} \citep{ggplot2}, \texttt{dplyr}
+\citep{dplyr}, \texttt{rlang} \citep{rlang}, \texttt{lifecycle}
+\citep{lifecycle}, \texttt{scales} \citep{scales}, \texttt{tidyr}
+\citep{tidyr}, \texttt{tibble} \citep{tibble}, \texttt{cli} \citep{cli},
+and \texttt{sf} \citep{sf}.
 
-\subsection{\texorpdfstring{The \texttt{data} in
-\texttt{ggdibbler}}{The data in ggdibbler}}\label{the-data-in-ggdibbler}
+\subsection{\texorpdfstring{Representing uncertainty using
+\texttt{distributional}}{Representing uncertainty using distributional}}\label{representing-uncertainty-using-distributional}
 
-XXX Not sure if this goes here. And it probably needs more on the
-implications of the different choices.
+The theoretical framework we have presented assumes you already have a
+random matrix input and thus far, we have somewhat ignored how you would
+go about making one. This is because quantifying uncertainty and
+representing as a data object is fundamentally part of the data
+manipulation stage of our analysis, so it should be kept as separate as
+possible from the visualisation stage \citep{ggplot2}. This gives users
+full transparency in \emph{what} precisely they are visualising
+\citep{ggplot2}. In \texttt{ggdibbler}, this separation is created by
+leveraging the \texttt{distributional} package \citep{distributional},
+which allows users to store distributions inside data frames as
+individual cells. \texttt{ggdibbler} works from the assumption that
+users have already quantified the uncertainty as distributions before
+attempting to visualise it, building a system that allows for
+\texttt{distributional} inputs.
 
-Quantifying uncertainty and representing it in the data is fundamentally
-part of the data manipulation stage of our analysis. Therefore,
-according to the philosophy proposed by \citet{ggplot2}, it should be
-kept as separate as possible from the visualisation stage of our
-analysis to give users full transparency in \emph{what} precisely they
-are visualising \citep{ggplot2}. In \texttt{ggdibbler}, this separation
-is created by leveraging the \texttt{distributional} package
-\citep{distributional}, which allows users to store distributions inside
-data frames as individual cells. \texttt{ggdibbler} works from the
-assumption that users have already quantified the uncertainty as
-distributions before attempting to visualise it, building a system that
-allows for \texttt{distributional} inputs. For help on how to quantify
-uncertainty see \citet{Mason2024}. Here, we will discuss how to redesign
-a data visualisation such that we can pass a random matrix just as
-easily as a deterministic data frame.
+The \texttt{ggdibbler} package is designed to accept any
+\texttt{distributional} input. There are two ways you can define a
+distribution in \texttt{distribtional}:
 
-There are two ways to provide the distribution to the \texttt{ggplot2}
-function: (1) distribution and its parameters, (2) a set of samples.
-Both are \texttt{list} objects. The data sets in the package,
-\texttt{toy\_temp\_dist} and \texttt{uncertain\_mpg}, are examples of
-each type, respectively.
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  A theoretical distribution defined by the distribution and it's
+  parameters, or
+\item
+  An empirical distribution defined by a set of samples
+\end{enumerate}
 
-The purpose of the distribution is to accommodate classical statistics,
-or even Bayesian thinking, where the distribution is known or specified.
-The reason for being able to specify the distribution through samples is
-to accommodate the common situation today that the distribution may not
-be known, but we can describe it with samples. Such a situation might
-arise when we have bootstrap samples describing the variability.
+Most types of uncertainty can be represented as one of the two cases, so
+the software is surprisingly flexible. The purpose of the distribution
+is to accommodate classical statistics, or even Bayesian thinking, where
+the distribution is known or specified. The reason for being able to
+specify the distribution through samples is to accommodate the common
+situation today that the distribution may not be known, but we can
+describe it with samples. Such a situation might arise when we have
+bootstrap samples describing the variability.
 
-\subsubsection{Choice of sample size}\label{choice-of-sample-size}
+The \texttt{ggdibbler} software implements a full uncertain replication
+of \texttt{ggplot2}, including the examples. This requires
+\texttt{ggdibbler} to have uncertain versions of all the data sets used
+in the\texttt{ggplot2} examples, made in distributional, including (but
+not limited to) \texttt{uncertain\_mpg}, \texttt{uncertain\_faithful},
+and \texttt{uncertain\_economics}. These examples make use of both the
+theoretical and empirical distribution types. This allows users to
+immediately start using \texttt{ggdibbler} with familiar data and plots,
+making the system less daunting to integrate into an existing data
+analysis pipeline.
 
-The eagle-eyed Bayesians out there might read the previous section and
-think, ``Isn't this just a reinvention of the Monte Carlo (MC) method
-applied to a visual function?'' To which we would reply, ``Yes, yes, it
-is''. This approach to uncertainty visualisation is functionally a MC
-method, with the final aggregation of the data performed visually rather
-than computationally. This means that \texttt{ggdibbler} can encounter
-similar problems to the MC method.
+\subsection{Additional computational
+complexity}\label{additional-computational-complexity}
 
-When selecting a sample size, we need to consider a few things: the
-trade-off between computational cost and accuracy, and the curse of
-dimensionality. This means that the more random variables you feed into
-the plot, the bigger the sample size needs to be. But the bigger the
-sample size gets, the more computationally expensive the plots become to
-make and render. In \texttt{ggdibbler}, this sample size is controlled
-by the \texttt{times} argument, which is set to \texttt{10} by default.
+Replacing a single plot with a large sample of plots can significantly
+increase the computational complexity of the visualisation. The more
+random variables we feed into the plot, the bigger the sample size needs
+to be, but the bigger the sample size gets, the more computationally
+expensive the plots become to make and render. These are simply
+manifestations of the classic statistics trade-off between computational
+cost and accuracy, and the curse of dimensionality.
+
+In \texttt{ggdibbler}, this sample size is controlled by the
+\texttt{times} argument, which is set to \texttt{10} by default.
 Sometimes this is appropriate, sometimes it is not; it depends on the
 variance of the distributions, the particular plot type, the number of
 random variables fed in, etc. We cannot set a reliable and sensible
@@ -1464,47 +1471,46 @@ between renderings of the plot.}
 
 \end{figure}%
 
-\section{The perception of random
-plots}\label{the-perception-of-random-plots}
+Given this additional complexity, we might opt to skip the entire
+sampling procedure and instead just map the ``uncertainty'' to some kind
+of aesthetic. After all, despite only using samples to depict
+uncertainty, the \texttt{ggdibbler} documentation (along with this
+paper) is littered with plots that appear to be using the explicit
+mappings that are commonly associated with uncertainty. Blur, fuzziness,
+colour lightness, and shape/size frequently appear despite never being
+controlled through the aesthetics. Therefore, it might be more
+computationally effective to just control these elements directly.
 
-Some may read the previous sections and be amazed by the power that
-formalism through mathematics can bring; others may be annoyed by what
-they perceive as mathematical pedantry. If you fall into the latter
-category, this part of the paper is for you. In this final section, we
-will explain how the rules of visual statistics are \emph{not}
-mathematical pedantry, but rather a requirement, as it ensures we do not
-create graphics that are misleading, or downright wrong.
-
-Despite only using samples to depict uncertainty, the \texttt{ggdibbler}
-documentation (along with this paper) is littered with plots that appear
-to be using the explicit mappings that are commonly associated with
-uncertainty. Blur, fuzziness, colour lightness, and shape/size
-frequently appear despite never being controlled through the aesthetics.
-We call these aesthetics ``emergent'' aesthetics, as they can be
-generated through the combination of other mappings and variation in our
-data, while other aesthetics are primary aesthetics and will only appear
-in our plot if directly mapped. For example, colour hue is a primary
-aesthetic as we cannot combine black and white pixels in such a way that
-we create the colour red, but colour value is an emergent aesthetic
-because we \emph{can} use black and white dots to create a greyscale
-image. This is how \texttt{ggdibbler} visualises uncertainty.
-
-An example of emergent aesthetics is shown in
-Figure~\ref{fig-fuzzy-blur}, which depicts two examples from the
-\texttt{ggdibbler} documentation. In this plot, we can see that blur and
-fuzziness seem to have an unexpected distinction. Both blur and
+While this ideas is not unreasonable, and might be possible to implement
+in the future, we do not take this approach in \texttt{ggdibbler}, as
+directly mapping uncertainty seems to be wrought with danger. The source
+of the uncertainty and it's visual expression is tightly linked in a
+\texttt{ggdibbler} plot. Take, for example, the appearance of blurring
+and fuzziness shows in Figure~\ref{fig-fuzzy-blur}, which depicts
+\texttt{ggdibbler} fuzziness in a bubble chart, \texttt{ggdibbler} blur
+in a dotplot, and \texttt{ggdist} blur in a dotplot. Both blur and
 fuzziness use a transparent position adjustment, but blur is created
 through uncertainty in position, while fuzziness is created through
-uncertainty in size. Because the emergent aesthetics do not seem to
-interfere with each other, we can convey multiple types of uncertainty
-at once. Blur makes it more difficult to read the position but does not
-affect our ability to read the size, and vice versa for fuzziness. The
-inability to convey multiple types of uncertainty is the most common
-difficulty faced by uncertainty visualisation approaches
-\citep{geointerviews, Hadjimichael2024, MacEachren2005}. Utilising
-emergent aesthetics allows us to add multiple types of uncertainty and
-ensure that any signal suppression in the plot is directly tied to a
-specific source of uncertainty.
+uncertainty in size. This allows us to convey multiple types of
+uncertainty at once, as blur makes it more difficult to read the
+position but does not affect our ability to read the size, and vice
+versa for fuzziness. The inability to convey multiple types of
+uncertainty is the most common difficulty faced by uncertainty
+visualisation approaches
+\citep{geointerviews, Hadjimichael2024, MacEachren2005}. The blur and
+fuzziness in the \texttt{ggdibbler} plots is more of an ``emergent''
+aesthetic, that appears through the combination of transparency and
+randomness, this is in direct contrast to the \texttt{ggdist} blur,
+which is controlled top down. This type of plot is rather unusual for
+the \texttt{ggdist} package, as the uncertainty is controlled by a
+standard error, rather than a distributional input, and that error is
+mapped to a ``blur'' aesthetic. Looking closely at the plot, we can see
+a blurred cliff effect, where the blurring of some dots extend over the
+dots beneath them. Since the dots in a dotplot must be stacked on top of
+each other, this type of blurring would not be possible. This makes it
+unclear as to how the blur should be interpreted, and it indicates some
+kind of breakdown in the relationship between the data and its visual
+representation.
 
 \begin{figure}
 
@@ -1525,75 +1531,20 @@ impossible to generate that appearance from the underlying data.}
 
 \end{figure}%
 
-The aesthetic value of re-sampling may seem obvious to a viewer
-unfamiliar with the field of uncertainty visualisation, but emergent
-aesthetics are far from the standard approach. Manually controlling the
-aesthetics, which we refer to as the ``top-down approach'', is not only
-the standard, it is the assumed method. In their summary of the
-perceptual literature, \citet{MacEachren2005} seemed to hold the
-implicit assumption that uncertainty visualisation always involved
-measuring variance, and then explicitly mapping that variance to an
-aesthetic. The same sentiments were expressed by \citet{Leland2005}.
-Even \citet{Kay2023}, an advocate of re-sampling approaches within the
-field, suggested making a ``fuzzygram'', where the blur in a bar chart
-is manually controlled to ``look'' like sampling with a transparent bar
-chart without actually performing the sampling. The reasoning might be
-due to the computational or rendering cost, but there is very little
-justification provided in \citet{Kay2023} as to why we don't just
-generate the plots through re-sampling rather than trying to mimic the
-look.
-
-The top-down approaches also frequently run into issues that are
-completely absent from the emergent aesthetics approach. For example,
-\citet{Kay2023} noted having difficulty trying to ensure continuous and
-discrete visualisations had distinct appearances in \texttt{ggdist}, a
-distinction that would appear with no additional effort in
-\texttt{ggdibbler}. If the plots in Figure~\ref{fig-fuzzy-blur} were
-instead mapped using discrete distributions, we would get a staircase or
-jolted appearance, rather than the blur or fuzziness we get from
-continuous variables.
-
-Another risk of the top-down approaches is that authors often make
-``nonsense'' visualisations where the visual encoding of an aesthetic
-becomes disconnected from the data. We can see this aesthetic problem in
-the final plot Figure~\ref{fig-fuzzy-blur}, which depicts a
-\texttt{ggdist} plot with a blur applied using the standard error.\\
-If we make a \texttt{ggdibbler} variation of a \texttt{ggdist} plot, it
-would look like the blurry \texttt{ggdibbler} plot in
-Figure~\ref{fig-fuzzy-blur}, however, the \texttt{ggdist} plot looks
-slightly different, and the \texttt{ggdist} plot has blur on the
-individual dots rather than on the whole column. Since dots must be
-stacked on top of each other blur that extends over the lower dots,
-creating the blurred cliff effect we see in the plot, would simply not
-be possible. This makes it unclear as to how the blur should be
-interpreted, and it indicates some kind of breakdown in the relationship
-between the data and its visual representation. Unintelligible graphics
-are an incredibly rare problem for \texttt{ggdist} (the blurry dot plot
-might be the only example in the entire package), but they are a
-relatively frequent occurrence in the rest of the uncertainty
-visualisation literature.
-
-Not only do emergent aesthetics maintain the data mapping, but they also
-seem to be the ``natural'' interpretation that readers jump to when
-viewing these plots. For example, \citet{Boukhelifa2012} found that
-``sketchiness'' when displayed on a map was attributed to uncertainty in
-spatial location, which they saw as a flaw in the use of sketchiness on
-a map. This is particularly interesting because if we were making the
-same graphic with emergent aesthetics, the only possible way for
-``sketchiness'' to appear is through uncertainty in \emph{the either the
-longitude or latitude of the spatial location}. Another common finding,
-that size can be percieved as uncertainty
-\citep{geointerviews, Maceachren2012}, can be derrived from our
-approach. Size can appear as an emergent aesthetic in a map when we have
-uncertainty in \emph{both the longitude and latitude of the spatial
-location}. We can actually see a variation of this in
-Figure~\ref{fig-correct-times} as each distribution takes on the shape
-and size of the underlying random variable. In that sense, larger and
-lighter shapes are, in fact, more uncertain than shapes that are smaller
-darker. Similar findings can be found time and time again in the
-visualisation literature, indicating that approaches that go against the
-emergent aesthetic principles are likely to be met with confusion and
-misinterpretation by users.
+Breaking the connection between the data and it's visual representation
+would result in us losing the desirable statistical properties that are
+guaranteed by \texttt{ggdibbler}. This breakdown appears to be quite
+common when we try to manually map uncertainty to an aesthetic
+\citep{Mason2024}. Additionally, a flexible EDA system should allow
+\emph{any} combination of \emph{any} uncertain aesthetics and working
+out how these combinations of random variables should appear would be
+incredibly laborious, if not impossible. Additionally, this approach
+would almost defeat the purpose of the system, as the whole point of
+visualising the data to begin with, is that we \emph{don't already know}
+what it should look like. For these reasons, trying to directly map
+uncertainty to an aesthetic might be better computationally, but would
+likely result in more headaches than it would be worth, if it were
+possible at all.
 
 \section{Conclusions and future
 research}\label{conclusions-and-future-research}
@@ -1609,35 +1560,40 @@ By defining the visual function mathematically, we leveraged the concept
 of continuity to evaluate the behaviour of visual statistics. This
 approach uncovers a wealth of other statistical concepts we could
 translate to statistical graphics. Building on this work, we should
-prove the visual differentiability metric \(d\) is a metric on \(\Psi\)
-and use it to investigate other concepts like bias/variance trade-off,
+prove investigate other concepts like bias/variance trade-off,
 statistical sufficiency, and other convergence properties for visual
 statistics. In this vein, we should also identify the minimum level of
-variance in a plot that is required for visual convergence, a concept
-that is related to the concept of ``just noticeable differences'' in
-psychophysics. On the topic of convergent graphics, it would be
-interesting to find out if all plots with the same limiting visual
-statistic have some underlying computation in common. This curiosity is
-quite similar to the question of visual uniqueness posed by
-\citet{ggplot2}. When looking into interactive visualisations
-\citet{Bartonicek2025} also found underlying links between the
-mathematical functions we plot and their visual representations, so we
-wonder if there is a more ``fundamental'' version of the grammar of
-graphics that can make this link more explicit. In mathematics, all
-functions can essentially be broken down into a basic increment/step
-function (something akin to stacking in graphics), so we do wonder if a
-similar principle can be applied to plots.
+variance in a plot that is required for the human perception of visual
+convergence, related to the concept of ``just noticeable differences''
+in psychophysics. Similarly, it would be useful to know if there are
+principles for determining the sample size required for visual
+convergence, as it would give us a convenient ceiling on the
+computational complexity of the plots.
+
+On the topic of convergent graphics, it would be interesting to find out
+if all plots with the same limiting visual statistic have some
+underlying computation in common. This curiosity is quite similar to the
+question posed by \citet{ggplot2}, where they asked if plots that are
+visually identical, that are made using different grammar adjustments,
+have some underlying principle in common. When looking into interactive
+visualisations \citet{Bartonicek2025} also found underlying links
+between the mathematical functions we plot and their visual
+representations, so we wonder if there is a more ``fundamental'' version
+of the grammar of graphics that can make this link more explicit. In
+mathematics, all functions can essentially be broken down into a basic
+increment/step function (something akin to stacking in graphics), so we
+do wonder if a similar principle can be applied to plots.
 
 The motivation for a more fundamental building block of statistical
-graphics can also be found in our discussion on emergent aesthetics. The
-emergent aesthetics blur the line between the statistic and geometric
-stages of plot building, begging the question ``Should we explicitly map
-a statistic, or allow it to emerge through the visualisation process?''
-To solve this problem, we would need to start out by untangling which
-aesthetics are primary aesthetics, and which aesthetics are emergent
-aesthetics. We would also need to understand the conditions under which
-each of these aesthetics arises and the position adjustments that lead
-to them.
+graphics can also be found in our brief discussion on emergent
+aesthetics. The emergent aesthetics blur the line between the statistic
+and geometric stages of plot building, begging the question ``Should we
+explicitly map a statistic, or allow it to emerge through the
+visualisation process?'' To solve this problem, we would need to start
+out by untangling which aesthetics are primary aesthetics, and which
+aesthetics are emergent aesthetics. We would also need to understand the
+conditions under which each of these aesthetics arises and the position
+adjustments that lead to them.
 
 Position adjustments have historically been an afterthought when
 building graphics, but this work, alongside the work of
@@ -1667,17 +1623,17 @@ The first author of this paper is supported in part by a scholarship
 from the the Australian Energy Market Operator. This research was
 supported by the Commonwealth through an Australian Government Research
 Training Program Scholarship {[}DOI:
-https://doi.org/10.82133/C42F-K220{]}. The R packages were used for this
-work were: \texttt{tidyverse} \citep{tidyverse}, \texttt{distributional}
-\citep{distributional}, \texttt{ggdist} \citep{Kay2023},
-\texttt{ggdibbler} \citep{ggdibbler}, \texttt{patchwork}
-\citep{patchwork}, \texttt{khroma} \citep{khroma}, \texttt{tidygraph}
-\citep{tidygraph}, \texttt{khroma} \citep{khroma}, \texttt{ggraph}
-\citep{ggraph}, \texttt{ozmaps} \citep{ozmaps}, \texttt{sf} \citep{sf},
-and \texttt{ggthemes} \citep{ggthemes}. The first author would also like
+https://doi.org/10.82133/C42F-K220{]}. The first author would also like
 to thank Mitchell O'Hara-Wild, Cynthia Huang, and Ze-Yu Zhong for their
-comments and feedback that substantially improved the work. The GitHub
-repository for this paper can be found at
+comments and feedback which substantially improved the work. The R
+packages were used for this work were: \texttt{tidyverse}
+\citep{tidyverse}, \texttt{distributional} \citep{distributional},
+\texttt{ggdist} \citep{Kay2023}, \texttt{ggdibbler} \citep{ggdibbler},
+\texttt{patchwork} \citep{patchwork}, \texttt{khroma} \citep{khroma},
+\texttt{tidygraph} \citep{tidygraph}, \texttt{khroma} \citep{khroma},
+\texttt{ggraph} \citep{ggraph}, \texttt{ozmaps} \citep{ozmaps},
+\texttt{sf} \citep{sf}, and \texttt{ggthemes} \citep{ggthemes}. The
+GitHub repository for this paper can be found at
 https://github.com/harriet-mason/paper-ggdibbler which contains the
 files required to reproduce this article in full.
 
