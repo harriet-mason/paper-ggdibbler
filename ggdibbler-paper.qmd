@@ -1167,7 +1167,7 @@ The GitHub repository for this paper can be found at https://github.com/harriet-
 
 ```{r, include=FALSE, eval=FALSE}
 library(spelling)
-qmd <- "03-chap3.qmd"
+qmd <- "ggdibbler-paper.qmd"
 #ignore <- readLines("WORDLIST")
 check_spelling <- spell_check_files(
   qmd,
