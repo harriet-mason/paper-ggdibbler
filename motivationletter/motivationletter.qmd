@@ -1,0 +1,21 @@
+---
+author: Harriet Mason
+qualifications: B.Sc. (Hons) in Statistics
+position: PhD student
+www: https://harrietmason.netlify.app/
+email: harriet.m.mason@gmail.com
+#signature: sigfile.png
+address:
+  - Editors
+  - Journal of Computational and Graphical Statistics
+opening: "Dear Professors Chen, Sangalli, and Killick,"
+closing: "Sincerely"
+linestretch: 1.4
+format: letter-pdf
+---
+
+Please consider our manuscript entitled *“A Mathematical Framework and Software Implementation for Uncertainty Visualisation”* for publication in the *Journal of Computational and Graphical Statistics*.
+
+We believe that this work is a strong fit for *JCGS*, given the journal’s focus on innovative statistical graphics. Visualising uncertainty has been an active research area for about a decade, but the field lacks a common framework and foundation. This creates a vast disparity in how uncertainty is defined and treated, creating confusion and difficulty in comparing methodology. Our paper provides a solid statistical foundation on which to coordinate the efforts in the field. We hope that our work brings about positive change for this area of research. 
+
+We realise that the paper is longer than the recommended length. We feel the content is substantial as a potential field changer, and request that it be considered, at least on first review at this length. Thank you for the consideration of this manuscript. 
