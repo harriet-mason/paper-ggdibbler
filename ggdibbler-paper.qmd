@@ -123,13 +123,15 @@ We are going to build our uncertainty visualisation system upon a simple assumpt
 Once we have our distribution inputs, there is only one question left for our uncertainty visualisation system to solve.
 What exactly should it *do* with these distributions?
 
-Consider the case of a vector, $X$, that contains the heights of 15 different women, where each $x_i \in \mathbb{R}$ represents one measured height.
+Consider the case of a vector, $X$, that contains the heights of 15 different women, where each element of the vector $x_i \in \mathbb{R}$ represents one measured height.
 If we feed this vector into a density plot function, such as `geom_density()` from `ggplot2`, how should it behave? 
 Hopefully, this case is obvious, and the output of this function is shown in the `ggplot2` example in @fig-dist-example.
 A density curve of our data is estimated and displayed using a line geometry. 
 This is a straightforward example, but what happens when our input is a distribution? 
-This can occur if, for example, the tool used to record the heights has an inherent measurement error.
-Now, we have a vector, $\textbf{X}$, of 15 distributions, where each $\textbf{x}_i \sim N(x_i, \sigma_i)$, where $x_i \in X$ is the recorded value, and $\sigma_i$ is an estimated variance based on the environmental conditions of the measurement. 
+This is quite a common scenario in statistics.
+We frequently have observations with measurement error, output from inferential procedures, or anonymised data that has been imbued with noise, all of which would be more accurately represented by a data set with distribuional rather than deterministic units. 
+In the case of our height example, lets say our measurements for $X$ were calculated using a special new hight measuring laser, and this tool has some known measurement error that changes depending on the environmental conditions, which we ignored in our visualisation of $X$.
+Now, we have a vector, $\textbf{Y}$, of 15 distributions, where each $\textbf{y}_i \sim N(x_i, \sigma_i)$, where $x_i \in X$ is the recorded value used in our deterministic visualisation, and $\sigma_i$ the measurement error. 
 There are two routes we can take when it comes to visualising this estimate. 
 The second plot in @fig-dist-example is made using `ggdist`, and it shows the case where we are interested in the distribution of each individual measurement. 
 The third plot is made using `ggdibbler`, which places the emphasis on the full data density *but* carries forward the variability in the density that comes with having distributional inputs.
@@ -178,7 +180,7 @@ In the `ggdibbler` plot, we are not interested in the uncertainty in and of itse
 Given these two approaches, which plot is the "correct" visualisation depends on the goals of our analysis and what we are looking to infer from making the plot.
 However, this freedom to choose disappears if we want to design a visualisation system for EDA.
 If we want to design a visualisation system for EDA, the method must always work, which means any *existing* plot should always have an "uncertain" counterpart. 
-Therefore, when designing a system for EDA, we are actually interested in a slightly different question: "Which plot is the correct behaviour of `geom_density` with the distributional input, $\textbf{X}$?".
+Therefore, when designing a system for EDA, we are actually interested in a slightly different question: "Which plot is the correct behaviour of `geom_density` with the distributional input, $\textbf{Y}$?".
 The answer to this question is definitively, the `ggdibbler` plot. 
 The reasoning is rooted in strong statistical foundations; we just need to expand the concepts to visual statistics.
 
@@ -195,7 +197,7 @@ The notation used for visual statistics builds on that developed in @Majumder201
 
 ::: {#def-deterministic}
 ## Deterministic matrix
-Let $\textbf{A}$ be an $m \times n$ matrix on the sample space $\Omega$. A is a deterministic matrix if $a_{i,j} \forall i,j$ are single-value (non-random) entries.
+Let $A$ be an $m \times n$ matrix on the sample space $\Omega$. A is a deterministic matrix if $a_{i,j} \forall i,j$ are single-value (non-random) entries.
 :::
 
 
@@ -309,8 +311,8 @@ Therefore, we will usually approximate this convergence by using visual distingu
 
 
 ### Returning to the density plot example
-In our density example, we defined $\textbf{X}$ and $X$ such that $\textbf{x}_i \xrightarrow{p} x_i, \forall i = 1,...,15$ as $var(\textbf{x}_i) \xrightarrow{} 0$. Therefore, as the variance of our distributions approach zero, $\textbf{X}\xrightarrow{p}X$ and we should see $V(\textbf{X})\xrightarrow{p}V(X)$. 
-That is, as the variance of all the heights in $\textbf{X}$ approaches zero, our uncertainty visualisation should be visually indistinguishable from the `ggplot2` plot of @fig-dist-example.
+In our density example, we defined $\textbf{Y}$ and $X$ such that $\textbf{y}_i \xrightarrow{p} x_i, \forall i = 1,...,15$ as $var(\textbf{y}_i) \xrightarrow{} 0$. Therefore, as the variance of our distributions approach zero, $\textbf{Y}\xrightarrow{p}X$ and we should see $V(\textbf{Y})\xrightarrow{p}V(X)$. 
+That is, as the measurement error in $\textbf{Y}$ approaches zero, our uncertainty visualisation should be visually indistinguishable from the `ggplot2` plot of @fig-dist-example.
 Looking at the plots, we would observe this behaviour in the `ggdibbler` plot, but not the `ggdist` plot.
 This is why we assert that the `ggdibbler` plot is the random matrix version of the `geom_density` function from `ggplot2`.
 

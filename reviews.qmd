@@ -47,20 +47,21 @@ This article defines and formalizes a visual function mathematically to apply an
   
   
 ## Reviewer 2
-Comments to the Author
 This paper describes ggdibbler, an R package that extends ggplot2 to incorporate uncertainty by using a vector of random variables as the input to a plotting function. The paper is very well written and clear, and the package is a useful contribution to uncertainty visualization. I would advocate for the paper’s acceptance.
 
 I do have some feedback to help improve the paper, mostly minor. I will preface my notes by saying that my expertise is more in visualization than statistics, and I am not the most familiar with conventions of statistical notation. Please feel free to disregard any of it, and please keep in mind that I was not able to fully evaluate the definitions and that they should be looked at by someone with more statistical knowledge than I have.
 
 Section 2:
-– In the motivating example (here and later in section 3.3), it is slightly difficult to tell X  and X apart. Can they be made more visually distinct?
+– In the motivating example (here and later in section 3.3), it is slightly difficult to tell X  and X apart. Can they be made more visually distinct? *Done*
 
 Section 3.1:
-– In definition 3.2, the order of terms in the equation is different from the order of the definitions of each term.
+– In definition 3.2, the order of terms in the equation is different from the order of the definitions of each term. *As V is a composite function, the terms appear in the opposite order to the order they are applied. We used the order that the function is applied so readers see how the output of one section of the function flows into the next. If we changed the order of the terms, we feel that it would create a different type of friction.*
+
+<!-- Should we swap it? -->
 
 Section 3.2.1:
 – The example about the two rectangles on top of each other not being a stacked bar chart could use a tad bit more context, it’s not entirely clear to me how that contributes to the point being made.
-<!-- Question: would it be worthwhile to replicate the plot in the paper (with permission from Adam/Simon/Paul) -->
+<!-- Question: would it be worthwhile to replicate the plot in the paper (with permission from Adam/Simon/Paul)? Otherwise it might just be easier to remove the example. -->
 
 – The point at the very end of the section about visual distinctions between plots makes it sound like the only relevant aspect of human perception is that people have different JNDs. There are also aspects of human perception (e.g. color perception) that are not uniform and therefore do not map linearly to the magnitude of the difference. This could be worth mentioning or acknowledging.
 
