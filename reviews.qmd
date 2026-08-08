@@ -1,0 +1,87 @@
+---
+title: "Reviewer Response"
+format: html
+editor: visual
+---
+## Summary Response
+
+## Reviewer 1
+This article defines and formalizes a visual function mathematically to apply and extend the grammar of graphics to visualizing uncertainty. The authors introduce an R package ggplot2 extension, ggdibbler for implementing these visualizations. This is a useful and novel tool in the graphics world. This manuscript was well written and well organized. Below are suggestions for improving consistency and clarity of the content:  
+
+- Use consistency with text type for R packages (mathtype)
+  - Abstract (pg 1 line 27) – “ggdibler” and “ggplot2” 
+
+- Double check that for all of the plots with multiple images there is consistent use a b c to denote and reference each of the figures (e.g. Figure 9, Figure 10).  
+
+- Ensure citations for all packages are included 
+  - Pg 2 line 54 – ggplot2, ggbeeswarm, etc.
+  - Pg 15 line 51 – add chapter number for uncertainty visualization for The Grammar of Graphics. 
+  - Similarly, some places there are repeat citations close together (top of pg 33). 
+
+- A few places an example might be helpful: 
+  - How to get the distributional inputs 
+  - What a data set with random variables might look like and how this differs from a data set deterministic values (e.g., pg 4 line 10, how the sd is estimated/connected in line 36) 
+  - The argument of the visualization of the random variables converging to the deterministic visualization is strong, is there a way to visually show this? (pg 12 line 30) 
+  - Elaboration on Figure 11. What is the underlying data referred to pg 37 line 27? A more in depth explanation of the data for each of the small images in Figure 11 could be useful. 
+
+- I commend the authors for their careful notation and definitions/proofs. In the formal definitions: 
+  - Is E defined? (Pg 7 line 49) is this the same E as in Theorem 3.1 on pg 9? 
+  - Figure 3 is useful for the example of distributional inputs. However, I am struggling with how the probability for each Bernouli comes about (e.g., ID 1 has p = 0.7 which in my mind translates to probability of female being 70% but ID 1 is Male on the deterministic data side. Is this discrepancy intentional to show uncertainty? 
+
+- Can the authors elaborate on pg 11 line 46: “If we are able to see a difference in two plots, it is definitely there.” How does this relate to our eyes wanting to detect patterns? What if we are just seeing noise? 
+
+- It does not appear this paper is about demonstrating the use of ggdibbler, but more focused on defining a mathematical framework for visualization. However, ggdibbler is used to implement this framework and It could be useful to show examples/syntax in code blocks. It wasn’t until pg 32 that I understood you would still initialize with ggplot2. 
+  - Similarly, there are inputs that were a bit confusing to follow without a formal “documentation of functions” (e.g., drawID pg 22, pg 32 code blocks for ggplot2 & ggdibbler syntax, pg 34 times). Suggestion to formalize the ggdibbler syntax and a table with some of the inputs for the various geom_xx_sample geometries. 
+  
+  
+## Reviewer 2
+Comments to the Author
+This paper describes ggdibbler, an R package that extends ggplot2 to incorporate uncertainty by using a vector of random variables as the input to a plotting function. The paper is very well written and clear, and the package is a useful contribution to uncertainty visualization. I would advocate for the paper’s acceptance.
+
+I do have some feedback to help improve the paper, mostly minor. I will preface my notes by saying that my expertise is more in visualization than statistics, and I am not the most familiar with conventions of statistical notation. Please feel free to disregard any of it, and please keep in mind that I was not able to fully evaluate the definitions and that they should be looked at by someone with more statistical knowledge than I have.
+
+Section 2:
+– In the motivating example (here and later in section 3.3), it is slightly difficult to tell X  and X apart. Can they be made more visually distinct?
+
+Section 3.1:
+– In definition 3.2, the order of terms in the equation is different from the order of the definitions of each term.
+
+Section 3.2.1:
+– The example about the two rectangles on top of each other not being a stacked bar chart could use a tad bit more context, it’s not entirely clear to me how that contributes to the point being made.
+<!-- Question: would it be worthwhile to replicate the plot in the paper (with permission from Adam/Simon/Paul) -->
+
+– The point at the very end of the section about visual distinctions between plots makes it sound like the only relevant aspect of human perception is that people have different JNDs. There are also aspects of human perception (e.g. color perception) that are not uniform and therefore do not map linearly to the magnitude of the difference. This could be worth mentioning or acknowledging.
+
+Section 3.3
+– I found the terminology in this section hard to follow, especially while flipping back and forth to the density example. A section number would be helpful for the density example, and perhaps a bit of a reminder about the example as well as a textual explanation of the syntax.
+
+Section 4.2
+– The “Mr Potato Head” example is not well explained and requires cultural knowledge, this analogy could use more context for those who are unfamiliar with the reference.
+
+– At the end of 4.2.3, where it says “we can only allow statistical representation that output a range that is equivalent to the input space”, I was left wondering which statistical representations this excludes.
+
+Section 4.4
+– Typo: “a HOPs” -> “a HOP”
+
+– To my understanding, a value-suppressing uncertainty palette is not a plot, but rather a color palette to be used in plot types (e.g. maps), so I’m not clear on how it can be made in ggdibbler using a transparency position adjustment.
+
+– Fig 8: I was confused by the “text & transparency” and “text & jitter” subplots. I can see that transparency works better than a position adjustment for text, but I don’t see why anyone would visualize boolean data as text, so this felt contrived and not that useful of an example.
+
+Section 5.2
+– Typo, missing a space between “the” and “ggplot2” at the bottom of page 33
+
+Section 5.3
+– “we advise you to pick a sample size”: the second person here was a bit jarring, I suggest changing to “we advise users” or something similar
+
+General comments:
+– I really like the illustrative figures (e.g. Fig 2 and Fig 3), I found them incredibly helpful for understanding the paper
+
+– Some of the figures (e.g. Fig 4) are pretty hard to see when printed in black & white. It could be worth printing or exporting the paper in black & white to make sure you are happy with how they look.
+
+
+## Editor
+A couple of minor points in addition to those pointed out by the reviewers:
+
+- Figure 6b:  Including standard error ribbons for each sample seems to contradict the goal of NOT visualising a second statistic (in this case standard error).
+
+- A general question:  would it be possible (and useful) to visually encode the fact that multiple samples are being visualised? Otherwise, how is the viewer to know that there are multiple samples instead of just more data values (particularly in a scatter plot)?
