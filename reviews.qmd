@@ -3,6 +3,8 @@ title: "Reviewer Response"
 format: html
 editor: visual
 ---
+# Journal Reviews
+
 ## Summary Response
 
 ## Reviewer 1
@@ -100,3 +102,19 @@ A couple of minor points in addition to those pointed out by the reviewers:
 - Figure 6b:  Including standard error ribbons for each sample seems to contradict the goal of NOT visualising a second statistic (in this case standard error).
 
 - A general question:  would it be possible (and useful) to visually encode the fact that multiple samples are being visualised? Otherwise, how is the viewer to know that there are multiple samples instead of just more data values (particularly in a scatter plot)?
+
+
+# Thesis Reviews
+**Only included temporarily so they are all together. Remove and move to thesis response after edits have been made**
+
+## Alan
+p. 30: In the explanation for “G”, I believe that “where is the geometry function that maps each” should be “where E is the geometry function that maps each” 
+
+## Mine
+Figure 3.3: There are typos in the sketch — “Bernoulli” should have two Ls. 
+
+Figure 3.5: I’m having a hard time truly grasping what I’m seeing, especially in (c) and (d). And maybe that’s the point of this figure. But still, I would have appreciated a bit more guidance on how to read them. 
+
+Figure 3.8: I don’t agree with “transparency works well for text” — or maybe “well” should be better defined here. The transparency plot makes me feel a bit dizzy, so I wouldn’t consider it a great visualisation. That being said, I agree that it’s better than dodging. Just articulating a “works better because …” could go a long way here. 
+
+Figure 3.9: Since the caption says it uses code similar to ggplot2, it would be worthwhile to share the code.
