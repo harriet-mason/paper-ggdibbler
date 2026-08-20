@@ -1,27 +1,25 @@
 % Options for packages loaded elsewhere
-% Options for packages loaded elsewhere
 \PassOptionsToPackage{unicode}{hyperref}
 \PassOptionsToPackage{hyphens}{url}
 \PassOptionsToPackage{dvipsnames,svgnames,x11names}{xcolor}
 %
 \documentclass[
   12pt]{article}
-\usepackage{xcolor}
+
 \usepackage{amsmath,amssymb}
-\setcounter{secnumdepth}{5}
 \usepackage{iftex}
 \ifPDFTeX
   \usepackage[T1]{fontenc}
   \usepackage[utf8]{inputenc}
   \usepackage{textcomp} % provide euro and other symbols
 \else % if luatex or xetex
-  \usepackage{unicode-math} % this also loads fontspec
+  \usepackage{unicode-math}
   \defaultfontfeatures{Scale=MatchLowercase}
   \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
 \fi
 \usepackage{lmodern}
-\ifPDFTeX\else
-  % xetex/luatex font selection
+\ifPDFTeX\else  
+    % xetex/luatex font selection
 \fi
 % Use upquote if available, for straight quotes in verbatim environments
 \IfFileExists{upquote.sty}{\usepackage{upquote}}{}
@@ -39,6 +37,9 @@
 }{% if KOMA class
   \KOMAoptions{parskip=half}}
 \makeatother
+\usepackage{xcolor}
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\setcounter{secnumdepth}{5}
 % Make \paragraph and \subparagraph free-standing
 \makeatletter
 \ifx\paragraph\undefined\else
@@ -64,8 +65,8 @@
 \makeatother
 
 
-\usepackage{longtable,booktabs,array}
-\newcounter{none} % for unnumbered tables
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}\usepackage{longtable,booktabs,array}
 \usepackage{calc} % for calculating minipage widths
 % Correct order of tables after \paragraph or \subparagraph
 \usepackage{etoolbox}
@@ -77,35 +78,17 @@
 \makesavenoteenv{longtable}
 \usepackage{graphicx}
 \makeatletter
-\newsavebox\pandoc@box
-\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
-  \sbox\pandoc@box{#1}%
-  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
-  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
-  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
-  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
-  \else\usebox{\pandoc@box}%
-  \fi%
-}
+\def\maxwidth{\ifdim\Gin@nat@width>\linewidth\linewidth\else\Gin@nat@width\fi}
+\def\maxheight{\ifdim\Gin@nat@height>\textheight\textheight\else\Gin@nat@height\fi}
+\makeatother
+% Scale images if necessary, so that they will not overflow the page
+% margins by default, and it is still possible to overwrite the defaults
+% using explicit options in \includegraphics[width, height, ...]{}
+\setkeys{Gin}{width=\maxwidth,height=\maxheight,keepaspectratio}
 % Set default figure placement to htbp
+\makeatletter
 \def\fps@figure{htbp}
 \makeatother
-
-
-
-
-
-\setlength{\emergencystretch}{3em} % prevent overfull lines
-
-\providecommand{\tightlist}{%
-  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
-
-
-
- 
-\usepackage[]{natbib}
-\bibliographystyle{agsm}
-
 
 \addtolength{\oddsidemargin}{-.5in}%
 \addtolength{\evensidemargin}{-1in}%
@@ -147,12 +130,12 @@
 \floatname{codelisting}{Listing}
 \newcommand*\listoflistings{\listof{codelisting}{List of Listings}}
 \usepackage{amsthm}
-\theoremstyle{definition}
-\newtheorem{definition}{Definition}[section]
-\theoremstyle{plain}
-\newtheorem{proposition}{Proposition}[section]
 \theoremstyle{plain}
 \newtheorem{theorem}{Theorem}[section]
+\theoremstyle{plain}
+\newtheorem{proposition}{Proposition}[section]
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
 \theoremstyle{remark}
 \AtBeginDocument{\renewcommand*{\proofname}{Proof}}
 \newtheorem*{remark}{Remark}
@@ -166,9 +149,16 @@
 \@ifpackageloaded{caption}{}{\usepackage{caption}}
 \@ifpackageloaded{subcaption}{}{\usepackage{subcaption}}
 \makeatother
+
+\ifLuaTeX
+  \usepackage{selnolig}  % disable illegal ligatures
+\fi
+\usepackage[]{natbib}
+\bibliographystyle{agsm}
 \usepackage{bookmark}
+
 \IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
-\urlstyle{same}
+\urlstyle{same} % disable monospaced font for URLs
 \hypersetup{
   pdftitle={A Mathematical Framework and Software Implementation for Uncertainty Visualisation},
   pdfauthor={Harriet Mason; Dianne Cook; Sarah Goodwin; Susan VanderPlas},
@@ -190,7 +180,7 @@
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\date{April 24, 2026}
+\date{August 20, 2026}
 \title{\bf A Mathematical Framework and Software Implementation for
 Uncertainty Visualisation}
 \author{
@@ -222,8 +212,8 @@ are ill-defined for random variable inputs and redefine them in a way
 that guarantees both the flexibility required for EDA and the
 statistical sensibility of CMT. This formalisation represents a complete
 integration of uncertainty into the grammar of graphics, which we show
-by implementing the theory in the R package, ``ggdibbler''. The
-ggdibbler software is a ``ggplot2'' extension that allows users to
+by implementing the theory in the R package, \texttt{ggdibbler}. The
+ggdibbler software is a \texttt{ggplot2} extension that allows users to
 replace the data of any plotting function with a random variable, with
 the guarantee that the visualisation will have the same convergence
 properties as its underlying data.
@@ -266,9 +256,11 @@ do not extend to the landscape of uncertainty visualisation software.
 This assumption would be wrong. Even just within the R ecosystem of
 \texttt{ggplot2} extensions, there is an overwhelming number of choices,
 leaving users unclear when each package should be used and for what
-purposes. A density plot can be made using \texttt{ggplot2},
-\texttt{ggbeeswarm}, \texttt{ggridges}, \texttt{ggrain},
-\texttt{ggdist}, \texttt{ggpointdensity}, and \texttt{ggdensity}, all
+purposes. A density plot can be made using \texttt{ggplot2}
+\citep{ggplot2}, \texttt{ggbeeswarm} \citep{ggbeeswarm},
+\texttt{ggridges} \citep{ggridges}, \texttt{ggrain} \citep{ggrain},
+\texttt{ggdist} \citep{Kay2023}, \texttt{ggpointdensity}
+\citep{ggpointdensity}, and \texttt{ggdensity} \citep{ggdensity}, all
 packages with similar descriptions and overlapping designs. This is not
 to say these packages are pointless: they have thousands of downloads
 per week and were motivated by a gap in the literature. Rather, this
@@ -313,21 +305,28 @@ visualisation system to solve. What exactly should it \emph{do} with
 these distributions?
 
 Consider the case of a vector, \(X\), that contains the heights of 15
-different women, where each \(x_i \in \mathbb{R}\) represents one
-measured height. If we feed this vector into a density plot function,
-such as \texttt{geom\_density()} from \texttt{ggplot2}, how should it
-behave? Hopefully, this case is obvious, and the output of this function
-is shown in the \texttt{ggplot2} example in
+different women, where each element of the vector \(x_i \in \mathbb{R}\)
+represents one measured height. If we feed this vector into a density
+plot function, such as \texttt{geom\_density()} from \texttt{ggplot2},
+how should it behave? Hopefully, this case is obvious, and the output of
+this function is shown in the \texttt{ggplot2} example in
 Figure~\ref{fig-dist-example}. A density curve of our data is estimated
 and displayed using a line geometry. This is a straightforward example,
-but what happens when our input is a distribution? This can occur if,
-for example, the tool used to record the heights has an inherent
-measurement error. Now, we have a vector, \(\textbf{X}\), of 15
-distributions, where each \(\textbf{x}_i \sim N(x_i, \sigma_i)\), where
-\(x_i \in X\) is the recorded value, and \(\sigma_i\) is an estimated
-variance based on the environmental conditions of the measurement. There
-are two routes we can take when it comes to visualising this estimate.
-The second plot in Figure~\ref{fig-dist-example} is made using
+but what happens when our input is a distribution? This is quite a
+common scenario in statistics. We frequently have observations with
+measurement error, output from inferential procedures, or anonymised
+data that has been imbued with noise, all of which would be more
+accurately represented by a data set with distribuional rather than
+deterministic units. In the case of our height example, lets say our
+measurements for \(X\) were calculated using a special new hight
+measuring laser, and this tool has some known measurement error that
+changes depending on the environmental conditions, which we ignored in
+our visualisation of \(X\). Now, we have a vector, \(\textbf{Y}\), of 15
+distributions, where each \(\textbf{y}_i \sim N(x_i, \sigma_i)\), where
+\(x_i \in X\) is the recorded value used in our deterministic
+visualisation, and \(\sigma_i\) the measurement error. There are two
+routes we can take when it comes to visualising this estimate. The
+second plot in Figure~\ref{fig-dist-example} is made using
 \texttt{ggdist}, and it shows the case where we are interested in the
 distribution of each individual measurement. The third plot is made
 using \texttt{ggdibbler}, which places the emphasis on the full data
@@ -338,7 +337,7 @@ comes with having distributional inputs.
 
 \centering{
 
-\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-dist-example-1.png}
+\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-dist-example-1.png}
 
 }
 
@@ -371,7 +370,7 @@ any \emph{existing} plot should always have an ``uncertain''
 counterpart. Therefore, when designing a system for EDA, we are actually
 interested in a slightly different question: ``Which plot is the correct
 behaviour of \texttt{geom\_density} with the distributional input,
-\(\textbf{X}\)?''. The answer to this question is definitively, the
+\(\textbf{Y}\)?''. The answer to this question is definitively, the
 \texttt{ggdibbler} plot. The reasoning is rooted in strong statistical
 foundations; we just need to expand the concepts to visual statistics.
 
@@ -407,9 +406,9 @@ inference.
 \begin{definition}[Deterministic
 matrix]\protect\hypertarget{def-deterministic}{}\label{def-deterministic}
 
-Let \(\textbf{A}\) be an \(m \times n\) matrix on the sample space
-\(\Omega\). A is a deterministic matrix if \(a_{i,j} \forall i,j\) are
-single-value (non-random) entries.
+Let \(A\) be an \(m \times n\) matrix on the sample space \(\Omega\). A
+is a deterministic matrix if \(a_{i,j} \forall i,j\) are single-value
+(non-random) entries.
 
 \end{definition}
 
@@ -444,7 +443,7 @@ V = A \circ O \circ G \circ S \circ M
   \(G\) converts two (for a 2D graph) position columns
   \(X_{[.,k]},X_{[.,l]}\) to values that represent magnitudes in space
   returning an \(X_{n_2,m_2}\) matrix on the bounded plane \(B^2\). We
-  can further decompose \(G\) into \(G = E\circ P\), where is the
+  can further decompose \(G\) into \(G = E\circ P\), where \(E\) is the
   geometry function that maps each \(x_{i,j} \forall j=k,l\) from \(R\)
   to the bounded plane \(B^2\), and \(P\) is a position modifier
   function that checks for overlapping values in \(X_{n_2,m_2}\) and
@@ -465,7 +464,7 @@ V = A \circ O \circ G \circ S \circ M
 
 \centering{
 
-\pandocbounded{\includegraphics[keepaspectratio]{drawings/grammar3.jpeg}}
+\includegraphics{drawings/grammar3.jpeg}
 
 }
 
@@ -506,8 +505,8 @@ theorem]\protect\hypertarget{thm-cmt}{}\label{thm-cmt}
 
 Let \(\textbf{X}\) and \(\textbf{Y}\) be \(n \times m\) random matrices,
 and let \(Z\) be an \(n \times m\) deterministic matrix. Let
-\(f: E\xrightarrow{} E'\) be a continuous function from one metric
-space, \(E\), to another \(E'\). Then:
+\(f: Q \xrightarrow{} Q'\) be a continuous function from one metric
+space, \(Q\), to another \(Q'\). Then:
 \[\textbf{X} \xrightarrow{} \textbf{Y} \Rightarrow f(\textbf{X}) \xrightarrow{} f(\textbf{Y})\]
 
 and
@@ -602,10 +601,7 @@ Therefore, by contradiction, \(h\) is not a metric.
 As long as our graphics system does not let \(A\) map to increments
 \(< \epsilon\), this should not be a problem, but due to differences in
 human perception, \(\epsilon\) is not constant for the entire human
-population, and this system would be impossible to implement. This means
-that we might not be able to visually distinguish every plot that is
-different in \(\Psi\), but if we are able to \emph{see} a difference in
-two plots, it is definitely there.
+population, and this system would be impossible to implement.
 
 \subsubsection{Visual convergence}\label{visual-convergence}
 
@@ -631,20 +627,27 @@ has converged to a deterministic graphic, that is,
 
 \end{definition}
 
-We will usually approximate this convergence by using visual
+Even though \(h\) is not a metric, for cases where the difference is
+above the threshold of \(\epsilon\) it should still be a continuous
+(albeit often warped) mapping of \(\Psi\), and can therefore be used as
+a crude approximation. To be more explicit, if we are able to percieve a
+difference between our two plots such that \(h(V_1, V_2) \neq 0\), then
+it must be the case that \(g(V_1, V_2) > \epsilon\), and since
+\(\epsilon > 0\), there must be a difference in the two plots.
+Therefore, we will usually approximate this convergence by using visual
 distinguishability, similar to the approach taken by the lineup
 protocol.
 
 \subsection{Returning to the density plot
 example}\label{returning-to-the-density-plot-example}
 
-In our density example, we defined \(\textbf{X}\) and \(X\) such that
-\(\textbf{x}_i \xrightarrow{p} x_i, \forall i = 1,...,15\) as
-\(var(\textbf{x}_i) \xrightarrow{} 0\). Therefore, as the variance of
-our distributions approach zero, \(\textbf{X}\xrightarrow{p}X\) and we
-should see \(V(\textbf{X})\xrightarrow{p}V(X)\). That is, as the
-variance of all the heights in \(\textbf{X}\) approaches zero, our
-uncertainty visualisation should be visually indistinguishable from the
+In our density example, we defined \(\textbf{Y}\) and \(X\) such that
+\(\textbf{y}_i \xrightarrow{p} x_i, \forall i = 1,...,15\) as
+\(var(\textbf{y}_i) \xrightarrow{} 0\). Therefore, as the variance of
+our distributions approach zero, \(\textbf{Y}\xrightarrow{p}X\) and we
+should see \(V(\textbf{Y})\xrightarrow{p}V(X)\). That is, as the
+measurement error in \(\textbf{Y}\) approaches zero, our uncertainty
+visualisation should be visually indistinguishable from the
 \texttt{ggplot2} plot of Figure~\ref{fig-dist-example}. Looking at the
 plots, we would observe this behaviour in the \texttt{ggdibbler} plot,
 but not the \texttt{ggdist} plot. This is why we assert that the
@@ -701,7 +704,7 @@ probability measure \(P_{M(X)}(A) = P(M^{-1}(A))\).
 
 \centering{
 
-\includegraphics[width=0.8\linewidth,height=\textheight,keepaspectratio]{drawings/scale.jpeg}
+\includegraphics[width=0.8\textwidth,height=\textheight]{drawings/scale.png}
 
 }
 
@@ -777,9 +780,9 @@ this might affect the rest of the plot. It is not unreasonable to assume
 that the distribution statistic should be interchangeable, as this is
 how the \emph{rest} of the grammar operates. Even \citet{Leland2005}
 himself expressed this sentiment in the uncertainty visualisation
-chapter of The Grammar of Graphics. What this sentiment fails to realise
-is that the interchangeable nature of the grammar comes from its
-formalisation, a formalisation that does not properly integrate
+section (chapter 15) of The Grammar of Graphics. What this sentiment
+fails to realise is that the interchangeable nature of the grammar comes
+from its formalisation, a formalisation that does not properly integrate
 uncertainty. When we take the time to formalise uncertainty within the
 visualisation function, we quickly see that the way we represent our
 distribution does not have a neutral impact on the other components of
@@ -810,7 +813,7 @@ visualisation harder to read, as it should be.
 
 \centering{
 
-\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-meanprob-1.png}
+\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-meanprob-1.png}
 
 }
 
@@ -931,7 +934,7 @@ requirement for \texttt{geom\_abline}.
 
 \centering{
 
-\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-circle-line-1.png}
+\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-circle-line-1.png}
 
 }
 
@@ -975,7 +978,7 @@ in the background for each sample.
 
 \centering{
 
-\includegraphics[width=0.8\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-grouping-need-1.png}
+\includegraphics[width=0.8\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-grouping-need-1.png}
 
 }
 
@@ -1128,7 +1131,7 @@ uncertainty visualisation simultaneously.
 
 \centering{
 
-\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-positions-1.png}
+\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-positions-1.png}
 
 }
 
@@ -1185,7 +1188,7 @@ paper.
 
 \centering{
 
-\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-rightposition-1.png}
+\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-rightposition-1.png}
 
 }
 
@@ -1249,7 +1252,7 @@ individual case.
 
 \centering{
 
-\includegraphics[width=0.9\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-illustration-1.png}
+\includegraphics[width=0.9\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-illustration-1.png}
 
 }
 
@@ -1389,14 +1392,14 @@ would go about making one. This is because quantifying uncertainty and
 representing it as a data object is fundamentally part of the data
 manipulation stage of our analysis, so it should be kept as separate as
 possible from the visualisation stage \citep{ggplot2}. This gives users
-full transparency in \emph{what} precisely they are visualising
-\citep{ggplot2}. In \texttt{ggdibbler}, this separation is created by
-leveraging the \texttt{distributional} package \citep{distributional},
-which allows users to store distributions inside data frames as
-individual cells. \texttt{ggdibbler} works from the assumption that
-users have already quantified the uncertainty as distributions before
-attempting to visualise it, building a system that allows for
-\texttt{distributional} inputs.
+full transparency in \emph{what} precisely they are visualising. In
+\texttt{ggdibbler}, this separation is created by leveraging the
+\texttt{distributional} package \citep{distributional}, which allows
+users to store distributions inside data frames as individual cells.
+\texttt{ggdibbler} works from the assumption that users have already
+quantified the uncertainty as distributions before attempting to
+visualise it, building a system that allows for \texttt{distributional}
+inputs.
 
 The \texttt{ggdibbler} package is designed to accept any
 \texttt{distributional} input. There are two ways you can define a
@@ -1474,7 +1477,7 @@ uniform distributions).
 
 \centering{
 
-\includegraphics[width=0.9\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-correct-times-1.png}
+\includegraphics[width=0.9\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-correct-times-1.png}
 
 }
 
@@ -1536,7 +1539,7 @@ representation.
 
 \centering{
 
-\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{ggdibbler-paper_files/figure-pdf/fig-fuzzy-blur-1.png}
+\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-fuzzy-blur-1.png}
 
 }
 
@@ -1658,7 +1661,7 @@ https://github.com/harriet-mason/paper-ggdibbler, which contains the
 files required to reproduce this article in full.
 
 
-\bibliography{paper.bib}
+  \bibliography{paper.bib}
 
 
 

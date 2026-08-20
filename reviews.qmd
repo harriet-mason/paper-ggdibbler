@@ -31,10 +31,8 @@ This article defines and formalizes a visual function mathematically to apply an
 <!-- I cannot find the location of some of these examples. -->
 
 - I commend the authors for their careful notation and definitions/proofs. In the formal definitions: 
-  - Is E defined? (Pg 7 line 49) is this the same E as in Theorem 3.1 on pg 9? *Ah, good point. In this context E is just a generic metric space, so it is different to the geometry function defined on page 7. We have changed the metric space E to a different letter to avoid confusion.*
-  - Figure 3 is useful for the example of distributional inputs. However, I am struggling with how the probability for each Bernouli comes about (e.g., ID 1 has p = 0.7 which in my mind translates to probability of female being 70% but ID 1 is Male on the deterministic data side. Is this discrepancy intentional to show uncertainty? *Another good point. The visualisation was simply an illustration of how the scale works and deterministic matrix was not intended to be a point prediciton of the random matrix, even though that makes far more sense. We have now fixed updated the graphic so this is the case. Thank you for the feedback. *
-  
-<!-- Need to fix this figure when I have my ipad -->
+  - Is E defined? (Pg 7 line 49) Is this the same E as in Theorem 3.1 on pg 9? *Ah, good point. In this context, E is just a generic metric space, so it is different to the geometry function defined on page 7. We have changed the notation of the generic metric space, E, to Q to avoid confusion.*
+  - Figure 3 is useful for the example of distributional inputs. However, I am struggling with how the probability for each Bernouli comes about (e.g., ID 1 has p = 0.7 which in my mind translates to probability of female being 70% but ID 1 is Male on the deterministic data side. Is this discrepancy intentional to show uncertainty? *Thank you! This was a good catch. It looks like we accidentally flipped the scale in the random matrix visualisation (but not the scale). We have now fixed this, and the probabilities are consistent between the deterministic and random matrices. Thank you for flagging this error.*
 
 - Can the authors elaborate on pg 11 line 46: “If we are able to see a difference in two plots, it is definitely there.” How does this relate to our eyes wanting to detect patterns? What if we are just seeing noise? 
 
@@ -43,9 +41,9 @@ This article defines and formalizes a visual function mathematically to apply an
 - It does not appear this paper is about demonstrating the use of ggdibbler, but more focused on defining a mathematical framework for visualization. However, ggdibbler is used to implement this framework and It could be useful to show examples/syntax in code blocks. It wasn’t until pg 32 that I understood you would still initialize with ggplot2. 
   - Similarly, there are inputs that were a bit confusing to follow without a formal “documentation of functions” (e.g., drawID pg 22, pg 32 code blocks for ggplot2 & ggdibbler syntax, pg 34 times). Suggestion to formalize the ggdibbler syntax and a table with some of the inputs for the various geom_xx_sample geometries. 
   
-<!-- *We have included a brief example alongside some documentation of the functions* -->
+<!-- I think I should make a side by side example with ggplot2 and ggdibler with the code as well (i.e. two columns). Add a side by side comparison of the functions to the appendix? Seems a bit verbose to include it in the main body.  -->
 
-<!-- I am not 100% sure how much is required for "documentation of functions" -->
+<!-- I am not 100% sure how much is required for "documentation of functions".  -->
   
   
 ## Reviewer 2
@@ -112,6 +110,7 @@ p. 30: In the explanation for “G”, I believe that “where is the geometry f
 
 ## Mine
 Figure 3.3: There are typos in the sketch — “Bernoulli” should have two Ls. 
+*Fixed*
 
 Figure 3.5: I’m having a hard time truly grasping what I’m seeing, especially in (c) and (d). And maybe that’s the point of this figure. But still, I would have appreciated a bit more guidance on how to read them. 
 
