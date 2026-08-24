@@ -8,43 +8,34 @@ editor: visual
 ## Summary Response
 
 ## Reviewer 1
-This article defines and formalizes a visual function mathematically to apply and extend the grammar of graphics to visualizing uncertainty. The authors introduce an R package ggplot2 extension, ggdibbler for implementing these visualizations. This is a useful and novel tool in the graphics world. This manuscript was well written and well organized. Below are suggestions for improving consistency and clarity of the content:  
-
-- Use consistency with text type for R packages (mathtype). See abstract (pg 1 line 27) – “ggdibler” and “ggplot2” 
-*Fixed*
+Use consistency with text type for R packages (mathtype). See abstract (pg 1 line 27) – “ggdibler” and “ggplot2” *Fixed*
 
 
-- Double check that for all of the plots with multiple images there is consistent use a b c to denote and reference each of the figures (e.g. Figure 9, Figure 10).  
-*Fixed*
+Double check that for all of the plots with multiple images there is consistent use a b c to denote and reference each of the figures (e.g. Figure 9, Figure 10).  *Fixed*
 
-- Ensure citations for all packages are included 
-  - Pg 2 line 54 – ggplot2, ggbeeswarm, etc. *Fixed*
-  - Pg 15 line 51 – add chapter number for uncertainty visualization for The Grammar of Graphics. *Fixed* 
-  - Similarly, some places there are repeat citations close together (top of pg 33). *Fixed*
+Ensure citations for all packages are included: Pg 2 line 54 – ggplot2, ggbeeswarm, etc. *Fixed*
 
-- A few places an example might be helpful: 
-  - How to get the distributional inputs 
-  - What a data set with random variables might look like and how this differs from a data set deterministic values (e.g., pg 4 line 10, how the sd is estimated/connected in line 36) 
-  - The argument of the visualization of the random variables converging to the deterministic visualization is strong, is there a way to visually show this? (pg 12 line 30) 
-  - Elaboration on Figure 11. What is the underlying data referred to pg 37 line 27? A more in depth explanation of the data for each of the small images in Figure 11 could be useful. 
+Pg 15 line 51 – add chapter number for uncertainty visualization for The Grammar of Graphics. *Fixed* 
+
+Similarly, some places there are repeat citations close together (top of pg 33). *Fixed*
+
+A few places an example might be helpful: 
+- How to get the distributional inputs *We have included an example of the code syntax that would be used to get a distributional data table, alongside the standard approach we currently use, in the section 5.2.*
+- What a data set with random variables might look like and how this differs from a data set deterministic values (e.g., pg 4 line 10, how the sd is estimated/connected in line 36) 
+- The argument of the visualization of the random variables converging to the deterministic visualization is strong, is there a way to visually show this? (pg 12 line 30) 
+- Elaboration on Figure 11. What is the underlying data referred to pg 37 line 27? A more in depth explanation of the data for each of the small images in Figure 11 could be useful. 
   
-<!-- I cannot find the location of some of these examples. -->
 
-- I commend the authors for their careful notation and definitions/proofs. In the formal definitions: 
-  - Is E defined? (Pg 7 line 49) Is this the same E as in Theorem 3.1 on pg 9? *Ah, good point. In this context, E is just a generic metric space, so it is different to the geometry function defined on page 7. We have changed the notation of the generic metric space, E, to Q to avoid confusion.*
-  - Figure 3 is useful for the example of distributional inputs. However, I am struggling with how the probability for each Bernouli comes about (e.g., ID 1 has p = 0.7 which in my mind translates to probability of female being 70% but ID 1 is Male on the deterministic data side. Is this discrepancy intentional to show uncertainty? *Thank you! This was a good catch. It looks like we accidentally flipped the scale in the random matrix visualisation (but not the scale). We have now fixed this, and the probabilities are consistent between the deterministic and random matrices. Thank you for flagging this error.*
+Is E defined? (Pg 7 line 49) Is this the same E as in Theorem 3.1 on pg 9? *Ah, good point. In this context, E is just a generic metric space, so it is different to the geometry function defined on page 7. We have changed the notation of the generic metric space, E, to Q to avoid confusion.*
 
-- Can the authors elaborate on pg 11 line 46: “If we are able to see a difference in two plots, it is definitely there.” How does this relate to our eyes wanting to detect patterns? What if we are just seeing noise? 
+Figure 3 is useful for the example of distributional inputs. However, I am struggling with how the probability for each Bernouli comes about (e.g., ID 1 has p = 0.7 which in my mind translates to probability of female being 70% but ID 1 is Male on the deterministic data side. Is this discrepancy intentional to show uncertainty? *Thank you! This was a good catch. It looks like we accidentally flipped the scale in the random matrix visualisation (but not the scale). We have now fixed this, and the probabilities are consistent between the deterministic and random matrices. Thank you for flagging this error.*
 
-*While earlier discussions about "seeing" things in plots were focused on pattern identification, here we are specifically referring to the ability to differentiate two plots. That is, being able to identify a difference between two plots requires there to be a difference between the two plots (assuming the viewer is not halucinating). Our choice of phrasing was quite similar to the way we described pattern identification which we agree made it confusing. We have updated the wording of this to section to make it clearer.*
+Can the authors elaborate on pg 11 line 46: “If we are able to see a difference in two plots, it is definitely there.” How does this relate to our eyes wanting to detect patterns? What if we are just seeing noise?  *While earlier discussions about "seeing" things in plots were focused on pattern identification, here we are specifically referring to the ability to differentiate two plots. That is, being able to identify a difference between two plots requires there to be a difference between the two plots (assuming the viewer is not halucinating). Our choice of phrasing was quite similar to the way we described pattern identification which we agree made it confusing. We have updated the wording of this to section to make it clearer.*
 
-- It does not appear this paper is about demonstrating the use of ggdibbler, but more focused on defining a mathematical framework for visualization. However, ggdibbler is used to implement this framework and It could be useful to show examples/syntax in code blocks. It wasn’t until pg 32 that I understood you would still initialize with ggplot2. 
-  - Similarly, there are inputs that were a bit confusing to follow without a formal “documentation of functions” (e.g., drawID pg 22, pg 32 code blocks for ggplot2 & ggdibbler syntax, pg 34 times). Suggestion to formalize the ggdibbler syntax and a table with some of the inputs for the various geom_xx_sample geometries. 
-  
-<!-- I think I should make a side by side example with ggplot2 and ggdibler with the code as well (i.e. two columns). Add a side by side comparison of the functions to the appendix? Seems a bit verbose to include it in the main body.  -->
+It does not appear this paper is about demonstrating the use of ggdibbler, but more focused on defining a mathematical framework for visualization. However, ggdibbler is used to implement this framework and It could be useful to show examples/syntax in code blocks. It wasn’t until pg 32 that I understood you would still initialize with ggplot2. *The specifics of the code are not relevant until that section of the paper, so we have not included it earlier, however, we did make a side by side example of ggplot2 and ggdibbler to make the distinction clearer when we do introduce it.*
 
-<!-- I am not 100% sure how much is required for "documentation of functions".  -->
-  
+Similarly, there are inputs that were a bit confusing to follow without a formal “documentation of functions” (e.g., drawID pg 22, pg 32 code blocks for ggplot2 & ggdibbler syntax, pg 34 times). Suggestion to formalize the ggdibbler syntax and a table with some of the inputs for the various geom_xx_sample geometries. *Since the changes are made at multiple points in the grammar of graphics fraework (layer, positions, parameters, etc), it is difficult to list them out in the paper. We have added code blocks that compare the ggplot2 and ggdibbler code. The drawID isn't actually ggdibbler syntax, and it actually just an tool for internal computation (which the user shouldn't have to interact with). This was unclear in the paper, so we have added an explanation and changed the styling of the variable. We feel as though times is sufficiently explained in the text (and it is not a major component of the paper) so it has been left as is. We could provide a table that compares ggplot2 and ggdibbler syntax in the supplementary material, but it would simultaneously be more lengthy and harder to find than the ggdibbler package documentation and vignettes which already have a list of functions available (all of which are named using the same conventions).*
+
   
 ## Reviewer 2
 This paper describes ggdibbler, an R package that extends ggplot2 to incorporate uncertainty by using a vector of random variables as the input to a plotting function. The paper is very well written and clear, and the package is a useful contribution to uncertainty visualization. I would advocate for the paper’s acceptance.
@@ -117,3 +108,8 @@ Figure 3.5: I’m having a hard time truly grasping what I’m seeing, especiall
 Figure 3.8: I don’t agree with “transparency works well for text” — or maybe “well” should be better defined here. The transparency plot makes me feel a bit dizzy, so I wouldn’t consider it a great visualisation. That being said, I agree that it’s better than dodging. Just articulating a “works better because …” could go a long way here. 
 
 Figure 3.9: Since the caption says it uses code similar to ggplot2, it would be worthwhile to share the code.
+
+# Extra Changes
+- Mention the paper that discusses ggdibbler, how they diverge, and the importance of using the grammar of graphics (to see plots as statistical objects) rather than as images
+
+- Mention the difficulties with choosing a metric (citing the Annals metric paper)

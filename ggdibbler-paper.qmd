@@ -567,13 +567,16 @@ q1 + q2 + q3 + q4 + plot_layout(ncol=4)
 This means that the only representation of a distribution that is equally as flexible as a point prediction is a sample of outcomes.
 Of course, we don't want a sample of individual points; we want a sample of geometric objects.
 To get this, we need to pass the data through the visual function in batches, where each batch represents an outcome of the full random matrix.
-In practice, this translates to "splitting" on the `drawID` in the Grammar of Graphics [@Leland2005], which involves modifying the `group` variable in `ggplot2` [@ggplot2] to include the `drawID`. 
+In practice, this translates to "splitting" on each resample  in the Grammar of Graphics [@Leland2005].
+For the sake of simplicity, we will give each outcome of the random matrix an ID number ${1,...,n}$, called a $drawID$.
+In practice, we can achieve this by adjusting our `group` variable in `ggplot2` [@ggplot2] so it is an interaction with $drawID$.
 @fig-grouping-need demonstrates the effect of grouping in the implementation. 
-Without appropriately handling the grouping in `geom_smooth`, the plot has only one fitted curve with a standard error artificially small due to a larger number of observations, which is wrong. Once the group variable is modified to include the `drawID`, the result is a fitted line for each sample, and also the choice to include a standard error ribbon faintly in the background for each sample. 
+Without appropriately handling the grouping in `geom_smooth`, the plot has only one fitted curve with a standard error artificially small due to a larger number of observations, which is wrong. 
+Once the group variable is modified to include the $drawID$, the result is a fitted line for each sample, and also the choice to include a standard error ribbon faintly in the background for each sample. 
 
 ```{r}
 #| label: fig-grouping-need
-#| fig-cap: "Modifying the group variable is essential for handling samples: (a) not done, giving an incorrect representation of the uncertainty, (b) group variable includes the `drawID`. We can see that we need to pass our samples through the visual function in batches to ensure that the statistics are not artificially changed by the sample size."
+#| fig-cap: "Modifying the group variable is essential for handling samples: (a) not done, giving an incorrect representation of the uncertainty, (b) group variable includes the drawID. We can see that we need to pass our samples through the visual function in batches to ensure that the statistics are not artificially changed by the sample size."
 #| fig-height: 4
 #| fig-width: 8
 #| out-width: 80%
@@ -592,7 +595,7 @@ l1 <- uncertain_mpg |>
 l2 <- ggplot(uncertain_mpg, aes(displ, hwy)) +
   geom_point_sample(alpha=0.01, seed = 22, times=100) +
   geom_smooth_sample(linewidth=0.1, alpha=0.01, seed = 22, times=100) +
-  ggtitle("b. group includes DrawID") +
+  ggtitle("b. group includes drawID") +
   theme(plot.title = element_text(size = tsize))
 
 l1 + l2 + plot_layout(ncol=2)
@@ -986,8 +989,53 @@ Ideally, if all of `ggplot2` were built on an OOP system, we could just create a
 That is, both the `ggplot2` and `ggdibbler` plots from @fig-dist-example would use the syntax, `ggplot(data = density_data) + geom_density(aes(x = x))` where the visualisation software runs the `ggdibler` code if `x` is a `distributional` object.
 As `ggplot2` is not built on an OOP system, this is not possible,  so instead, `ggdibbler` adds a `*_sample` suffix in the function name.
 This allows us to maintain similar naming conventions to the related `ggplot2` function, while also being explicit about what the function does.
-For example, the code that makes the `ggplot2` density is `ggplot(data = density_data) + geom_density(aes(x = xmean))`,  while the code that makes the  `ggdibbler` density is `ggplot(data = density_data) + geom_density_sample(aes(x=xdist))`. 
-This syntax still conveys the idea that the visual function is identical; it is only the input that has changed.
+A basic example of the difference between the `ggplot2` and `ggdibbler` code is shown in @fig-example.
+The `ggplot2` figure is made using the following code from @ggplot2.
+```{r}
+#| echo: true
+#| eval: false
+ggplot(smaller_diamonds,aes(x = "", fill=clarity)) + 
+  geom_bar(width =  1) + 
+  scale_fill_viridis_d() +
+  coord_polar (theta="y")
+```
+We can replicate this example, including the flexibility in the scale and coordinate fairly easily using `ggdibler`, the code for which is below.
+```{r}
+#| echo: true
+#| eval: false
+ggplot(smaller_uncertain_diamonds, aes(x = "", fill=clarity)) + 
+  geom_bar_sample(width =  1) + 
+  scale_fill_viridis_d() +
+  coord_polar (theta="y")
+```
+We can see that the syntax is identical other than the `_sample` suffix in the `ggdibbler` code.
+A full set of examples that show how you can manipulate other elements of the plot (such as the number of resamples or the nested positions) can be found in the `ggdibbler` documentation.
+
+
+```{r}
+#| label: fig-example
+#| fig-cap: "Two pie charts, replicated from the original ggplot2 layered grammar of graphics paper, that illustrates the similarity between the ggdibbler and ggplot2 code, as well of the flexibility of ggdibbler. Creating the uncertain version of the chart only requires a _sample suffix. The flexibility of ggplot2, which allows us to add coordinates and colour scales is maintained, and our stack_dodge bar chart becomes a pie chart with jagged edged."
+#| fig-height: 4
+#| fig-width: 12
+#| out-width: 90%
+#| fig-pos: "t"
+#| echo: false
+
+p1 <- ggplot(smaller_diamonds,aes(x = "", fill=clarity)) + 
+  geom_bar(width =  1) + 
+  scale_fill_viridis_d() +
+  coord_polar (theta="y") +
+  ggtitle("ggplot2")
+
+p2 <- ggplot(smaller_uncertain_diamonds,aes(x = "", fill=clarity)) + 
+  geom_bar_sample(width =  1) + 
+  scale_fill_viridis_d() +
+  coord_polar (theta="y") +
+  ggtitle("ggdibbler")
+
+p1 | p2
+```
+
 
 This strong theoretical foundation not only gives us an intuitive function design, but it also allows us to have a lot of versatility built on a shockingly simple code base.
 Despite the package covering the full range of geoms in `ggplot2`, the bulk of `ggdibbler` is a single function that does the sample and group adjustment, and a second function that nests the positions (if needed).
@@ -999,8 +1047,30 @@ The theoretical framework we have presented assumes you already have a random ma
 This is because quantifying uncertainty and representing it as a data object is fundamentally part of the data manipulation stage of our analysis, so it should be kept as separate as possible from the visualisation stage [@ggplot2].
 This gives users full transparency in *what* precisely they are visualising.
 In `ggdibbler`, this separation is created by leveraging the `distributional` package [@distributional], which allows users to store distributions inside data frames as individual cells. 
-`ggdibbler` works from the assumption that users have already quantified the uncertainty as distributions before attempting to visualise it, building a system that allows for `distributional` inputs. 
+For example, the `toy_temp_dist` data set is made from the `toy_temp` data set (both available in `ggdibbler`) using a very basic simple sampling distribution calculation.
+Usually we would simply calculate the mean and ignore the standard error, but this does not give us the full picture of our estimates, so we are able to use `distributional` to include the standard error.
+```{r}
+#| echo: true
+#| eval: false
+# Old calculation
+toy_temp_mean <- toy_temp |> 
+  group_by(county_name) |>
+  summarise(temp_mean = mean(recorded_temp))
 
+# New calculation
+toy_temp_dist <- toy_temp |> 
+  group_by(county_name) |>
+  summarise(temp_dist = dist_normal(mean(recorded_temp), 
+                                    sd(recorded_temp)/sqrt(n()))) 
+```
+
+```{r}
+#| echo: true
+#| eval: false
+# Include example here of deterministic and random matrix outputs?
+```
+
+This separation allows `ggdibbler` to work from the assumption that users have already quantified the uncertainty as distributions before attempting to visualise it, building a system that allows for `distributional` inputs. 
 The `ggdibbler` package is designed to accept any `distributional` input.
 There are two ways you can define a distribution in `distribtional`:  
 
@@ -1023,7 +1093,7 @@ Replacing a single plot with a large sample of plots can significantly increase 
 The more random variables we feed into the plot, the bigger the sample size needs to be, but the bigger the sample size gets, the more computationally expensive the plots become to make and render.
 These are simply manifestations of the classic statistics trade-off between computational cost and accuracy, and the curse of dimensionality. 
 
-In `ggdibbler`, this sample size is controlled by the `times` argument, which is set to `10` by default.
+In `ggdibbler`, this sample size is controlled by the `times` argument, which is set to `10` by default, which can be seen in @fig-example.
 Sometimes this is appropriate, sometimes it is not; it depends on the variance of the distributions, the particular plot type, the number of random variables fed in, etc. 
 We cannot set a reliable and sensible `times` argument that works for every plot in every situation, so instead we advise you to pick a sample size that allows your plot to visually converge. 
 This is a different type of convergence from the convergence to a deterministic `ggplot2` discussed earlier.

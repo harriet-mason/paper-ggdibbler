@@ -64,6 +64,46 @@
 \fi
 \makeatother
 
+\usepackage{color}
+\usepackage{fancyvrb}
+\newcommand{\VerbBar}{|}
+\newcommand{\VERB}{\Verb[commandchars=\\\{\}]}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}
+% Add ',fontsize=\small' for more characters per line
+\usepackage{framed}
+\definecolor{shadecolor}{RGB}{241,243,245}
+\newenvironment{Shaded}{\begin{snugshade}}{\end{snugshade}}
+\newcommand{\AlertTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\AnnotationTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\AttributeTok}[1]{\textcolor[rgb]{0.40,0.45,0.13}{#1}}
+\newcommand{\BaseNTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\BuiltInTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\CharTok}[1]{\textcolor[rgb]{0.13,0.47,0.30}{#1}}
+\newcommand{\CommentTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\CommentVarTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{\textit{#1}}}
+\newcommand{\ConstantTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{#1}}
+\newcommand{\ControlFlowTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{\textbf{#1}}}
+\newcommand{\DataTypeTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\DecValTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\DocumentationTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{\textit{#1}}}
+\newcommand{\ErrorTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\ExtensionTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\FloatTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\FunctionTok}[1]{\textcolor[rgb]{0.28,0.35,0.67}{#1}}
+\newcommand{\ImportTok}[1]{\textcolor[rgb]{0.00,0.46,0.62}{#1}}
+\newcommand{\InformationTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\KeywordTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{\textbf{#1}}}
+\newcommand{\NormalTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\OperatorTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\OtherTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\PreprocessorTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\RegionMarkerTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\SpecialCharTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\SpecialStringTok}[1]{\textcolor[rgb]{0.13,0.47,0.30}{#1}}
+\newcommand{\StringTok}[1]{\textcolor[rgb]{0.13,0.47,0.30}{#1}}
+\newcommand{\VariableTok}[1]{\textcolor[rgb]{0.07,0.07,0.07}{#1}}
+\newcommand{\VerbatimStringTok}[1]{\textcolor[rgb]{0.13,0.47,0.30}{#1}}
+\newcommand{\WarningTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{\textit{#1}}}
 
 \providecommand{\tightlist}{%
   \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}\usepackage{longtable,booktabs,array}
@@ -132,10 +172,10 @@
 \usepackage{amsthm}
 \theoremstyle{plain}
 \newtheorem{theorem}{Theorem}[section]
-\theoremstyle{plain}
-\newtheorem{proposition}{Proposition}[section]
 \theoremstyle{definition}
 \newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{proposition}{Proposition}[section]
 \theoremstyle{remark}
 \AtBeginDocument{\renewcommand*{\proofname}{Proof}}
 \newtheorem*{remark}{Remark}
@@ -180,7 +220,7 @@
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\date{August 20, 2026}
+\date{August 25, 2026}
 \title{\bf A Mathematical Framework and Software Implementation for
 Uncertainty Visualisation}
 \author{
@@ -962,17 +1002,19 @@ course, we don't want a sample of individual points; we want a sample of
 geometric objects. To get this, we need to pass the data through the
 visual function in batches, where each batch represents an outcome of
 the full random matrix. In practice, this translates to ``splitting'' on
-the \texttt{drawID} in the Grammar of Graphics \citep{Leland2005}, which
-involves modifying the \texttt{group} variable in \texttt{ggplot2}
-\citep{ggplot2} to include the \texttt{drawID}.
+each resample in the Grammar of Graphics \citep{Leland2005}. For the
+sake of simplicity, we will give each outcome of the random matrix an ID
+number \({1,...,n}\), called a \(drawID\). In practice, we can achieve
+this by adjusting our \texttt{group} variable in \texttt{ggplot2}
+\citep{ggplot2} so it is an interaction with \(drawID\).
 Figure~\ref{fig-grouping-need} demonstrates the effect of grouping in
 the implementation. Without appropriately handling the grouping in
 \texttt{geom\_smooth}, the plot has only one fitted curve with a
 standard error artificially small due to a larger number of
 observations, which is wrong. Once the group variable is modified to
-include the \texttt{drawID}, the result is a fitted line for each
-sample, and also the choice to include a standard error ribbon faintly
-in the background for each sample.
+include the \(drawID\), the result is a fitted line for each sample, and
+also the choice to include a standard error ribbon faintly in the
+background for each sample.
 
 \begin{figure}
 
@@ -985,9 +1027,9 @@ in the background for each sample.
 \caption{\label{fig-grouping-need}Modifying the group variable is
 essential for handling samples: (a) not done, giving an incorrect
 representation of the uncertainty, (b) group variable includes the
-\texttt{drawID}. We can see that we need to pass our samples through the
-visual function in batches to ensure that the statistics are not
-artificially changed by the sample size.}
+drawID. We can see that we need to pass our samples through the visual
+function in batches to ensure that the statistics are not artificially
+changed by the sample size.}
 
 \end{figure}%
 
@@ -1358,13 +1400,56 @@ not built on an OOP system, this is not possible, so instead,
 \texttt{ggdibbler} adds a \texttt{*\_sample} suffix in the function
 name. This allows us to maintain similar naming conventions to the
 related \texttt{ggplot2} function, while also being explicit about what
-the function does. For example, the code that makes the \texttt{ggplot2}
-density is
-\texttt{ggplot(data\ =\ density\_data)\ +\ geom\_density(aes(x\ =\ xmean))},
-while the code that makes the \texttt{ggdibbler} density is
-\texttt{ggplot(data\ =\ density\_data)\ +\ geom\_density\_sample(aes(x=xdist))}.
-This syntax still conveys the idea that the visual function is
-identical; it is only the input that has changed.
+the function does. A basic example of the difference between the
+\texttt{ggplot2} and \texttt{ggdibbler} code is shown in
+Figure~\ref{fig-example}. The \texttt{ggplot2} figure is made using the
+following code from \citet{ggplot2}.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{ggplot}\NormalTok{(smaller\_diamonds,}\FunctionTok{aes}\NormalTok{(}\AttributeTok{x =} \StringTok{""}\NormalTok{, }\AttributeTok{fill=}\NormalTok{clarity)) }\SpecialCharTok{+} 
+  \FunctionTok{geom\_bar}\NormalTok{(}\AttributeTok{width =}  \DecValTok{1}\NormalTok{) }\SpecialCharTok{+} 
+  \FunctionTok{scale\_fill\_viridis\_d}\NormalTok{() }\SpecialCharTok{+}
+  \FunctionTok{coord\_polar}\NormalTok{ (}\AttributeTok{theta=}\StringTok{"y"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+We can replicate this example, including the flexibility in the scale
+and coordinate fairly easily using \texttt{ggdibler}, the code for which
+is below.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{ggplot}\NormalTok{(smaller\_uncertain\_diamonds, }\FunctionTok{aes}\NormalTok{(}\AttributeTok{x =} \StringTok{""}\NormalTok{, }\AttributeTok{fill=}\NormalTok{clarity)) }\SpecialCharTok{+} 
+  \FunctionTok{geom\_bar\_sample}\NormalTok{(}\AttributeTok{width =}  \DecValTok{1}\NormalTok{) }\SpecialCharTok{+} 
+  \FunctionTok{scale\_fill\_viridis\_d}\NormalTok{() }\SpecialCharTok{+}
+  \FunctionTok{coord\_polar}\NormalTok{ (}\AttributeTok{theta=}\StringTok{"y"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+We can see that the syntax is identical other than the \texttt{\_sample}
+suffix in the \texttt{ggdibbler} code. A full set of examples that show
+how you can manipulate other elements of the plot (such as the number of
+resamples or the nested positions) can be found in the
+\texttt{ggdibbler} documentation.
+
+\begin{figure}[t]
+
+\centering{
+
+\includegraphics[width=0.9\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-example-1.png}
+
+}
+
+\caption{\label{fig-example}Two pie charts, replicated from the original
+ggplot2 layered grammar of graphics paper, that illustrates the
+similarity between the ggdibbler and ggplot2 code, as well of the
+flexibility of ggdibbler. Creating the uncertain version of the chart
+only requires a \_sample suffix. The flexibility of ggplot2, which
+allows us to add coordinates and colour scales is maintained, and our
+stack\_dodge bar chart becomes a pie chart with jagged edged.}
+
+\end{figure}%
 
 This strong theoretical foundation not only gives us an intuitive
 function design, but it also allows us to have a lot of versatility
@@ -1395,15 +1480,41 @@ possible from the visualisation stage \citep{ggplot2}. This gives users
 full transparency in \emph{what} precisely they are visualising. In
 \texttt{ggdibbler}, this separation is created by leveraging the
 \texttt{distributional} package \citep{distributional}, which allows
-users to store distributions inside data frames as individual cells.
-\texttt{ggdibbler} works from the assumption that users have already
-quantified the uncertainty as distributions before attempting to
-visualise it, building a system that allows for \texttt{distributional}
-inputs.
+users to store distributions inside data frames as individual cells. For
+example, the \texttt{toy\_temp\_dist} data set is made from the
+\texttt{toy\_temp} data set (both available in \texttt{ggdibbler}) using
+a very basic simple sampling distribution calculation. Usually we would
+simply calculate the mean and ignore the standard error, but this does
+not give us the full picture of our estimates, so we are able to use
+\texttt{distributional} to include the standard error.
 
-The \texttt{ggdibbler} package is designed to accept any
-\texttt{distributional} input. There are two ways you can define a
-distribution in \texttt{distribtional}:
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Old calculation}
+\NormalTok{toy\_temp\_mean }\OtherTok{\textless{}{-}}\NormalTok{ toy\_temp }\SpecialCharTok{|\textgreater{}} 
+  \FunctionTok{group\_by}\NormalTok{(county\_name) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{summarise}\NormalTok{(}\AttributeTok{temp\_mean =} \FunctionTok{mean}\NormalTok{(recorded\_temp))}
+
+\CommentTok{\# New calculation}
+\NormalTok{toy\_temp\_dist }\OtherTok{\textless{}{-}}\NormalTok{ toy\_temp }\SpecialCharTok{|\textgreater{}} 
+  \FunctionTok{group\_by}\NormalTok{(county\_name) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{summarise}\NormalTok{(}\AttributeTok{temp\_dist =} \FunctionTok{dist\_normal}\NormalTok{(}\FunctionTok{mean}\NormalTok{(recorded\_temp), }
+                                    \FunctionTok{sd}\NormalTok{(recorded\_temp)}\SpecialCharTok{/}\FunctionTok{sqrt}\NormalTok{(}\FunctionTok{n}\NormalTok{()))) }
+\end{Highlighting}
+\end{Shaded}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Include example here of deterministic and random matrix outputs?}
+\end{Highlighting}
+\end{Shaded}
+
+This separation allows \texttt{ggdibbler} to work from the assumption
+that users have already quantified the uncertainty as distributions
+before attempting to visualise it, building a system that allows for
+\texttt{distributional} inputs. The \texttt{ggdibbler} package is
+designed to accept any \texttt{distributional} input. There are two ways
+you can define a distribution in \texttt{distribtional}:
 
 \begin{enumerate}
 \def\labelenumi{\arabic{enumi}.}
@@ -1447,26 +1558,26 @@ manifestations of the classic statistics trade-off between computational
 cost and accuracy, and the curse of dimensionality.
 
 In \texttt{ggdibbler}, this sample size is controlled by the
-\texttt{times} argument, which is set to \texttt{10} by default.
-Sometimes this is appropriate, sometimes it is not; it depends on the
-variance of the distributions, the particular plot type, the number of
-random variables fed in, etc. We cannot set a reliable and sensible
-\texttt{times} argument that works for every plot in every situation, so
-instead we advise you to pick a sample size that allows your plot to
-visually converge. This is a different type of convergence from the
-convergence to a deterministic \texttt{ggplot2} discussed earlier.
-Technically, a \texttt{ggdibbler} visualisation is a random variable, so
-every time you print one, it will draw a new random sample and look
-slightly different from the previous renderings. If your sample size is
-big enough, the variability between each visualisation should be small
-enough that your conclusions do not change between renderings. We could
-take this a little further and suggest that your sample size should be
-large enough that different renderings are visually indistinguishable
-from one another. In other words, they have visually converged by
-Definition~\ref{def-converge}. To be more specific, let
-\(V(\textbf{X})_i\) be the \(i^{th}\) rendering of a \texttt{ggdibbler}
-plot, then we would say that the plot has converged (and our sample size
-is large enough) when
+\texttt{times} argument, which is set to \texttt{10} by default, which
+can be seen in Figure~\ref{fig-example}. Sometimes this is appropriate,
+sometimes it is not; it depends on the variance of the distributions,
+the particular plot type, the number of random variables fed in, etc. We
+cannot set a reliable and sensible \texttt{times} argument that works
+for every plot in every situation, so instead we advise you to pick a
+sample size that allows your plot to visually converge. This is a
+different type of convergence from the convergence to a deterministic
+\texttt{ggplot2} discussed earlier. Technically, a \texttt{ggdibbler}
+visualisation is a random variable, so every time you print one, it will
+draw a new random sample and look slightly different from the previous
+renderings. If your sample size is big enough, the variability between
+each visualisation should be small enough that your conclusions do not
+change between renderings. We could take this a little further and
+suggest that your sample size should be large enough that different
+renderings are visually indistinguishable from one another. In other
+words, they have visually converged by Definition~\ref{def-converge}. To
+be more specific, let \(V(\textbf{X})_i\) be the \(i^{th}\) rendering of
+a \texttt{ggdibbler} plot, then we would say that the plot has converged
+(and our sample size is large enough) when
 \(d(V(\textbf{X})_i, V(\textbf{X})_j)=0 \forall i,j\). This process of
 visual convergence is shown in Figure~\ref{fig-correct-times}. We can
 see that the full shape of the distribution becomes more visible as the
