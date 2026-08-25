@@ -1231,6 +1231,7 @@ Therefore, it might be more computationally effective to just control these elem
 While this idea is not unreasonable and might be possible to implement in the future, we do not take this approach in `ggdibbler`, as directly mapping uncertainty seems to be fraught with danger.
 The source of the uncertainty and its visual expression are tightly linked in a `ggdibbler` plot.
 Take, for example, the appearance of blurring and fuzziness shows in @fig-fuzzy-blur, which depicts `ggdibbler` fuzziness in a bubble chart, `ggdibbler` blur in a dotplot, and `ggdist` blur in a dotplot.
+The plots are all examples taken from the package documentation and can be found in the for `geom_count_sample` help file, the `geom_dotplot_sample` help file, and the `ggdist` *Dots + interval stats and geoms* vignette respectively.
 Both blur and fuzziness use a transparent position adjustment, but blur is created through uncertainty in position, while fuzziness is created through uncertainty in size. 
 This allows us to convey multiple types of uncertainty at once, as blur makes it more difficult to read the position but does not affect our ability to read the size, and vice versa for fuzziness. 
 The inability to convey multiple types of uncertainty is the most common difficulty faced by uncertainty visualisation approaches [@geointerviews; @Hadjimichael2024; @MacEachren2005]. 
@@ -1263,9 +1264,8 @@ p10 <- ggplot(uncertain_mtcars, aes(x = mpg)) +
   theme(plot.title = element_text(size = 20))
 
 n = 100
-p11 <- data.frame(
-  x = rgamma(sum(n), 2, 2),
-  n = rep(n, n)) |>
+p11 <- data.frame(x = rgamma(sum(n), 2, 2),
+                  n = rep(n, n)) |>
   ggplot(aes(x = x)) +
   stat_mcse_dots(quantiles = 100) +
   ggtitle("b. ggdist: blur") +

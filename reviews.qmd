@@ -24,7 +24,7 @@ A few places an example might be helpful:
 
 - The argument of the visualization of the random variables converging to the deterministic visualization is strong, is there a way to visually show this? (pg 12 line 30) *We have included a figure that shows the convergent behaviour of the two plots. This example has the additional bonus of illustrating that technically, the limiting plot of a ggdist plot is technically a rug plot.*
 
-- Elaboration on Figure 11. What is the underlying data referred to pg 37 line 27? A more in depth explanation of the data for each of the small images in Figure 11 could be useful. 
+- Elaboration on Figure 11. What is the underlying data referred to pg 37 line 27? A more in depth explanation of the data for each of the small images in Figure 11 could be useful. *We added an extra line that points you towards where each example can be found. For the sake of space and flow of the paragraph, a full explanation of the data used in each figure has been omitted.*
   
 
 Is E defined? (Pg 7 line 49) Is this the same E as in Theorem 3.1 on pg 9? *Ah, good point. In this context, E is just a generic metric space, so it is different to the geometry function defined on page 7. We have changed the notation of the generic metric space, E, to Q to avoid confusion.*
