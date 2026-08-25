@@ -20,9 +20,10 @@ Pg 15 line 51 – add chapter number for uncertainty visualization for The Gramm
 Similarly, some places there are repeat citations close together (top of pg 33). *Fixed*
 
 A few places an example might be helpful: 
-- How to get the distributional inputs *We have included an example of the code syntax that would be used to get a distributional data table, alongside the standard approach we currently use, in the section 5.2.*
-- What a data set with random variables might look like and how this differs from a data set deterministic values (e.g., pg 4 line 10, how the sd is estimated/connected in line 36) 
-- The argument of the visualization of the random variables converging to the deterministic visualization is strong, is there a way to visually show this? (pg 12 line 30) 
+- How to get the distributional inputs - What a data set with random variables might look like and how this differs from a data set deterministic values (e.g., pg 4 line 10, how the sd is estimated/connected in line 36) *We have included an explanation as to where distribution inputs might arise in the motivating example, as well as an example of the code syntax that would be used to get a distributional data table in section 5.2.*
+
+- The argument of the visualization of the random variables converging to the deterministic visualization is strong, is there a way to visually show this? (pg 12 line 30) *We have included a figure that shows the convergent behaviour of the two plots. This example has the additional bonus of illustrating that technically, the limiting plot of a ggdist plot is technically a rug plot.*
+
 - Elaboration on Figure 11. What is the underlying data referred to pg 37 line 27? A more in depth explanation of the data for each of the small images in Figure 11 could be useful. 
   
 

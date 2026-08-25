@@ -313,9 +313,84 @@ Therefore, we will usually approximate this convergence by using visual distingu
 ### Returning to the density plot example
 In our density example, we defined $\textbf{Y}$ and $X$ such that $\textbf{y}_i \xrightarrow{p} x_i, \forall i = 1,...,15$ as $var(\textbf{y}_i) \xrightarrow{} 0$. Therefore, as the variance of our distributions approach zero, $\textbf{Y}\xrightarrow{p}X$ and we should see $V(\textbf{Y})\xrightarrow{p}V(X)$. 
 That is, as the measurement error in $\textbf{Y}$ approaches zero, our uncertainty visualisation should be visually indistinguishable from the `ggplot2` plot of @fig-dist-example.
-Looking at the plots, we would observe this behaviour in the `ggdibbler` plot, but not the `ggdist` plot.
+This behaviour is shown in @fig-dist-converge, where we can see the behavour of the `ggdibbler` and `ggdist` plots as the variance approaches zero (moving from right to left).
+Looking at the plots, we can see that we would observe the desired convergent behaviour in the `ggdibbler` plot, but not the `ggdist` plot.
 This is why we assert that the `ggdibbler` plot is the random matrix version of the `geom_density` function from `ggplot2`.
 
+```{r}
+#| label: fig-dist-converge
+#| fig-cap: "A series of graphics that display the behaviour of our density plots as the variance drops to zero. The top row shows the ggdensity plots, while the bottom row shows the ggdist plots with decreasing variance from left to right. We can see that the ggdibbler plot is converging to the ggplot2 density plot, while the ggdist plot density will converge to something like a rug plot plot."
+#| fig-height: 4
+#| fig-width: 12
+#| out-width: 100%
+#| fig-pos: "t"
+#| dev: "png"
+set.seed(1)
+density_data <- data.frame(xmean = rnorm(15, 163, 7),
+                           xse1 = rexp(15,0.5)) |>
+  mutate(xse2 = 0.3*xse1, 
+         xse3 = 0.05*xse1)
+tsize = 12
+
+p1 <- ggplot(data = density_data) + 
+  geom_density_sample(aes(x=dist_normal(xmean, xse1)), times=100, 
+                      linewidth=0.1) +
+  scale_linewidth(range = c(0.1, 0.1)) +
+  xlab("Height") +
+  theme(plot.title = element_text(size = tsize))
+
+p2 <- ggplot(data = density_data) + 
+  geom_density_sample(aes(x=dist_normal(xmean, xse2)), times=100, 
+                      linewidth=0.1) +
+  scale_linewidth(range = c(0.1, 0.1)) +
+  xlab("Height") +
+  theme(plot.title = element_text(size = tsize))
+
+p3 <- ggplot(data = density_data) + 
+  geom_density_sample(aes(x=dist_normal(xmean, xse3)), times=100, 
+                      linewidth=0.1) +
+  scale_linewidth(range = c(0.1, 0.1)) +
+  xlab("Height") +
+  theme(plot.title = element_text(size = tsize))
+
+p4 <- ggplot(data = density_data) + 
+  geom_density_sample(aes(x=dist_normal(xmean, 0))) +
+  scale_linewidth(range = c(0.1, 0.1)) +
+  xlab("Height") +
+  theme(plot.title = element_text(size = tsize))
+
+
+q1 <- ggplot(data = density_data) +
+  stat_slab(aes(xdist = dist_normal(xmean, xse1)), 
+            colour = "black", fill=NA,
+            linewidth = 0.5) +
+  xlab("Height") + ylab("density") +
+  theme(plot.title = element_text(size = tsize))
+
+q2 <- ggplot(data = density_data) +
+  stat_slab(aes(xdist = dist_normal(xmean, xse2)), 
+            colour = "black", fill=NA,
+            linewidth = 0.5) +
+  xlab("Height") + ylab("density") +
+  theme(plot.title = element_text(size = tsize))
+
+q3 <- ggplot(data = density_data) +
+  stat_slab(aes(xdist = dist_normal(xmean, xse3)), 
+            colour = "black", fill=NA,
+            linewidth = 0.5) +
+  xlab("Height") + ylab("density") +
+  theme(plot.title = element_text(size = tsize))
+
+q4 <- ggplot(data = density_data) +
+  stat_slab(aes(xdist = dist_normal(xmean, 0)), 
+            colour = "black", fill=NA,
+            linewidth = 0.5) +
+  xlab("Height") + ylab("density") +
+  theme(plot.title = element_text(size = tsize))
+
+(p1 | p2 | p3 | p4) / (q1 | q2 | q3 | q4)
+
+```
 
 ## Generalising the visual function
 The visual function, as described in the *grammar of graphics*, has one key limitation; it assumes each data point is deterministic.
