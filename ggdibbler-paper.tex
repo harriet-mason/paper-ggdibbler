@@ -170,12 +170,12 @@
 \floatname{codelisting}{Listing}
 \newcommand*\listoflistings{\listof{codelisting}{List of Listings}}
 \usepackage{amsthm}
-\theoremstyle{plain}
-\newtheorem{theorem}{Theorem}[section]
 \theoremstyle{definition}
 \newtheorem{definition}{Definition}[section]
 \theoremstyle{plain}
 \newtheorem{proposition}{Proposition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
 \theoremstyle{remark}
 \AtBeginDocument{\renewcommand*{\proofname}{Proof}}
 \newtheorem*{remark}{Remark}
@@ -220,7 +220,7 @@
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\date{August 25, 2026}
+\date{August 27, 2026}
 \title{\bf A Mathematical Framework and Software Implementation for
 Uncertainty Visualisation}
 \author{
@@ -333,7 +333,7 @@ uncertainty visualisation framework. This single unified framework, and
 its implementation in the \texttt{ggdibbler} package, is what will be
 discussed in the rest of this paper.
 
-\section{A motivating example}\label{a-motivating-example}
+\section{A motivating example}\label{sec-example}
 
 We are going to build our uncertainty visualisation system upon a simple
 assumption based on the existing literature: the input for an
@@ -573,11 +573,10 @@ for visual functions.
 The idea that both \(\Omega\) and \(\Psi\) are metric spaces is not
 particularly strange: one of the core tenets of statistical graphics is
 that they maintain the link between data and visual aesthetic
-\citep{Leland2005}. This point was made rather comically by
-\citet{Bartonicek2025}, who drew two rectangles stacked on top of each
-other, and pointed out that it was not a stacked bar chart. The idea
-that there is some kind of structure, or ordering that we need to
-maintain, implies that \(\Omega\) is a metric space. In most cases,
+\citep{Leland2005}. It is the core property that differentiates data
+visualisations from drawings \citep{Bartonicek2025}. The idea that there
+is some kind of structure, or ordering that we need to maintain, implies
+that \(\Omega\) is a metric space. In most cases,
 \(\Omega \subseteq \mathbb{R}^p\) and it immediately follows that the
 ordered pair (\(\Omega\), \(d\)) is a metric space, where \(d\) is
 Euclidean distance. In the cases where
@@ -606,10 +605,10 @@ measures Mahalanobis distance on \(\Psi\), as Mahalanobis distance is a
 multivariate generalisation of a Z score, and the lineup protocol is the
 visual equivalent of a hypothesis test. Even though human perception is
 the natural metric for statistical graphics, (\(\Psi\), \(h\)) it is not
-a metric space. This is because it violates the triangular inequality
-due to the existence of ``just noticeable differences'' (JND)
-\citep{Luce1958}. We can show that human perception is not a metric
-space with a quick proof.
+a metric space. Human perception has several odd quirks, one of which is
+``just noticeable differences'' (JND) \citep{Luce1958}, which can be
+used to show our metric \(h\) violates the triangle inequality. We can
+illustrate this with a quick proof.
 
 \begin{proposition}[]\protect\hypertarget{prp-metric}{}\label{prp-metric}
 
@@ -638,10 +637,13 @@ space, then the triangular inequality will hold, and we can state
 Therefore, by contradiction, \(h\) is not a metric.
 \end{proof}
 
-As long as our graphics system does not let \(A\) map to increments
-\(< \epsilon\), this should not be a problem, but due to differences in
-human perception, \(\epsilon\) is not constant for the entire human
-population, and this system would be impossible to implement.
+One might ague that As long as our graphics system does not let \(A\)
+map to increments \(< \epsilon\), this should not be a problem, but due
+to differences in human perception, \(\epsilon\) is not constant for the
+entire human population. This is to say nothing of the other oddities in
+human perception that could also the definition of a metric. Ultimately,
+a graphics space that allows human perception to act as a proper metric
+would be impossible to implement.
 
 \subsubsection{Visual convergence}\label{visual-convergence}
 
@@ -681,18 +683,41 @@ protocol.
 \subsection{Returning to the density plot
 example}\label{returning-to-the-density-plot-example}
 
-In our density example, we defined \(\textbf{Y}\) and \(X\) such that
+In Section~\ref{sec-example}, asked what a density plot should do with a
+random matrix input. In doing so, we defined a vector of heights,
+\(\textbf{Y}\) and \(X\) such that
 \(\textbf{y}_i \xrightarrow{p} x_i, \forall i = 1,...,15\) as
-\(var(\textbf{y}_i) \xrightarrow{} 0\). Therefore, as the variance of
-our distributions approach zero, \(\textbf{Y}\xrightarrow{p}X\) and we
-should see \(V(\textbf{Y})\xrightarrow{p}V(X)\). That is, as the
-measurement error in \(\textbf{Y}\) approaches zero, our uncertainty
-visualisation should be visually indistinguishable from the
-\texttt{ggplot2} plot of Figure~\ref{fig-dist-example}. Looking at the
-plots, we would observe this behaviour in the \texttt{ggdibbler} plot,
-but not the \texttt{ggdist} plot. This is why we assert that the
-\texttt{ggdibbler} plot is the random matrix version of the
-\texttt{geom\_density} function from \texttt{ggplot2}.
+\(var(\textbf{y}_i) \xrightarrow{} 0\). According to our definition of
+the visual function, as the variance of our distributions approach zero,
+\(\textbf{Y}\xrightarrow{p}X\), we should see
+\(V(\textbf{Y})\xrightarrow{p}V(X)\). That is, as the measurement error
+in \(\textbf{Y}\) approaches zero, our uncertainty visualisation should
+be visually indistinguishable from the \texttt{ggplot2} plot of
+Figure~\ref{fig-dist-example}. This behaviour is shown in
+Figure~\ref{fig-dist-converge}, where we can see what figure the
+\texttt{ggdibbler} and \texttt{ggdist} plots converge to as the variance
+approaches zero (moving from right to left). Looking at the plots, we
+can see that we would observe the desired convergent behaviour in the
+\texttt{ggdibbler} plot, but not the \texttt{ggdist} plot. This is why
+we assert that the \texttt{ggdibbler} plot is the random matrix version
+of the \texttt{geom\_density} function from \texttt{ggplot2}.
+
+\begin{figure}[t]
+
+\centering{
+
+\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-dist-converge-1.png}
+
+}
+
+\caption{\label{fig-dist-converge}A series of graphics that display the
+behaviour of our density plots as the variance drops to zero. The top
+row shows the ggdensity plots, while the bottom row shows the ggdist
+plots with decreasing variance from left to right. We can see that the
+ggdibbler plot is converging to the ggplot2 density plot, while the
+ggdist plot density will converge to something like a rug plot plot.}
+
+\end{figure}%
 
 \section{Generalising the visual
 function}\label{generalising-the-visual-function}
@@ -889,33 +914,33 @@ functions?}\label{why-not-probability-functions}
 
 Disallowing point estimates doesn't actually limit our flexibility, as
 we still have samples, quantiles, and probability functions at our
-disposal. This is where the ``Mr Potato Head'' approach to
-distributional statistics starts to cause problems as we bump up against
-the orthogonality requirement that is built into the grammar of
-graphics. Flexibility requires that \emph{every} deterministic graphic
-should have an uncertain counterpart, even ones that have a pre-defined
-statistic comprised of point estimates, such as a box plot or bar chart.
-This is a fundamental requirement, otherwise the system will not be an
-effective EDA tool. If we allow for any statistic, we will create a
-mismatch where the values we are trying to feed into our statistic,
-\(S\), are not on the same domain as expected by the function. To be
-more explicit, our statistic is expecting values on the domain,
-\(M(\Omega)\). If we define a new statistic, \(S^* = S \circ S_{dist}\),
-where the range of \(S_{dist}\) is not \(M(\Omega)\), such as
-\(P_{M(\Omega)}(M(\Omega))\), then we have produced invalid input for
-the next stage of our visual function, \(S\). For example, if our
-statistic is expecting heights that range from 150 to 200, we cannot
-feed in a set of probabilities on {[}0,1{]} and expect there to be no
-issues. The statistics that create a domain mismatch also tend to create
-an implicit inference problem, as changing the statistic used to
-represent the random variables can also change the role of uncertainty
-in our analysis \citep{Mason2026}. This means that violating this rule
-will not only result in unusable inputs or nonsensical outputs for
-\(S\), it will also fundamentally change our visual function, \(V\).
-This change means our visualisation will not adhere to
-Theorem~\ref{thm-cmt}, which is the primary requirement of our system.
-For these reasons, we can only allow statistical representations that
-output a range that is equivalent to the input space.
+disposal. This is where a desire for freedom in the distributional
+statistic bumps up against the orthogonality of the grammar of graphics.
+Flexibility requires that \emph{every} deterministic graphic should have
+an uncertain counterpart, even ones that have a pre-defined statistic
+comprised of point estimates, such as a box plot or bar chart. This is a
+fundamental requirement, otherwise the system will not be an effective
+EDA tool. If we allow for any statistic, we will create a mismatch where
+the values we are trying to feed into our statistic, \(S\), are not on
+the same domain as expected by the function. To be more explicit, our
+statistic is expecting values on the domain, \(M(\Omega)\). If we define
+a new statistic, \(S^* = S \circ S_{dist}\), where the range of
+\(S_{dist}\) is not \(M(\Omega)\), such as \(P_{M(\Omega)}(M(\Omega))\),
+then we have produced invalid input for the next stage of our visual
+function, \(S\). For example, if our statistic is expecting heights that
+range from 150 to 200, we cannot feed in a set of probabilities on
+{[}0,1{]} and expect there to be no issues. The statistics that create a
+domain mismatch also tend to create an implicit inference problem, as
+changing the statistic used to represent the random variables can also
+change the role of uncertainty in our analysis \citep{Mason2026}. This
+means that violating this rule will not only result in unusable inputs
+or nonsensical outputs for \(S\), it will also fundamentally change our
+visual function, \(V\). This change means our visualisation will not
+adhere to Theorem~\ref{thm-cmt}, which is the primary requirement of our
+system. For these reasons, we can only allow statistical representations
+that output a range that is equivalent to the input space. Probability
+mass and density functions have a range of \([0,1]\) and would violate
+this requirement.
 
 \subsubsection{Why not quantiles?}\label{why-not-quantiles}
 
@@ -1004,17 +1029,19 @@ visual function in batches, where each batch represents an outcome of
 the full random matrix. In practice, this translates to ``splitting'' on
 each resample in the Grammar of Graphics \citep{Leland2005}. For the
 sake of simplicity, we will give each outcome of the random matrix an ID
-number \({1,...,n}\), called a \(drawID\). In practice, we can achieve
+number \({1,...,n}\), called a \(draw\). In practice, we can achieve
 this by adjusting our \texttt{group} variable in \texttt{ggplot2}
-\citep{ggplot2} so it is an interaction with \(drawID\).
+\citep{ggplot2} so it is an interaction with \(draw\).
 Figure~\ref{fig-grouping-need} demonstrates the effect of grouping in
 the implementation. Without appropriately handling the grouping in
 \texttt{geom\_smooth}, the plot has only one fitted curve with a
 standard error artificially small due to a larger number of
 observations, which is wrong. Once the group variable is modified to
-include the \(drawID\), the result is a fitted line for each sample, and
+include the \(draw\), the result is a fitted line for each sample, and
 also the choice to include a standard error ribbon faintly in the
-background for each sample.
+background for each sample. This highlights one of the benefits of this
+approach, as it allows us to carry uncertainty in the data forward into
+our estimate confidence intervals.
 
 \begin{figure}
 
@@ -1026,10 +1053,10 @@ background for each sample.
 
 \caption{\label{fig-grouping-need}Modifying the group variable is
 essential for handling samples: (a) not done, giving an incorrect
-representation of the uncertainty, (b) group variable includes the
-drawID. We can see that we need to pass our samples through the visual
-function in batches to ensure that the statistics are not artificially
-changed by the sample size.}
+representation of the uncertainty, (b) group variable includes the draw.
+We can see that we need to pass our samples through the visual function
+in batches to ensure that the statistics are not artificially changed by
+the sample size.}
 
 \end{figure}%
 
@@ -1192,16 +1219,16 @@ Using this framework, we find that a lot of plots with distinct names
 can actually be described by a single plot with different position
 adjustments. For example, if we have a map with the fill of each area
 represented by a random variable, then we could capture this uncertainty
-using a HOPs \citep{Hullman2015}, a pixel map \citep{Vizumap}, or a
-value-suppressing uncertainty palette \citep{Correll2018}. These plots
-could all be made in \texttt{ggdibbler} using a
-\texttt{geom\_sf\_sample} and an animation, subdivide (a simultaneous
-dodge and stack), or transparency position adjustment, respectively. If
-we consider a facet to be a ``between'' plot position adjustment, in
-contrast to the ``within'' plot position adjustments we get with dodging
-and transparency, we can extend this idea further. Under this framework,
-the uncertainty visualisations that map a null distribution with an
-alternative on the same plot
+using a HOP \citep{Hullman2015}, a pixel map \citep{Vizumap}, or a
+value-suppressing uncertainty palette (VSUP) \citep{Correll2018}. The
+visual effects of these plots can be replicated in \texttt{ggdibbler}
+using a \texttt{geom\_sf\_sample} with an animation, subdivide (a
+simultaneous dodge and stack), or transparency position adjustment,
+respectively. If we consider a facet to be a ``between'' plot position
+adjustment, in contrast to the ``within'' plot position adjustments we
+get with dodging and transparency, we can extend this idea further.
+Under this framework, the uncertainty visualisations that map a null
+distribution with an alternative on the same plot
 \citep{Guo2024, Hullman2021, Savvides2019, McNutt2020} are just the
 lineup protocol \citep{Buja2009} without the ``between plot'' position
 adjustment.
@@ -1211,20 +1238,24 @@ aesthetic the random variable is mapped to, and impacts our ability to
 read the plot. Figure~\ref{fig-rightposition} illustrates the change in
 plot appearance when a random variable is mapped to text using a
 transparency (a) and jitter (b), or mapped to colour using a dodge (c)
-and transparency (d). We can see that transparency works quite well for
-text, while position adjustments such as jitter make the overlapping
-text harder to read, regardless of the uncertainty in the estimate. We
-can see that colour works well with dodged positions, as it allows us to
-see the full sample and do the final calculation visually. Managing
-colour with transparency will still produce a technically correct plot,
-but it can lead to colours that cannot be matched to the legend, as high
-variance colours mix and create new colours that do not belong to the
-palette. Differences in the most appropriate position adjustment can
-cause conflict when there are multiple sources of uncertainty in a plot.
-It would be interesting to investigate this further with a perceptual
-experiment to test the effectiveness of different position adjustments
-for different aesthetics, but that is well beyond the scope of this
-paper.
+and transparency (d). Plots (a) and (b) illustrate that transparency
+maintains the connection between uncertainty and clarity of the text,
+while random position adjustments, such as jitter, make the overlapping
+text harder to read regardless of the level of uncertainty.
+Additionally, as the text in this visualisation is acting as a shape
+aesthetic, these issues would extend to point shapes and line types.
+Plots (c) and (d) show that colour works well with dodged positions, as
+it allows us to see the full sample and do the final calculation
+visually, but this property is not maintained when we use transparency.
+Managing colour with transparency will still produce a technically
+correct plot, but it can lead to colours that cannot be matched to the
+legend, as high variance colours mix and create new colours that do not
+belong to the palette. Differences in the most appropriate position
+adjustment can cause conflict when there are multiple sources of
+uncertainty in a plot. It would be interesting to investigate this
+further with a perceptual experiment to test the effectiveness of
+different position adjustments for different aesthetics, but that is
+well beyond the scope of this paper.
 
 \begin{figure}[t]
 
@@ -1236,11 +1267,14 @@ paper.
 
 \caption{\label{fig-rightposition}Illustration of the change in plot
 appearance based on aesthetic mapping and position adjustment. Plots (a,
-b) map the random variable to text with transparency and jitter,
-respectively, and plots (c, d) map to tile colour using dodging and
-transparency. Although this needs experimental evidence, mapping the
-samples to transparency improves readability for text, but for colour,
-dodging produces better readability than transparency.}
+b) map a categorical random variable to text with transparency and
+jitter. We can see that using the transparency position adjustments for
+text links the difficulty in reading to the uncertainty of the category,
+a property that is lost when we use jitter. Plots (c, d) map a normal
+random variable to tile colour using dodging and transparency. We can
+see that dodging shows the full sample, while transparency creates a
+blended colour that does not give a sense of variability or map a
+legend.}
 
 \end{figure}%
 
@@ -1538,7 +1572,7 @@ bootstrap samples describing the variability.
 The \texttt{ggdibbler} software implements a full uncertain replication
 of \texttt{ggplot2}, including the examples. This requires
 \texttt{ggdibbler} to have uncertain versions of all the data sets used
-in the\texttt{ggplot2} examples, made in distributional, including (but
+in the \texttt{ggplot2} examples, made in distributional, including (but
 not limited to) \texttt{uncertain\_mpg}, \texttt{uncertain\_faithful},
 and \texttt{uncertain\_economics}. These examples make use of both the
 theoretical and empirical distribution types. This allows users to
@@ -1563,7 +1597,7 @@ can be seen in Figure~\ref{fig-example}. Sometimes this is appropriate,
 sometimes it is not; it depends on the variance of the distributions,
 the particular plot type, the number of random variables fed in, etc. We
 cannot set a reliable and sensible \texttt{times} argument that works
-for every plot in every situation, so instead we advise you to pick a
+for every plot in every situation, so instead we advise users to pick a
 sample size that allows your plot to visually converge. This is a
 different type of convergence from the convergence to a deterministic
 \texttt{ggplot2} discussed earlier. Technically, a \texttt{ggdibbler}
@@ -1582,7 +1616,10 @@ a \texttt{ggdibbler} plot, then we would say that the plot has converged
 visual convergence is shown in Figure~\ref{fig-correct-times}. We can
 see that the full shape of the distribution becomes more visible as the
 \texttt{times} argument increases (the input is a scatter plot of
-uniform distributions).
+uniform distributions). We have tried to set up the position adjustments
+such that this visual convergece makes the plot looks like a
+visualisations of ``distributional'' data points, rather than just more
+data values.
 
 \begin{figure}[t]
 
@@ -1622,8 +1659,12 @@ of the uncertainty and its visual expression are tightly linked in a
 \texttt{ggdibbler} plot. Take, for example, the appearance of blurring
 and fuzziness shows in Figure~\ref{fig-fuzzy-blur}, which depicts
 \texttt{ggdibbler} fuzziness in a bubble chart, \texttt{ggdibbler} blur
-in a dotplot, and \texttt{ggdist} blur in a dotplot. Both blur and
-fuzziness use a transparent position adjustment, but blur is created
+in a dotplot, and \texttt{ggdist} blur in a dotplot. The plots are all
+examples taken from the package documentation and can be found in the
+for \texttt{geom\_count\_sample} help file, the
+\texttt{geom\_dotplot\_sample} help file, and the \texttt{ggdist}
+\emph{Dots + interval stats and geoms} vignette respectively. Both blur
+and fuzziness use a transparent position adjustment, but blur is created
 through uncertainty in position, while fuzziness is created through
 uncertainty in size. This allows us to convey multiple types of
 uncertainty at once, as blur makes it more difficult to read the
