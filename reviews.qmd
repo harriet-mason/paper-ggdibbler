@@ -39,40 +39,32 @@ Similarly, there are inputs that were a bit confusing to follow without a formal
 
   
 ## Reviewer 2
-This paper describes ggdibbler, an R package that extends ggplot2 to incorporate uncertainty by using a vector of random variables as the input to a plotting function. The paper is very well written and clear, and the package is a useful contribution to uncertainty visualization. I would advocate for the paper’s acceptance.
-
-I do have some feedback to help improve the paper, mostly minor. I will preface my notes by saying that my expertise is more in visualization than statistics, and I am not the most familiar with conventions of statistical notation. Please feel free to disregard any of it, and please keep in mind that I was not able to fully evaluate the definitions and that they should be looked at by someone with more statistical knowledge than I have.
-
 Section 2:
 – In the motivating example (here and later in section 3.3), it is slightly difficult to tell X  and X apart. Can they be made more visually distinct? *Done*
 
 Section 3.1:
 – In definition 3.2, the order of terms in the equation is different from the order of the definitions of each term. *As V is a composite function, the terms appear in the opposite order to the order they are applied. We used the order that the function is applied so readers see how the output of one section of the function flows into the next. If we changed the order of the terms, we feel that it would create a different type of friction.*
 
-<!-- Should we swap it? -->
 
 Section 3.2.1:
-– The example about the two rectangles on top of each other not being a stacked bar chart could use a tad bit more context, it’s not entirely clear to me how that contributes to the point being made.
-<!-- Question: would it be worthwhile to replicate the plot in the paper (with permission from Adam/Simon/Paul)? Otherwise it might just be easier to remove the example. -->
+– The example about the two rectangles on top of each other not being a stacked bar chart could use a tad bit more context, it’s not entirely clear to me how that contributes to the point being made. *We have edited this sentence so it doesn't mention the stacked bar chart example, but rather communicates the general sentiment of a chart being different from a drawing.*
 
-– The point at the very end of the section about visual distinctions between plots makes it sound like the only relevant aspect of human perception is that people have different JNDs. There are also aspects of human perception (e.g. color perception) that are not uniform and therefore do not map linearly to the magnitude of the difference. This could be worth mentioning or acknowledging.
-
-<!-- Maybe have a warping of the perception in the proof itself? -->
+– The point at the very end of the section about visual distinctions between plots makes it sound like the only relevant aspect of human perception is that people have different JNDs. There are also aspects of human perception (e.g. color perception) that are not uniform and therefore do not map linearly to the magnitude of the difference. This could be worth mentioning or acknowledging. *A linear mapping is not technically a requirement for a metric space, non-linear transformations are also valid, but we agree that JND are likely not the only problem. We have edited the preface to the proof, and the paragraph after it, to highlight this fact. *
 
 Section 3.3
-– I found the terminology in this section hard to follow, especially while flipping back and forth to the density example. A section number would be helpful for the density example, and perhaps a bit of a reminder about the example as well as a textual explanation of the syntax.
+– I found the terminology in this section hard to follow, especially while flipping back and forth to the density example. A section number would be helpful for the density example, and perhaps a bit of a reminder about the example as well as a textual explanation of the syntax. *We have included a section number, a small reminded of the context of the problem, and an additional figure that shows the convergent behaviour we are discussing to avoiding having to flip back to the previous section.*
 
 Section 4.2
-– The “Mr Potato Head” example is not well explained and requires cultural knowledge, this analogy could use more context for those who are unfamiliar with the reference.
+– The “Mr Potato Head” example is not well explained and requires cultural knowledge, this analogy could use more context for those who are unfamiliar with the reference. *Good point. We edited this section to just say freedom in the distributional statistic rather than use the “Mr Potato Head” phrasing.*
 
-– At the end of 4.2.3, where it says “we can only allow statistical representation that output a range that is equivalent to the input space”, I was left wondering which statistical representations this excludes.
+– At the end of 4.2.3, where it says “we can only allow statistical representation that output a range that is equivalent to the input space”, I was left wondering which statistical representations this excludes. *We included a sentence that makes it clear that this issue disallows probability mass/density functions*
 
 Section 4.4
-– Typo: “a HOPs” -> “a HOP”
+– Typo: “a HOPs” -> “a HOP” *Fixed*
 
-– To my understanding, a value-suppressing uncertainty palette is not a plot, but rather a color palette to be used in plot types (e.g. maps), so I’m not clear on how it can be made in ggdibbler using a transparency position adjustment.
+– To my understanding, a value-suppressing uncertainty palette is not a plot, but rather a color palette to be used in plot types (e.g. maps), so I’m not clear on how it can be made in ggdibbler using a transparency position adjustment. *We didn't explain it for brevity and flow of the text, but stacking colours on top of each other mixes them together, and also reduces their saturation as shown in Figure 8. The plot would mimic the visual effect uncertainty has on the plot without explicitly using the complicated colour palette. We have rephrased this section to clarify that it is the "visual effect" that ggdibbler replicates, not the actual 2D colour scale.*
 
-– Fig 8: I was confused by the “text & transparency” and “text & jitter” subplots. I can see that transparency works better than a position adjustment for text, but I don’t see why anyone would visualize boolean data as text, so this felt contrived and not that useful of an example.
+– Fig 8: I was confused by the “text & transparency” and “text & jitter” subplots. I can see that transparency works better than a position adjustment for text, but I don’t see why anyone would visualize boolean data as text, so this felt contrived and not that useful of an example. *Technically, in this case, "shape" is the important component, so these principles would apply to any text (including categories or numbers) as well as the shape of points or linetypes. We did not use shapes in the example because it might not be obvious to readers that text is also technically a shape, and therefore omit uncertainty when mapping text. Additionally, while is not unusual to see categories double encoded with text, and boolean responses could be used as categories, we do see your point about this being an unusual representation. To clarify this point, we have mentioned that text is technically acting as a shape in this scenario, as we have also replaced the boolean data with cateogorical modes of transport.*
 
 Section 5.2
 – Typo, missing a space between “the” and “ggplot2” at the bottom of page 33
@@ -106,7 +98,7 @@ Figure 3.3: There are typos in the sketch — “Bernoulli” should have two Ls
 
 Figure 3.5: I’m having a hard time truly grasping what I’m seeing, especially in (c) and (d). And maybe that’s the point of this figure. But still, I would have appreciated a bit more guidance on how to read them. 
 
-Figure 3.8: I don’t agree with “transparency works well for text” — or maybe “well” should be better defined here. The transparency plot makes me feel a bit dizzy, so I wouldn’t consider it a great visualisation. That being said, I agree that it’s better than dodging. Just articulating a “works better because …” could go a long way here. 
+Figure 3.8: I don’t agree with “transparency works well for text” — or maybe “well” should be better defined here. The transparency plot makes me feel a bit dizzy, so I wouldn’t consider it a great visualisation. That being said, I agree that it’s better than dodging. Just articulating a “works better because …” could go a long way here.  *I have edited the text and figure caption to clarify it is preferred because it maintains the link between uncertainty and reading difficulty.*
 
 Figure 3.9: Since the caption says it uses code similar to ggplot2, it would be worthwhile to share the code.
 

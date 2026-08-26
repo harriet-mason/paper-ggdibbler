@@ -118,7 +118,7 @@ This structure has largely been ignored by the uncertainty visualisation communi
 Along with this formalisation of visualisations of univariate probability functions, Kay expressed hope for a single coherent uncertainty visualisation framework.
 This single unified framework, and its implementation in the `ggdibbler` package, is what will be discussed in the rest of this paper. 
 
-## A motivating example
+## A motivating example {#sec-example}
 We are going to build our uncertainty visualisation system upon a simple assumption based on the existing literature: the input for an uncertainty visualisation is a data set where every cell is a random variable [@Kay2023] which contains all the quantified uncertainty we wish to represent [@Mason2026].
 Once we have our distribution inputs, there is only one question left for our uncertainty visualisation system to solve.
 What exactly should it *do* with these distributions?
@@ -254,7 +254,7 @@ This will require us to show that $\Omega$ and $\Psi$ are metric spaces, and the
 
 #### Visual metric spaces
 The idea that both $\Omega$ and $\Psi$ are metric spaces is not particularly strange: one of the core tenets of statistical graphics is that they maintain the link between data and visual aesthetic [@Leland2005].
-This point was made rather comically by @Bartonicek2025, who drew two rectangles stacked on top of each other, and pointed out that it was not a stacked bar chart. 
+It is the core property that differentiates data visualisations from drawings [@Bartonicek2025].
 The idea that there is some kind of structure, or ordering that we need to maintain, implies that $\Omega$ is a metric space.
 In most cases, $\Omega \subseteq \mathbb{R}^p$ and it immediately follows that the ordered pair ($\Omega$, $d$) is a metric space, where $d$ is Euclidean distance.
 In the cases where $\Omega \not\subseteq \mathbb{R}^p$, the first step of the analysis is to scale the data to $\mathbb{R}^p$ using $M$, so we can say that ($\Omega$, $d \circ M$) is a metric space.
@@ -267,8 +267,8 @@ In the lineup protocol, viewers are shown $M-1$ null plots, $V(X_{N_i})$, where 
 If the test statistic, $V(X_T)$, is significantly different, visually, from $V(X_{N_i}) \forall i$, then viewers will be able to pick it out of the lineup, and we would reject our null hypothesis that $X_T$ was generated from the same distribution as $X_{N_i}$.
 This test actually measures Mahalanobis distance on $\Psi$, as Mahalanobis distance is a multivariate generalisation of a Z score, and the lineup protocol is the visual equivalent of a hypothesis test. 
 Even though human perception is the natural metric for statistical graphics, ($\Psi$, $h$) it is not a metric space.
-This is because it violates the triangular inequality due to the existence of "just noticeable differences" (JND) [@Luce1958]. 
-We can show that human perception is not a metric space with a quick proof.
+Human perception has several odd quirks, one of which is "just noticeable differences" (JND) [@Luce1958], which can be used to show our metric $h$ violates the triangle inequality.
+We can illustrate this with a quick proof.
 
 ::: {#prp-metric}
 Let $h: \Psi \xrightarrow{} \mathbb{R}$ be a piecewise distance function that measures the human perception of statistical graphics, defined as:
@@ -292,7 +292,10 @@ $$0 \leq \epsilon$$
 Therefore, by contradiction, $h$ is not a metric.
 :::
 
-As long as our graphics system does not let $A$ map to increments $< \epsilon$, this should not be a problem, but due to differences in human perception, $\epsilon$ is not constant for the entire human population, and this system would be impossible to implement. 
+One might ague that As long as our graphics system does not let $A$ map to increments $< \epsilon$, this should not be a problem, but due to differences in human perception, $\epsilon$ is not constant for the entire human population. 
+This is to say nothing of the other oddities in human perception that could also the definition of a metric.
+Ultimately, a graphics space that allows human perception to act as a proper metric would be impossible to implement.
+
 
 #### Visual convergence
 With the metric space out of the way, we need to define the concept of convergence for visual functions.
@@ -311,9 +314,11 @@ Therefore, we will usually approximate this convergence by using visual distingu
 
 
 ### Returning to the density plot example
-In our density example, we defined $\textbf{Y}$ and $X$ such that $\textbf{y}_i \xrightarrow{p} x_i, \forall i = 1,...,15$ as $var(\textbf{y}_i) \xrightarrow{} 0$. Therefore, as the variance of our distributions approach zero, $\textbf{Y}\xrightarrow{p}X$ and we should see $V(\textbf{Y})\xrightarrow{p}V(X)$. 
+In @sec-example, asked what a density plot should do with a random matrix input.
+In doing so, we defined a vector of heights, $\textbf{Y}$ and $X$ such that $\textbf{y}_i \xrightarrow{p} x_i, \forall i = 1,...,15$ as $var(\textbf{y}_i) \xrightarrow{} 0$. 
+According to our definition of the visual function, as the variance of our distributions approach zero, $\textbf{Y}\xrightarrow{p}X$, we should see $V(\textbf{Y})\xrightarrow{p}V(X)$. 
 That is, as the measurement error in $\textbf{Y}$ approaches zero, our uncertainty visualisation should be visually indistinguishable from the `ggplot2` plot of @fig-dist-example.
-This behaviour is shown in @fig-dist-converge, where we can see the behavour of the `ggdibbler` and `ggdist` plots as the variance approaches zero (moving from right to left).
+This behaviour is shown in @fig-dist-converge, where we can see what figure the `ggdibbler` and `ggdist` plots converge to as the variance approaches zero (moving from right to left).
 Looking at the plots, we can see that we would observe the desired convergent behaviour in the `ggdibbler` plot, but not the `ggdist` plot.
 This is why we assert that the `ggdibbler` plot is the random matrix version of the `geom_density` function from `ggplot2`.
 
@@ -523,7 +528,7 @@ Therefore, whichever representation we choose, it needs to convey a complete vie
 #### Why not probability functions?
 
 Disallowing point estimates doesn't actually limit our flexibility, as we still have samples, quantiles, and probability functions at our disposal.
-This is where the "Mr Potato Head" approach to distributional statistics starts to cause problems as we bump up against the orthogonality requirement that is built into the grammar of graphics.
+This is where a desire for freedom in the distributional statistic bumps up against the orthogonality of the grammar of graphics.
 Flexibility requires that *every* deterministic graphic should have an uncertain counterpart, even ones that have a pre-defined statistic comprised of point estimates, such as a box plot or bar chart.
 This is a fundamental requirement, otherwise the system will not be an effective EDA tool. 
 If we allow for any statistic, we will create a mismatch where the values we are trying to feed into our statistic, $S$, are not on the same domain as expected by the function.
@@ -534,6 +539,7 @@ The statistics that create a domain mismatch also tend to create an implicit inf
 This means that violating this rule will not only result in unusable inputs or nonsensical outputs for $S$, it will also fundamentally change our visual function, $V$.
 This change means our visualisation will not adhere to @thm-cmt, which is the primary requirement of our system.
 For these reasons, we can only allow statistical representations that output a range that is equivalent to the input space.
+Probability mass and density functions have a range of $[0,1]$ and would violate this requirement.
 
 #### Why not quantiles?
 
@@ -817,15 +823,16 @@ p1 + p2 + p3 + p4 + plot_layout(ncol=4)
 
 
 Using this framework, we find that a lot of plots with distinct names can actually be described by a single plot with different position adjustments. 
-For example, if we have a map with the fill of each area represented by a random variable, then we could capture this uncertainty using a HOPs [@Hullman2015], a pixel map [@Vizumap], or a value-suppressing uncertainty palette [@Correll2018].
-These plots could all be made in `ggdibbler` using a `geom_sf_sample` and an animation, subdivide (a simultaneous dodge and stack), or transparency position adjustment, respectively. 
+For example, if we have a map with the fill of each area represented by a random variable, then we could capture this uncertainty using a HOP [@Hullman2015], a pixel map [@Vizumap], or a value-suppressing uncertainty palette (VSUP) [@Correll2018].
+The visual effects of these plots can be replicated in `ggdibbler` using a `geom_sf_sample` with an animation, subdivide (a simultaneous dodge and stack), or transparency position adjustment, respectively.
 If we consider a facet to be a "between" plot position adjustment, in contrast to the "within" plot position adjustments we get with dodging and transparency, we can extend this idea further.
 Under this framework, the uncertainty visualisations that map a null distribution with an alternative on the same plot [@Guo2024; @Hullman2021; @Savvides2019; @McNutt2020] are just the lineup protocol [@Buja2009] without the "between plot" position adjustment.
 
 The most appropriate position adjustment to use can depend on which aesthetic the random variable is mapped to, and impacts our ability to read the plot. 
 @fig-rightposition illustrates the change in plot appearance when a random variable is mapped to text using a transparency (a) and jitter (b), or mapped to colour using a dodge (c) and transparency (d). 
-We can see that transparency works quite well for text, while position adjustments such as jitter make the overlapping text harder to read, regardless of the uncertainty in the estimate. 
-We can see that colour works well with dodged positions, as it allows us to see the full sample and do the final calculation visually.
+Plots (a) and (b) illustrate that transparency maintains the connection between uncertainty and clarity of the text, while random position adjustments, such as jitter, make the overlapping text harder to read regardless of the level of uncertainty.
+Additionally, as the text in this visualisation is acting as a shape aesthetic, these issues would extend to point shapes and line types.
+Plots (c) and (d) show that colour works well with dodged positions, as it allows us to see the full sample and do the final calculation visually, but this property is not maintained when we use transparency.
 Managing colour with transparency will still produce a technically correct plot, but it can lead to colours that cannot be matched to the legend, as high variance colours mix and create new colours that do not belong to the palette.
 Differences in the most appropriate position adjustment can cause conflict when there are multiple sources of uncertainty in a plot. 
 It would be interesting to investigate this further with a perceptual experiment to test the effectiveness of different position adjustments for different aesthetics, but that is well beyond the scope of this paper.  
@@ -833,7 +840,7 @@ It would be interesting to investigate this further with a perceptual experiment
 ```{r}
 #| label: fig-rightposition
 #| fig-align: center
-#| fig-cap: "Illustration of the change in plot appearance based on aesthetic mapping and position adjustment. Plots (a, b) map the random variable to text with transparency and jitter, respectively, and plots (c, d) map to tile colour using dodging and transparency. Although this needs experimental evidence, mapping the samples to transparency improves readability for text, but for colour, dodging produces better readability than transparency."
+#| fig-cap: "Illustration of the change in plot appearance based on aesthetic mapping and position adjustment. Plots (a, b) map a categorical random variable to text with transparency and jitter. We can see that using the transparency position adjustments for text links the difficulty in reading to the uncertainty of the category, a property that is lost when we use jitter. Plots (c, d) map a normal random variable to tile colour using dodging and transparency. We can see that dodging shows the full sample, while transparency creates a blended colour that does not give a sense of variability or map a legend."
 #| fig-height: 3
 #| fig-width: 10
 #| out-width: 100% 
@@ -842,8 +849,14 @@ It would be interesting to investigate this further with a perceptual experiment
 
 set.seed(10)
 textdata <- expand_grid(x = c(1,2,3,4,5), y = c(1,2,3,4,5)) |>
-  mutate(z0 = sample(c(TRUE, FALSE), 25, replace=TRUE)) |>
-  mutate(z2 = dist_bernoulli(0.3 + 0.4*z0)) 
+  mutate(z0 = sample(c("Bus", "Cycle", "Drive"),
+                     25, replace=TRUE)) |>
+  group_by(x,y) |>
+  mutate(z2 = dist_sample(list(c(rep(z0, 20), 
+                               sample(c("Bus", "Cycle", "Drive"), 30,
+                                      replace=TRUE)))
+                          )
+         )
 
 p5 <- ggplot(textdata, aes(x=x, y=y, lab=z2)) +
   geom_text_sample(aes(label = after_stat(lab)), 
