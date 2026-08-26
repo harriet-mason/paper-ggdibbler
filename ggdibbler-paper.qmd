@@ -649,15 +649,16 @@ This means that the only representation of a distribution that is equally as fle
 Of course, we don't want a sample of individual points; we want a sample of geometric objects.
 To get this, we need to pass the data through the visual function in batches, where each batch represents an outcome of the full random matrix.
 In practice, this translates to "splitting" on each resample  in the Grammar of Graphics [@Leland2005].
-For the sake of simplicity, we will give each outcome of the random matrix an ID number ${1,...,n}$, called a $drawID$.
-In practice, we can achieve this by adjusting our `group` variable in `ggplot2` [@ggplot2] so it is an interaction with $drawID$.
+For the sake of simplicity, we will give each outcome of the random matrix an ID number ${1,...,n}$, called a $draw$.
+In practice, we can achieve this by adjusting our `group` variable in `ggplot2` [@ggplot2] so it is an interaction with $draw$.
 @fig-grouping-need demonstrates the effect of grouping in the implementation. 
 Without appropriately handling the grouping in `geom_smooth`, the plot has only one fitted curve with a standard error artificially small due to a larger number of observations, which is wrong. 
-Once the group variable is modified to include the $drawID$, the result is a fitted line for each sample, and also the choice to include a standard error ribbon faintly in the background for each sample. 
+Once the group variable is modified to include the $draw$, the result is a fitted line for each sample, and also the choice to include a standard error ribbon faintly in the background for each sample. 
+This highlights one of the benefits of this approach, as it allows us to carry uncertainty in the data forward into our estimate confidence intervals. 
 
 ```{r}
 #| label: fig-grouping-need
-#| fig-cap: "Modifying the group variable is essential for handling samples: (a) not done, giving an incorrect representation of the uncertainty, (b) group variable includes the drawID. We can see that we need to pass our samples through the visual function in batches to ensure that the statistics are not artificially changed by the sample size."
+#| fig-cap: "Modifying the group variable is essential for handling samples: (a) not done, giving an incorrect representation of the uncertainty, (b) group variable includes the draw. We can see that we need to pass our samples through the visual function in batches to ensure that the statistics are not artificially changed by the sample size."
 #| fig-height: 4
 #| fig-width: 8
 #| out-width: 80%
@@ -676,7 +677,7 @@ l1 <- uncertain_mpg |>
 l2 <- ggplot(uncertain_mpg, aes(displ, hwy)) +
   geom_point_sample(alpha=0.01, seed = 22, times=100) +
   geom_smooth_sample(linewidth=0.1, alpha=0.01, seed = 22, times=100) +
-  ggtitle("b. group includes drawID") +
+  ggtitle("b. group includes draw") +
   theme(plot.title = element_text(size = tsize))
 
 l1 + l2 + plot_layout(ncol=2)
@@ -1171,7 +1172,7 @@ The reason for being able to specify the distribution through samples is to acco
 Such a situation might arise when we have bootstrap samples describing the variability. 
 
 The `ggdibbler` software implements a full uncertain replication of `ggplot2`, including the examples.
-This requires `ggdibbler` to have uncertain versions of all the data sets used in the`ggplot2` examples, made in distributional, including (but not limited to) `uncertain_mpg`, `uncertain_faithful`, and `uncertain_economics`.
+This requires `ggdibbler` to have uncertain versions of all the data sets used in the `ggplot2` examples, made in distributional, including (but not limited to) `uncertain_mpg`, `uncertain_faithful`, and `uncertain_economics`.
 These examples make use of both the theoretical and empirical distribution types.
 This allows users to immediately start using `ggdibbler` with familiar data and plots, making the system less daunting to integrate into an existing data analysis pipeline.
 
@@ -1183,7 +1184,7 @@ These are simply manifestations of the classic statistics trade-off between comp
 
 In `ggdibbler`, this sample size is controlled by the `times` argument, which is set to `10` by default, which can be seen in @fig-example.
 Sometimes this is appropriate, sometimes it is not; it depends on the variance of the distributions, the particular plot type, the number of random variables fed in, etc. 
-We cannot set a reliable and sensible `times` argument that works for every plot in every situation, so instead we advise you to pick a sample size that allows your plot to visually converge. 
+We cannot set a reliable and sensible `times` argument that works for every plot in every situation, so instead we advise users to pick a sample size that allows your plot to visually converge. 
 This is a different type of convergence from the convergence to a deterministic `ggplot2` discussed earlier.
 Technically, a `ggdibbler` visualisation is a random variable, so every time you print one, it will draw a new random sample and look slightly different from the previous renderings.
 If your sample size is big enough, the variability between each visualisation should be small enough that your conclusions do not change between renderings.
@@ -1191,6 +1192,7 @@ We could take this a little further and suggest that your sample size should be 
 In other words, they have visually converged by @def-converge.
 To be more specific, let $V(\textbf{X})_i$ be the $i^{th}$ rendering of a `ggdibbler` plot, then we would say that the plot has converged (and our sample size is large enough) when $d(V(\textbf{X})_i, V(\textbf{X})_j)=0 \forall i,j$.
 This process of visual convergence is shown in @fig-correct-times. We can see that the full shape of the distribution becomes more visible as the `times` argument increases (the input is a scatter plot of uniform distributions).
+We have tried to set up the position adjustments such that this visual convergece makes the plot looks like a visualisations of "distributional" data points, rather than just more data values.
 
 ```{r}
 #| label: fig-correct-times
