@@ -97,7 +97,5 @@ Figure 3.8: I don’t agree with “transparency works well for text” — or m
 
 Figure 3.9: Since the caption says it uses code similar to ggplot2, it would be worthwhile to share the code. *Sharing the code for all six plots in the paper would take up far too much space, however, we did add in an example immediately after that does compare the code of a pie chart.*
 
-# Extra Changes
-- Mention the paper that discusses ggdibbler, how they diverge, and the importance of using the grammar of graphics (to see plots as statistical objects) rather than as images
-
-- Mention the difficulties with choosing a metric (citing the Annals metric paper)
+# Extra Change
+Mention the paper that discusses ggdibbler, how they diverge, and the importance of using the grammar of graphics (to see plots as statistical objects) rather than as images
