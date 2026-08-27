@@ -91,7 +91,7 @@ p. 30: In the explanation for “G”, I believe that “where is the geometry f
 ## Mine
 Figure 3.3: There are typos in the sketch — “Bernoulli” should have two Ls. *Fixed*
 
-Figure 3.5: I’m having a hard time truly grasping what I’m seeing, especially in (c) and (d). And maybe that’s the point of this figure. But still, I would have appreciated a bit more guidance on how to read them. 
+Figure 3.5: I’m having a hard time truly grasping what I’m seeing, especially in (c) and (d). And maybe that’s the point of this figure. But still, I would have appreciated a bit more guidance on how to read them. *The caption of Figure 3.5 and the discussion in the body of the text have been updated and are now more explicit in the explanation of what the figure shows and the discussion of how it should be read.*
 
 Figure 3.8: I don’t agree with “transparency works well for text” — or maybe “well” should be better defined here. The transparency plot makes me feel a bit dizzy, so I wouldn’t consider it a great visualisation. That being said, I agree that it’s better than dodging. Just articulating a “works better because …” could go a long way here.  *I have edited the text and figure caption to clarify it is preferred because it maintains the link between uncertainty and reading difficulty.*
 

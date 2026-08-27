@@ -553,21 +553,21 @@ This limitation would prevent us from visualising uncertain categorical data, wh
 The second problem with quantiles is that they don't have a natural extension to multivariate data.
 Quantiles are well-defined for univariate cases, but multivariate spaces require several assumptions on the relative magnitude of our variables, which are unlikely to always be correct. 
 @fig-circle-line visualises the four scenarios that arise from passing a univariate or multivariate random variable, represented as a quantile or a sample, to the slope or intercept of a `geom_abline`.
-This is not an unreasonable scenario, as a linear regression with a random intercept and slope is a common topic even in introductory statistics courses.
-We can see that in the univariate case, where the intercept of the line is an $N(0,1)$ distribution, the information conveyed by the quantile (a) and the sample (b) is very similar.
-This is because quantiles are well defined in the univariate case.
-However, for the multivariate case, adding a second random variable in the slope (such that we are now visualising a multivariate normal distribution with marginal distributions $N(0,1)$, and a covariance of $-0.8$) throws our notion of ordering out the window.
-In this case, quantiles are not well defined, as any quantile, $q$, will have an infinite number of (intercept, slope) pairs that could produce that probability, and are better conveyed by a function (hence why contour plots are typically used).
-As we cannot visualise the slope of a line as a function, a sensible alternative might be to use the marginal or equicoordinate quantiles [@Bornkamp2018].
-We opted to use the marginal quantiles, which are also used to colour the lines in both representations, but the conclusions are the same if we use the equicoordinate approach instead.
+This is not an unreasonable scenario, as a linear regression with a random intercept and slope is a common sight, often appearing in introductory statistics courses.
+As quantiles are not well defined beyond one dimension, we need to impose some kind of ordering, with common choices being marginal or equicoordinate quantiles [@Bornkamp2018].
+In @fig-circle-line, the lines are coloured according to their empirical marginal quantile, but the conclusions are the same if we instead opt for equicoordinate quantiles.
+Plots (a) and (b) show the one dimensionsional case, were the slope is deterministic, $1$, and the intercept is random with a $N(0,1)$ distribution.
+We can see that in this univariate case, both the visualisation using quantiles (a) and the sample (b) have a smooth colour gradient, as quantiles do not impose any new structure under this condition.
+Plots (c) and (d) show the two dimensional case, where the slope and intercept have a joint normal distribution with $N(0,1)$ marginal distributions and a covariance of $-0.8$.
+We can see that in this multivariate case, the colour gradient in the quantile (c) plot remains smooth but the colour in the sample (d) plot is far more erratic.
+The ordering imposed by the quantiles, not only creates an artificial neatness to the plot, but it also changes its visual features, such as the intersection of the lines.
+In plot (c) the intersection of our distribution of lines is at $x=1$, but in plot (d), which does not have the same artificial ordering, shows the narrowest point of the distribution to actually be around $x=1$ (and with far less certainty).
 This allows us to see the danger of using quantiles as our distribution representation.
-The first issue is that the notion of ordering we have imposed on the quantiles does not translate in the multivariate case, which can be seen in the haphazard colouring of the lines in the sample, which was not a problem in the univariate case.
-The implicit pairing of values has also changed the point of intersection of the lines, and the neatness of the quantiles conveys more certainty in our conclusions than is warranted by the actual data.
 Even if we tried to work around these problems by coming up with some abstract definition of a visual quantile, we wouldn't be able to draw the output with a straight line, which is the only real requirement for `geom_abline`.
 
 ```{r}
 #| label: fig-circle-line
-#| fig-cap: "Why quantiles are problematic for representing our distribution variables, using regression coefficients. Intercepts and slopes were simulated using marginal distributions of N(0,1) and a covariance of -0.8.  Plots (a) and (b) have only the intercept treated as random, and show the quantiles and samples, respectively. Colour maps to quantile in (a) and to the value of the intercept in (b): both plots convey similar information. It breaks down when both slope and intercept are treated as random, shown as quantiles (c) and samples (d). Colour is mapped to the same notion of distance that is used to construct the quantiles. But distance is not well defined, and we can see the approaches diverge in the erratic colouring of the lines. Ordering beyond one variable makes quantiles inflexible representations of distributions."
+#| fig-cap: "This figure shows the distribution of a line with either one or two random variable inputs, represented as either a quantile or a sample. The plots show a line with (a) a random intercept and known slope using quantiles; (b) a random intercept and known slope using a sample; (c) a random intercept and random slope using quantiles; and (d) a random intercept and random slope using a sample. All four plots colour the points using the same distance calculation, which is equivalent to colouring by the marginal quantile. The direct translation of colour to quantiles can be seen in the smooth colour gradient of the line distribution in plots (a) and (c). In the one dimentional case, when only the intercept is random, we can see the sample shown in plot (b) also has a smooth colouring, as the sample and quantile have a similar ordering and convey similar information. This equivalence breaks down when both slope and intercept are treated as random. The colouring of the sample becomes erratic, despite the colouring method remaining exactly the same, as the ordering imposed by the quantiles loses its inherrent meaning."
 #| fig-height: 3
 #| fig-width: 10
 #| out-width: 100%
@@ -1330,7 +1330,7 @@ A full list of the planned changes is available, along with the package source c
 ## Acknowledgements
 The first author of this paper is supported in part by a scholarship from the the Australian Energy Market Operator.
 This research was supported by the Commonwealth through an Australian Government Research Training Program Scholarship [DOI: https://doi.org/10.82133/C42F-K220]. 
-The first author would also like to thank Mitchell O'Hara-Wild and Cynthia Huang for their comments and feedback which substantially improved the work, as well as Ze-Yu Zhong for several interesting examples that ended up being used in this paper. 
+The first author would also like to thank Ze-Yu Zhong, Mitchell O'Hara-Wild and Cynthia Huang for their comments, feedback, and interesting suggestions which substantially improved the work. 
 The R packages used for this work were: `tidyverse` [@tidyverse], `distributional` [@distributional], `ggdist` [@Kay2023], `ggdibbler` [@ggdibbler], `patchwork` [@patchwork], `khroma` [@khroma], `tidygraph` [@tidygraph], `colourspace` [@colorspace], `ggraph` [@ggraph], `ozmaps` [@ozmaps], `sf` [@sfpack], and `ggthemes` [@ggthemes].
 The GitHub repository for this paper can be found at https://github.com/harriet-mason/paper-ggdibbler, which contains the files required to reproduce this article in full.
 
