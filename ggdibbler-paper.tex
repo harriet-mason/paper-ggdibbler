@@ -170,12 +170,12 @@
 \floatname{codelisting}{Listing}
 \newcommand*\listoflistings{\listof{codelisting}{List of Listings}}
 \usepackage{amsthm}
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
 \theoremstyle{definition}
 \newtheorem{definition}{Definition}[section]
 \theoremstyle{plain}
 \newtheorem{proposition}{Proposition}[section]
-\theoremstyle{plain}
-\newtheorem{theorem}{Theorem}[section]
 \theoremstyle{remark}
 \AtBeginDocument{\renewcommand*{\proofname}{Proof}}
 \newtheorem*{remark}{Remark}
@@ -220,7 +220,7 @@
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\date{August 27, 2026}
+\date{August 28, 2026}
 \title{\bf A Mathematical Framework and Software Implementation for
 Uncertainty Visualisation}
 \author{
@@ -1439,54 +1439,55 @@ name. This allows us to maintain similar naming conventions to the
 related \texttt{ggplot2} function, while also being explicit about what
 the function does. A basic example of the difference between the
 \texttt{ggplot2} and \texttt{ggdibbler} code is shown in
-Figure~\ref{fig-example}. The \texttt{ggplot2} figure is made using the
+\textbf{?@fig-example}. The \texttt{ggplot2} figure is made using the
 following code from \citet{ggplot2}.
 
+\begin{figure}
+
+\begin{minipage}{0.48\linewidth}
+\textbf{ggplot2}
+
 \begin{Shaded}
 \begin{Highlighting}[]
-\FunctionTok{ggplot}\NormalTok{(smaller\_diamonds,}\FunctionTok{aes}\NormalTok{(}\AttributeTok{x =} \StringTok{""}\NormalTok{, }\AttributeTok{fill=}\NormalTok{clarity)) }\SpecialCharTok{+} 
+\FunctionTok{ggplot}\NormalTok{(diamonds, }
+       \FunctionTok{aes}\NormalTok{(}\AttributeTok{x =} \StringTok{""}\NormalTok{, }\AttributeTok{fill=}\NormalTok{clarity)) }\SpecialCharTok{+} 
   \FunctionTok{geom\_bar}\NormalTok{(}\AttributeTok{width =}  \DecValTok{1}\NormalTok{) }\SpecialCharTok{+} 
-  \FunctionTok{scale\_fill\_viridis\_d}\NormalTok{() }\SpecialCharTok{+}
-  \FunctionTok{coord\_polar}\NormalTok{ (}\AttributeTok{theta=}\StringTok{"y"}\NormalTok{)}
+  \FunctionTok{coord\_polar}\NormalTok{ (}\AttributeTok{theta=}\StringTok{"y"}\NormalTok{) }
 \end{Highlighting}
 \end{Shaded}
 
-We can replicate this example, including the flexibility in the scale
-and coordinate fairly easily using \texttt{ggdibler}, the code for which
-is below.
+\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/unnamed-chunk-1-1.png}
+
+\end{minipage}%
+%
+\begin{minipage}{0.04\linewidth}
+{.}\end{minipage}%
+%
+\begin{minipage}{0.48\linewidth}
+\textbf{ggdibbler}
 
 \begin{Shaded}
 \begin{Highlighting}[]
-\FunctionTok{ggplot}\NormalTok{(smaller\_uncertain\_diamonds, }\FunctionTok{aes}\NormalTok{(}\AttributeTok{x =} \StringTok{""}\NormalTok{, }\AttributeTok{fill=}\NormalTok{clarity)) }\SpecialCharTok{+} 
+\FunctionTok{ggplot}\NormalTok{(uncertain\_diamonds, }
+       \FunctionTok{aes}\NormalTok{(}\AttributeTok{x =} \StringTok{""}\NormalTok{, }\AttributeTok{fill=}\NormalTok{clarity)) }\SpecialCharTok{+} 
   \FunctionTok{geom\_bar\_sample}\NormalTok{(}\AttributeTok{width =}  \DecValTok{1}\NormalTok{) }\SpecialCharTok{+} 
-  \FunctionTok{scale\_fill\_viridis\_d}\NormalTok{() }\SpecialCharTok{+}
-  \FunctionTok{coord\_polar}\NormalTok{ (}\AttributeTok{theta=}\StringTok{"y"}\NormalTok{)}
+  \FunctionTok{coord\_polar}\NormalTok{ (}\AttributeTok{theta=}\StringTok{"y"}\NormalTok{) }
 \end{Highlighting}
 \end{Shaded}
 
-We can see that the syntax is identical other than the \texttt{\_sample}
-suffix in the \texttt{ggdibbler} code. A full set of examples that show
-how you can manipulate other elements of the plot (such as the number of
-resamples or the nested positions) can be found in the
-\texttt{ggdibbler} documentation.
+\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/unnamed-chunk-2-1.png}
 
-\begin{figure}[t]
-
-\centering{
-
-\includegraphics[width=0.9\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/fig-example-1.png}
-
-}
-
-\caption{\label{fig-example}Two pie charts, replicated from the original
-ggplot2 layered grammar of graphics paper, that illustrates the
-similarity between the ggdibbler and ggplot2 code, as well of the
-flexibility of ggdibbler. Creating the uncertain version of the chart
-only requires a \_sample suffix. The flexibility of ggplot2, which
-allows us to add coordinates and colour scales is maintained, and our
-stack\_dodge bar chart becomes a pie chart with jagged edged.}
+\end{minipage}%
 
 \end{figure}%
+
+We can replicate this example, including the flexibility in the scale
+and coordinate fairly easily using \texttt{ggdibler}. We can see that
+the syntax is identical other than the \texttt{\_sample} suffix in the
+\texttt{ggdibbler} code. A full set of examples that show how you can
+manipulate other elements of the plot (such as the number of resamples
+or the nested positions) can be found in the \texttt{ggdibbler}
+documentation.
 
 This strong theoretical foundation not only gives us an intuitive
 function design, but it also allows us to have a lot of versatility
@@ -1525,26 +1526,39 @@ simply calculate the mean and ignore the standard error, but this does
 not give us the full picture of our estimates, so we are able to use
 \texttt{distributional} to include the standard error.
 
-\begin{Shaded}
-\begin{Highlighting}[]
-\CommentTok{\# Old calculation}
-\NormalTok{toy\_temp\_mean }\OtherTok{\textless{}{-}}\NormalTok{ toy\_temp }\SpecialCharTok{|\textgreater{}} 
-  \FunctionTok{group\_by}\NormalTok{(county\_name) }\SpecialCharTok{|\textgreater{}}
-  \FunctionTok{summarise}\NormalTok{(}\AttributeTok{temp\_mean =} \FunctionTok{mean}\NormalTok{(recorded\_temp))}
+\begin{figure}
 
-\CommentTok{\# New calculation}
-\NormalTok{toy\_temp\_dist }\OtherTok{\textless{}{-}}\NormalTok{ toy\_temp }\SpecialCharTok{|\textgreater{}} 
-  \FunctionTok{group\_by}\NormalTok{(county\_name) }\SpecialCharTok{|\textgreater{}}
-  \FunctionTok{summarise}\NormalTok{(}\AttributeTok{temp\_dist =} \FunctionTok{dist\_normal}\NormalTok{(}\FunctionTok{mean}\NormalTok{(recorded\_temp), }
-                                    \FunctionTok{sd}\NormalTok{(recorded\_temp)}\SpecialCharTok{/}\FunctionTok{sqrt}\NormalTok{(}\FunctionTok{n}\NormalTok{()))) }
-\end{Highlighting}
-\end{Shaded}
+\begin{minipage}{0.60\linewidth}
 
 \begin{Shaded}
 \begin{Highlighting}[]
-\CommentTok{\# Include example here of deterministic and random matrix outputs?}
+\NormalTok{toy\_temp }\SpecialCharTok{|\textgreater{}} 
+  \FunctionTok{group\_by}\NormalTok{(county\_name) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{summarise}\NormalTok{(}\AttributeTok{temp\_dist =} 
+            \FunctionTok{dist\_normal}\NormalTok{(}\FunctionTok{mean}\NormalTok{(recorded\_temp), }
+            \FunctionTok{sd}\NormalTok{(recorded\_temp)}\SpecialCharTok{/}\FunctionTok{sqrt}\NormalTok{(}\FunctionTok{n}\NormalTok{()))) }
 \end{Highlighting}
 \end{Shaded}
+
+\end{minipage}%
+%
+\begin{minipage}{0.40\linewidth}
+
+\begin{longtable}[]{@{}ll@{}}
+\toprule\noalign{}
+county\_name & temp\_dist \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Adair County & N(30, 0.82) \\
+Adams County & N(30, 1) \\
+Allamakee County & N(26, 0.3) \\
+\end{longtable}
+
+\end{minipage}%
+
+\end{figure}%
 
 This separation allows \texttt{ggdibbler} to work from the assumption
 that users have already quantified the uncertainty as distributions
@@ -1596,7 +1610,7 @@ cost and accuracy, and the curse of dimensionality.
 
 In \texttt{ggdibbler}, this sample size is controlled by the
 \texttt{times} argument, which is set to \texttt{10} by default, which
-can be seen in Figure~\ref{fig-example}. Sometimes this is appropriate,
+can be seen in \textbf{?@fig-example}. Sometimes this is appropriate,
 sometimes it is not; it depends on the variance of the distributions,
 the particular plot type, the number of random variables fed in, etc. We
 cannot set a reliable and sensible \texttt{times} argument that works
