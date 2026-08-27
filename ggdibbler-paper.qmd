@@ -325,7 +325,7 @@ This is why we assert that the `ggdibbler` plot is the random matrix version of 
 ```{r}
 #| label: fig-dist-converge
 #| fig-cap: "A series of graphics that display the behaviour of our density plots as the variance drops to zero. The top row shows the ggdensity plots, while the bottom row shows the ggdist plots with decreasing variance from left to right. We can see that the ggdibbler plot is converging to the ggplot2 density plot, while the ggdist plot density will converge to something like a rug plot plot."
-#| fig-height: 4
+#| fig-height: 6
 #| fig-width: 12
 #| out-width: 100%
 #| fig-pos: "t"
