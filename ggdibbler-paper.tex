@@ -170,12 +170,12 @@
 \floatname{codelisting}{Listing}
 \newcommand*\listoflistings{\listof{codelisting}{List of Listings}}
 \usepackage{amsthm}
-\theoremstyle{definition}
-\newtheorem{definition}{Definition}[section]
 \theoremstyle{plain}
 \newtheorem{theorem}{Theorem}[section]
 \theoremstyle{plain}
 \newtheorem{proposition}{Proposition}[section]
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
 \theoremstyle{remark}
 \AtBeginDocument{\renewcommand*{\proofname}{Proof}}
 \newtheorem*{remark}{Remark}
@@ -220,7 +220,7 @@
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\date{August 28, 2026}
+\date{August 29, 2026}
 \title{\bf A Mathematical Framework and Software Implementation for
 Uncertainty Visualisation}
 \author{
@@ -1518,14 +1518,15 @@ full transparency in \emph{what} precisely they are visualising. In
 \texttt{ggdibbler}, this separation is created by leveraging the
 \texttt{distributional} package \citep{distributional}, which allows
 users to store distributions inside data frames as individual cells. For
-example, the \texttt{toy\_temp\_dist} data set is made from the
-\texttt{toy\_temp} data set (both available in \texttt{ggdibbler}) using
-a very basic simple sampling distribution calculation. Usually we would
-simply calculate the mean and ignore the standard error, but this does
-not give us the full picture of our estimates, so we are able to use
-\texttt{distributional} to include the standard error.
+example, Listing~\ref{lst-distcode} how we summarise the observations in
+the \texttt{toy\_temp} data set to the sampling distributions in the
+\texttt{toy\_temp\_dist} data set (both available in \texttt{ggdibbler})
+using a very basic calculation. Usually we would simply calculate the
+mean and ignore the standard error, but this does not give us the full
+picture of our estimates, so using distributional to capture the
+uncertainty is a more accurate representation of our data.
 
-\begin{figure}
+\begin{codelisting}
 
 \begin{minipage}{0.60\linewidth}
 
@@ -1534,30 +1535,32 @@ not give us the full picture of our estimates, so we are able to use
 \NormalTok{toy\_temp }\SpecialCharTok{|\textgreater{}} 
   \FunctionTok{group\_by}\NormalTok{(county\_name) }\SpecialCharTok{|\textgreater{}}
   \FunctionTok{summarise}\NormalTok{(}\AttributeTok{temp\_dist =} 
-            \FunctionTok{dist\_normal}\NormalTok{(}\FunctionTok{mean}\NormalTok{(recorded\_temp), }
-            \FunctionTok{sd}\NormalTok{(recorded\_temp)}\SpecialCharTok{/}\FunctionTok{sqrt}\NormalTok{(}\FunctionTok{n}\NormalTok{()))) }
+        \FunctionTok{dist\_normal}\NormalTok{(}\FunctionTok{mean}\NormalTok{(recorded\_temp), }
+            \FunctionTok{sd}\NormalTok{(recorded\_temp)}\SpecialCharTok{/}\FunctionTok{sqrt}\NormalTok{(}\FunctionTok{n}\NormalTok{()))) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{print}\NormalTok{(}\AttributeTok{n=}\DecValTok{3}\NormalTok{)}
 \end{Highlighting}
 \end{Shaded}
 
 \end{minipage}%
 %
-\begin{minipage}{0.40\linewidth}
+\begin{minipage}{0.05\linewidth}
+\textcolor{white}{.}\end{minipage}%
+%
+\begin{minipage}{0.35\linewidth}
 
-\begin{longtable}[]{@{}ll@{}}
-\toprule\noalign{}
-county\_name & temp\_dist \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-Adair County & N(30, 0.82) \\
-Adams County & N(30, 1) \\
-Allamakee County & N(26, 0.3) \\
-\end{longtable}
+\begin{verbatim}
+# A tibble: 99 x 2
+  county_name    temp_dist
+* <chr>             <dist>
+1 Adair County N(30, 0.82)
+2 Adams County    N(30, 1)
+3 Allamakee C~  N(26, 0.3)
+# i 96 more rows
+\end{verbatim}
 
 \end{minipage}%
 
-\end{figure}%
+\end{codelisting}%
 
 This separation allows \texttt{ggdibbler} to work from the assumption
 that users have already quantified the uncertainty as distributions

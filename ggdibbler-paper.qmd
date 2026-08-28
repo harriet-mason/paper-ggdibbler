@@ -325,7 +325,7 @@ This is why we assert that the `ggdibbler` plot is the random matrix version of 
 ```{r}
 #| label: fig-dist-converge
 #| fig-cap: "A series of graphics that display the behaviour of our density plots as the variance drops to zero. The top row shows the ggdensity plots, while the bottom row shows the ggdist plots with decreasing variance from left to right. We can see that the ggdibbler plot is converging to the ggplot2 density plot, while the ggdist plot density will converge to something like a rug plot plot."
-#| fig-height: 6
+#| fig-height: 7
 #| fig-width: 12
 #| out-width: 100%
 #| fig-pos: "t"
@@ -393,7 +393,16 @@ q4 <- ggplot(data = density_data) +
   xlab("Height") + ylab("density") +
   theme(plot.title = element_text(size = tsize))
 
-(p1 | p2 | p3 | p4) / (q1 | q2 | q3 | q4)
+pv <- ggplot() +
+  geom_segment(aes(x = 0, xend = 5, y = 1 ), arrow = arrow()) +
+  geom_text(aes(label = expression(sigma), x = -0.2, y = 1 ), size = 10) +
+  geom_text(aes(label = "0", x = 5.2, y = 1 ), size = 10) +
+  geom_text(aes(label = "as the variance approaches zero", x = 2.5, y = 1.1 ), size = 5) +
+  ylim(0.5,1.5) +
+  theme_void()
+
+
+pv / (p1 | p2 | p3 | p4 ) / (q1 | q2 | q3 | q4)
 
 ```
 
@@ -1086,7 +1095,6 @@ A full set of examples that show how you can manipulate other elements of the pl
 
 \center a. `ggplot2` \center
 
-::::: {.smaller}
 
 ```r
 ggplot(diamonds, 
@@ -1094,7 +1102,6 @@ ggplot(diamonds,
   geom_bar(width =  1) + 
   coord_polar (theta="y") 
 ```
-:::::
 
 ```{r}
 #| fig-height: 4
@@ -1121,14 +1128,12 @@ ggplot(smaller_diamonds,aes(x = "", fill=clarity)) +
 
 \center b. `ggdibbler` \center
 
-::::: {.smaller}
 ```r
 ggplot(uncertain_diamonds, 
        aes(x = "", fill=clarity)) + 
   geom_bar_sample(width =  1) + 
   coord_polar (theta="y") 
 ```
-:::::
 
 ```{r}
 #| fig-height: 4
@@ -1159,36 +1164,38 @@ The theoretical framework we have presented assumes you already have a random ma
 This is because quantifying uncertainty and representing it as a data object is fundamentally part of the data manipulation stage of our analysis, so it should be kept as separate as possible from the visualisation stage [@ggplot2].
 This gives users full transparency in *what* precisely they are visualising.
 In `ggdibbler`, this separation is created by leveraging the `distributional` package [@distributional], which allows users to store distributions inside data frames as individual cells. 
-For example, the `toy_temp_dist` data set is made from the `toy_temp` data set (both available in `ggdibbler`) using a very basic simple sampling distribution calculation.
-Usually we would simply calculate the mean and ignore the standard error, but this does not give us the full picture of our estimates, so we are able to use `distributional` to include the standard error.
+For example, @lst-distcode how we summarise the observations in the `toy_temp` data set to the sampling distributions in the `toy_temp_dist` data set (both available in `ggdibbler`) using a very basic calculation.
+Usually we would simply calculate the mean and ignore the standard error, but this does not give us the full picture of our estimates, so using distributional to capture the uncertainty is a more accurate representation of our data.
 
-:::: {layout="[ 60, 40 ]"}
+:::: {#lst-distcode layout="[60, 5, 35 ]"}
 
 ::: {#first-column}
 ```r
 toy_temp |> 
   group_by(county_name) |>
   summarise(temp_dist = 
-            dist_normal(mean(recorded_temp), 
-            sd(recorded_temp)/sqrt(n()))) 
+        dist_normal(mean(recorded_temp), 
+            sd(recorded_temp)/sqrt(n()))) |>
+  print(n=3)
 ```
 :::
 
-::: {#second-column}
+:::: {#second-column}
+
+\textcolor{white}{.}
+
+::::
+
+::: {#third-column}
 ```{r}
 toy_temp_dist |>
   st_drop_geometry() |>
-  head(3) |>
-  knitr::kable()
+  print(n=3)
 
 ```
 :::
 
 ::::
-
-
-
-
 
 This separation allows `ggdibbler` to work from the assumption that users have already quantified the uncertainty as distributions before attempting to visualise it, building a system that allows for `distributional` inputs. 
 The `ggdibbler` package is designed to accept any `distributional` input.
