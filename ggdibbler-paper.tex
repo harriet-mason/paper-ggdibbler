@@ -170,10 +170,10 @@
 \floatname{codelisting}{Listing}
 \newcommand*\listoflistings{\listof{codelisting}{List of Listings}}
 \usepackage{amsthm}
-\theoremstyle{plain}
-\newtheorem{theorem}{Theorem}[section]
 \theoremstyle{definition}
 \newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
 \theoremstyle{plain}
 \newtheorem{proposition}{Proposition}[section]
 \theoremstyle{remark}
@@ -1427,25 +1427,22 @@ The implicit relationship between \texttt{ggdibbler} and
 Ideally, if all of \texttt{ggplot2} were built on an OOP system, we
 could just create an ``uncertainty'' version of all the \texttt{ggplot2}
 functions, allowing users to pass distributions without even noticing
-the change in the underlying package. That is, both the \texttt{ggplot2}
-and \texttt{ggdibbler} plots from Figure~\ref{fig-dist-example} would
-use the syntax,
-\texttt{ggplot(data\ =\ density\_data)\ +\ geom\_density(aes(x\ =\ x))}
-where the visualisation software runs the \texttt{ggdibler} code if
-\texttt{x} is a \texttt{distributional} object. As \texttt{ggplot2} is
-not built on an OOP system, this is not possible, so instead,
-\texttt{ggdibbler} adds a \texttt{*\_sample} suffix in the function
-name. This allows us to maintain similar naming conventions to the
-related \texttt{ggplot2} function, while also being explicit about what
-the function does. A basic example of the difference between the
-\texttt{ggplot2} and \texttt{ggdibbler} code is shown in
-\textbf{?@fig-example}. The \texttt{ggplot2} figure is made using the
-following code from \citet{ggplot2}.
+the change in the underlying package. As \texttt{ggdibbler} requires
+changes to multiple compononents of the grammar, this is not possible,
+so instead, \texttt{ggdibbler} adds a \texttt{*\_sample} suffix in the
+function name. An example of the difference between the \texttt{ggplot2}
+and \texttt{ggdibbler} code is shown in Figure~\ref{fig-piecharts},
+based on the pie chart example by \citet{ggplot2}. We can see that users
+can pass in a distributional data set (\texttt{uncertain\_diamonds})
+with near identical syntax. A full set of examples that show how you can
+manipulate other elements of the plot (such as the number of resamples
+or the nested positions) can be found in the \texttt{ggdibbler}
+documentation.
 
 \begin{figure}
 
-\begin{minipage}{0.48\linewidth}
-\textbf{ggplot2}
+\begin{minipage}{0.49\linewidth}
+\center a. \texttt{ggplot2} \center
 
 \begin{Shaded}
 \begin{Highlighting}[]
@@ -1456,15 +1453,15 @@ following code from \citet{ggplot2}.
 \end{Highlighting}
 \end{Shaded}
 
-\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/unnamed-chunk-1-1.png}
+\includegraphics[width=0.8\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/unnamed-chunk-1-1.png}
 
 \end{minipage}%
 %
-\begin{minipage}{0.04\linewidth}
-{.}\end{minipage}%
+\begin{minipage}{0.02\linewidth}
+\textcolor{white}{.}\end{minipage}%
 %
-\begin{minipage}{0.48\linewidth}
-\textbf{ggdibbler}
+\begin{minipage}{0.49\linewidth}
+\center b. \texttt{ggdibbler} \center
 
 \begin{Shaded}
 \begin{Highlighting}[]
@@ -1475,19 +1472,21 @@ following code from \citet{ggplot2}.
 \end{Highlighting}
 \end{Shaded}
 
-\includegraphics[width=1\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/unnamed-chunk-2-1.png}
+\includegraphics[width=0.8\textwidth,height=\textheight]{ggdibbler-paper_files/figure-pdf/unnamed-chunk-2-1.png}
 
 \end{minipage}%
 
-\end{figure}%
+\caption{\label{fig-piecharts}The code and associated plot of pie charts
+that illustrates the similarity between the \texttt{ggdibbler} and
+\texttt{ggplot2} code. Plot (a) is replicated from the original
+\texttt{ggplot2} layered grammar of graphics paper. Plot (b) is the
+\texttt{ggdibbler} equivalent which is nearly identical just with a
+distributional input and a \_sample suffix on the geom. The flexibility
+of \texttt{ggplot2}, which allows us to add coordinates and colour
+scales is maintained, and our stack\_dodge bar chart becomes a pie chart
+with jagged edged.}
 
-We can replicate this example, including the flexibility in the scale
-and coordinate fairly easily using \texttt{ggdibler}. We can see that
-the syntax is identical other than the \texttt{\_sample} suffix in the
-\texttt{ggdibbler} code. A full set of examples that show how you can
-manipulate other elements of the plot (such as the number of resamples
-or the nested positions) can be found in the \texttt{ggdibbler}
-documentation.
+\end{figure}%
 
 This strong theoretical foundation not only gives us an intuitive
 function design, but it also allows us to have a lot of versatility
@@ -1610,25 +1609,26 @@ cost and accuracy, and the curse of dimensionality.
 
 In \texttt{ggdibbler}, this sample size is controlled by the
 \texttt{times} argument, which is set to \texttt{10} by default, which
-can be seen in \textbf{?@fig-example}. Sometimes this is appropriate,
-sometimes it is not; it depends on the variance of the distributions,
-the particular plot type, the number of random variables fed in, etc. We
-cannot set a reliable and sensible \texttt{times} argument that works
-for every plot in every situation, so instead we advise users to pick a
-sample size that allows your plot to visually converge. This is a
-different type of convergence from the convergence to a deterministic
-\texttt{ggplot2} discussed earlier. Technically, a \texttt{ggdibbler}
-visualisation is a random variable, so every time you print one, it will
-draw a new random sample and look slightly different from the previous
-renderings. If your sample size is big enough, the variability between
-each visualisation should be small enough that your conclusions do not
-change between renderings. We could take this a little further and
-suggest that your sample size should be large enough that different
-renderings are visually indistinguishable from one another. In other
-words, they have visually converged by Definition~\ref{def-converge}. To
-be more specific, let \(V(\textbf{X})_i\) be the \(i^{th}\) rendering of
-a \texttt{ggdibbler} plot, then we would say that the plot has converged
-(and our sample size is large enough) when
+can be seen in Figure~\ref{fig-piecharts}. Sometimes this is
+appropriate, sometimes it is not; it depends on the variance of the
+distributions, the particular plot type, the number of random variables
+fed in, etc. We cannot set a reliable and sensible \texttt{times}
+argument that works for every plot in every situation, so instead we
+advise users to pick a sample size that allows your plot to visually
+converge. This is a different type of convergence from the convergence
+to a deterministic \texttt{ggplot2} discussed earlier. Technically, a
+\texttt{ggdibbler} visualisation is a random variable, so every time you
+print one, it will draw a new random sample and look slightly different
+from the previous renderings. If your sample size is big enough, the
+variability between each visualisation should be small enough that your
+conclusions do not change between renderings. We could take this a
+little further and suggest that your sample size should be large enough
+that different renderings are visually indistinguishable from one
+another. In other words, they have visually converged by
+Definition~\ref{def-converge}. To be more specific, let
+\(V(\textbf{X})_i\) be the \(i^{th}\) rendering of a \texttt{ggdibbler}
+plot, then we would say that the plot has converged (and our sample size
+is large enough) when
 \(d(V(\textbf{X})_i, V(\textbf{X})_j)=0 \forall i,j\). This process of
 visual convergence is shown in Figure~\ref{fig-correct-times}. We can
 see that the full shape of the distribution becomes more visible as the

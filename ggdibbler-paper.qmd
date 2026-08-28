@@ -1075,17 +1075,18 @@ While it would be nice to implement `ggdibbler` as a scale, an uncertainty visua
 
 The implicit relationship between `ggdibbler` and `ggplot2` is communicated through the syntax of the code. 
 Ideally, if all of `ggplot2` were built on an OOP system, we could just create an "uncertainty" version of all the `ggplot2` functions, allowing users to pass distributions without even noticing the change in the underlying package. 
-That is, both the `ggplot2` and `ggdibbler` plots from @fig-dist-example would use the syntax, `ggplot(data = density_data) + geom_density(aes(x = x))` where the visualisation software runs the `ggdibler` code if `x` is a `distributional` object.
-As `ggplot2` is not built on an OOP system, this is not possible,  so instead, `ggdibbler` adds a `*_sample` suffix in the function name.
-This allows us to maintain similar naming conventions to the related `ggplot2` function, while also being explicit about what the function does.
-A basic example of the difference between the `ggplot2` and `ggdibbler` code is shown in @fig-example.
-The `ggplot2` figure is made using the following code from @ggplot2.
+As `ggdibbler` requires changes to multiple compononents of the grammar, this is not possible, so instead, `ggdibbler` adds a `*_sample` suffix in the function name.
+An example of the difference between the `ggplot2` and `ggdibbler` code is shown in @fig-piecharts, based on the pie chart example by @ggplot2.
+We can see that users can pass in a distributional data set (`uncertain_diamonds`) with near identical syntax.
+A full set of examples that show how you can manipulate other elements of the plot (such as the number of resamples or the nested positions) can be found in the `ggdibbler` documentation.
 
-:::: {layout="[ 48, 4, 48 ]"}
+::: {#fig-piecharts layout="[ 49, 2, 49 ]"}
 
-::: {#first-column}
+:::: {#first-column}
 
-**ggplot2**
+\center a. `ggplot2` \center
+
+::::: {.smaller}
 
 ```r
 ggplot(diamonds, 
@@ -1093,65 +1094,59 @@ ggplot(diamonds,
   geom_bar(width =  1) + 
   coord_polar (theta="y") 
 ```
+:::::
 
 ```{r}
 #| fig-height: 4
 #| fig-width: 4
-#| out-width: 100%
+#| out-width: 80%
 #| fig-pos: "t"
-p1 <- ggplot(smaller_diamonds,aes(x = "", fill=clarity)) + 
+ggplot(smaller_diamonds,aes(x = "", fill=clarity)) + 
   geom_bar(width =  1) + 
-  scale_fill_viridis_d() +
+  scale_fill_discrete_sequential(palette = "YlGnBu") +
   coord_polar (theta="y") 
 
-p1 
 ```
 
 
+::::
 
-:::
+:::: {#second-column}
 
-::: {#second-column}
-[.]{style="color:white;"}  
-:::
+\textcolor{white}{.}
 
-::: {#third-column}
+::::
 
-**ggdibbler**
+:::: {#third-column}
 
+\center b. `ggdibbler` \center
+
+::::: {.smaller}
 ```r
 ggplot(uncertain_diamonds, 
        aes(x = "", fill=clarity)) + 
   geom_bar_sample(width =  1) + 
   coord_polar (theta="y") 
 ```
+:::::
 
 ```{r}
 #| fig-height: 4
 #| fig-width: 4
-#| out-width: 100%
+#| out-width: 80%
 #| fig-pos: "t"
 
-
-p2 <- ggplot(smaller_uncertain_diamonds,aes(x = "", fill=clarity)) + 
+ggplot(smaller_uncertain_diamonds,aes(x = "", fill=clarity)) + 
   geom_bar_sample(width =  1) + 
-  scale_fill_viridis_d() +
+  scale_fill_discrete_sequential(palette = "YlGnBu") +
   coord_polar (theta="y") 
-
-p2
 ```
-
-
-
-:::
 
 ::::
 
-<!-- Fig caption -> "Two pie charts, replicated from the original ggplot2 layered grammar of graphics paper, that illustrates the similarity between the ggdibbler and ggplot2 code, as well of the flexibility of ggdibbler. Creating the uncertain version of the chart only requires a _sample suffix. The flexibility of ggplot2, which allows us to add coordinates and colour scales is maintained, and our stack_dodge bar chart becomes a pie chart with jagged edged." -->
+The code and associated plot of pie charts that illustrates the similarity between the `ggdibbler` and `ggplot2` code. Plot (a) is replicated from the original `ggplot2` layered grammar of graphics paper. Plot (b) is the `ggdibbler` equivalent which is nearly identical just with a distributional input and a _sample suffix on the geom. The flexibility of `ggplot2`, which allows us to add coordinates and colour scales is maintained, and our stack_dodge bar chart becomes a pie chart with jagged edged.
 
-We can replicate this example, including the flexibility in the scale and coordinate fairly easily using `ggdibler`.
-We can see that the syntax is identical other than the `_sample` suffix in the `ggdibbler` code.
-A full set of examples that show how you can manipulate other elements of the plot (such as the number of resamples or the nested positions) can be found in the `ggdibbler` documentation.
+:::
 
 
 This strong theoretical foundation not only gives us an intuitive function design, but it also allows us to have a lot of versatility built on a shockingly simple code base.
@@ -1218,7 +1213,7 @@ Replacing a single plot with a large sample of plots can significantly increase 
 The more random variables we feed into the plot, the bigger the sample size needs to be, but the bigger the sample size gets, the more computationally expensive the plots become to make and render.
 These are simply manifestations of the classic statistics trade-off between computational cost and accuracy, and the curse of dimensionality. 
 
-In `ggdibbler`, this sample size is controlled by the `times` argument, which is set to `10` by default, which can be seen in @fig-example.
+In `ggdibbler`, this sample size is controlled by the `times` argument, which is set to `10` by default, which can be seen in @fig-piecharts.
 Sometimes this is appropriate, sometimes it is not; it depends on the variance of the distributions, the particular plot type, the number of random variables fed in, etc. 
 We cannot set a reliable and sensible `times` argument that works for every plot in every situation, so instead we advise users to pick a sample size that allows your plot to visually converge. 
 This is a different type of convergence from the convergence to a deterministic `ggplot2` discussed earlier.
