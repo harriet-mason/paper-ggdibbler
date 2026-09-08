@@ -1096,8 +1096,9 @@ The implicit relationship between `ggdibbler` and `ggplot2` is communicated thro
 Ideally, if all of `ggplot2` were built on an OOP system, we could just create an "uncertainty" version of all the `ggplot2` functions, allowing users to pass distributions without even noticing the change in the underlying package. 
 As `ggdibbler` requires changes to multiple compononents of the grammar, this is not possible, so instead, `ggdibbler` adds a `*_sample` suffix in the function name.
 An example of the difference between the `ggplot2` and `ggdibbler` code is shown in @fig-piecharts, based on the pie chart example by @ggplot2.
-We can see that users can pass in a distributional data set (`uncertain_diamonds`) with near identical syntax.
-A full set of examples that show how you can manipulate other elements of the plot (such as the number of resamples or the nested positions) can be found in the `ggdibbler` documentation.
+The `ggdibbler` doesn't use the full `diamonds` data set (due to the sample size, plots of summary statistics have no visible uncertainty), so instead the plots use the deterministic data set, `smaller_diamonds`, and its uncertain counterpart `smaller_uncertain_diamonds`.
+We can see that the deterministic and random plots are made with near identical syntax.
+The `ggdibbler` documentation replicates the `ggplot2` documentation in full with side by side examples that illustrate how to make a random version of any `ggplot2` graphic.
 
 ::: {#fig-piecharts layout="[ 49, 2, 49 ]"}
 
@@ -1107,7 +1108,7 @@ A full set of examples that show how you can manipulate other elements of the pl
 
 
 ```r
-ggplot(diamonds, 
+ggplot(smaller_diamonds, 
        aes(x = "", fill=clarity)) + 
   geom_bar(width =  1) + 
   coord_polar (theta="y") 
@@ -1118,7 +1119,7 @@ ggplot(diamonds,
 #| fig-width: 4
 #| out-width: 80%
 #| fig-pos: "t"
-ggplot(smaller_diamonds,aes(x = "", fill=clarity)) + 
+ggplot(smaller_diamonds, aes(x = "", fill=clarity)) + 
   geom_bar(width =  1) + 
   scale_fill_discrete_sequential(palette = "YlGnBu") +
   coord_polar (theta="y") 
@@ -1139,7 +1140,7 @@ ggplot(smaller_diamonds,aes(x = "", fill=clarity)) +
 \center b. `ggdibbler` \center
 
 ```r
-ggplot(uncertain_diamonds, 
+ggplot(smaller_uncertain_diamonds, 
        aes(x = "", fill=clarity)) + 
   geom_bar_sample(width =  1) + 
   coord_polar (theta="y") 
