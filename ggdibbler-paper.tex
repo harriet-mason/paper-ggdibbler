@@ -171,11 +171,11 @@
 \newcommand*\listoflistings{\listof{codelisting}{List of Listings}}
 \usepackage{amsthm}
 \theoremstyle{plain}
-\newtheorem{theorem}{Theorem}[section]
-\theoremstyle{plain}
 \newtheorem{proposition}{Proposition}[section]
 \theoremstyle{definition}
 \newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
 \theoremstyle{remark}
 \AtBeginDocument{\renewcommand*{\proofname}{Proof}}
 \newtheorem*{remark}{Remark}
@@ -220,7 +220,7 @@
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\date{August 29, 2026}
+\date{September 6, 2026}
 \title{\bf A Mathematical Framework and Software Implementation for
 Uncertainty Visualisation}
 \author{
@@ -571,44 +571,49 @@ for visual functions.
 \subsubsection{Visual metric spaces}\label{visual-metric-spaces}
 
 The idea that both \(\Omega\) and \(\Psi\) are metric spaces is not
-particularly strange: one of the core tenets of statistical graphics is
+particularly strange. One of the core tenets of statistical graphics is
 that they maintain the link between data and visual aesthetic
-\citep{Leland2005}. It is the core property that differentiates data
-visualisations from drawings \citep{Bartonicek2025}. The idea that there
-is some kind of structure, or ordering that we need to maintain, implies
-that \(\Omega\) is a metric space. In most cases,
-\(\Omega \subseteq \mathbb{R}^p\) and it immediately follows that the
-ordered pair (\(\Omega\), \(d\)) is a metric space, where \(d\) is
-Euclidean distance. In the cases where
-\(\Omega \not\subseteq \mathbb{R}^p\), the first step of the analysis is
-to scale the data to \(\mathbb{R}^p\) using \(M\), so we can say that
-(\(\Omega\), \(d \circ M\)) is a metric space. For our visual space,
-\(\Psi\), we can actually do exactly the same thing, but in reverse.
-Since our aesthetic function is defined as \(A: B\xrightarrow{} \Psi\),
-and \(B \subseteq \mathbb{R}^p\), we can set our metric to be the
-inverse of our aesthetic function, such that the ordered pair (\(\Psi\),
-\(d \circ A^{-1}\)) is a metric space.
+\citep{Leland2005}. It is also the primary property that differentiates
+them from drawings \citep{Bartonicek2025}. This notion of maintaining
+structure from \(\Omega\) to \(\Psi\) implies there is some kind of
+ordering that needs to be maintained, without specifying exactly what
+that ordering \emph{is}. Identifying the most appropriate metric for
+\(\Omega\) and \(\Psi\) can be somewhat complicated, as it requires us
+to weigh up multiple, sometimes competing, criteria \citep{Dubey2024}.
 
-Ideally, as visualisations are designed to be viewed by humans, we would
-have set our distance on \(\Psi\) to be the human ability to visually
-differentiate two plots, \(h\). This is similar to the notion of
-distance that is leveraged by the lineup protocol \citep{Buja2009}. In
-the lineup protocol, viewers are shown \(M-1\) null plots,
+Of the two spaces, \(\Omega\) has a more intuitive notion of distance.
+In most cases, \(\Omega \subseteq \mathbb{R}^p\) so we can use Euclidean
+distance, \(d\), as a metric leading to the metric space (\(\Omega\),
+\(d\)). In the cases where \(\Omega \not\subseteq \mathbb{R}^p\), the
+first step of the analysis is to scale the data to \(\mathbb{R}^p\)
+using \(M\), so, we can use \(d \circ M\) as a metric. In either case,
+we can say that (\(\Omega\), \(d \circ M\)) is a metric space.
+
+The metric for the visual space, \(\Psi\), is a little more difficult to
+define. When selecting a metric, some of the criteria we might consider
+include ease of implementation and existing notions of similarity
+\citep{Dubey2024}. Given that visualisations are designed to be viewed
+by humans, a natural notion of ``distance'' would be the human ability
+to visually differentiate two plots, \(h\). This is similar to the
+notion of distance that is leveraged by the lineup protocol
+\citep{Buja2009}, the statistical graphic equivalent of a hypothesis
+test. In the lineup protocol, viewers are shown \(M-1\) null plots,
 \(V(X_{N_i})\), where \(X_{N_i}\) for \(i=1, ..., M-1\) are independent
 draws generated from some null distribution, and a visual test
 statistic, \(V(X_T)\), where \(X_T\) is our actual data. If the test
 statistic, \(V(X_T)\), is significantly different, visually, from
 \(V(X_{N_i}) \forall i\), then viewers will be able to pick it out of
 the lineup, and we would reject our null hypothesis that \(X_T\) was
-generated from the same distribution as \(X_{N_i}\). This test actually
-measures Mahalanobis distance on \(\Psi\), as Mahalanobis distance is a
-multivariate generalisation of a Z score, and the lineup protocol is the
-visual equivalent of a hypothesis test. Even though human perception is
-the natural metric for statistical graphics, (\(\Psi\), \(h\)) it is not
-a metric space. Human perception has several odd quirks, one of which is
-``just noticeable differences'' (JND) \citep{Luce1958}, which can be
-used to show our metric \(h\) violates the triangle inequality. We can
-illustrate this with a quick proof.
+generated from the same distribution as \(X_{N_i}\). Therefore, using
+our metric of visual distinguishability, we can consider the lineup
+protocol a measure of Mahalanobis distance on (\(\Psi\), \(h\)).
+
+Unfortunately, despite human perception being the natural metric for
+statistical graphics, (\(\Psi\), \(h\)) it is not a metric space. Human
+perception has several odd quirks, one of which is ``just noticeable
+differences'' (JND) \citep{Luce1958}, which can be used to show our
+metric \(h\) violates the triangle inequality. We can illustrate this
+with a quick proof.
 
 \begin{proposition}[]\protect\hypertarget{prp-metric}{}\label{prp-metric}
 
@@ -641,9 +646,20 @@ One might ague that As long as our graphics system does not let \(A\)
 map to increments \(< \epsilon\), this should not be a problem, but due
 to differences in human perception, \(\epsilon\) is not constant for the
 entire human population. This is to say nothing of the other oddities in
-human perception that could also the definition of a metric. Ultimately,
-a graphics space that allows human perception to act as a proper metric
-would be impossible to implement.
+human perception that could also hinder \(h\)'s ability to act an an
+appropriate metric.
+
+Instead, we will approximate the sense of distance implied by \(h\)
+using an inverse of the aesthetic function, \(A\). Since our aesthetic
+function is defined as \(A: B\xrightarrow{} \Psi\), and
+\(B \subseteq \mathbb{R}^p\), we can set our metric to be the inverse of
+our aesthetic function such that the ordered pair (\(\Psi\),
+\(d \circ A^{-1}\)) is a metric space.
+
+While we have adopted specific metrics for \(\Omega\) and \(\Psi\),
+readers should keep in mind that these metrics are not definitive, and a
+lengthier discussion of appropriate metrics for statistical graphics may
+be worthwhile.
 
 \subsubsection{Visual convergence}\label{visual-convergence}
 
