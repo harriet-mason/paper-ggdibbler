@@ -114,19 +114,18 @@ A useful uncertainty visualisation system should allow for exploration with unce
 This implies the real gap in uncertainty visualisation is not new plots or bespoke software, but structure, and the flexibility that comes with it. 
 Structure is not so alien to the visualisation community that this is an unreasonable request.
 Standard statistical graphics have been formalised within **the grammar of graphics** [@Leland2005; @ggplot2] for several decades.
-This structure has largely been ignored by the uncertainty visualisation community, with the exception of @Kay2023 who formalised univariate probability functions with the `ggdist` R package.
-In this formalisation, Kay expressed hope for a single coherent uncertainty visualisation framework that incorperates plots missed by `ggdist` including HOPs and spaghetti plots.
+This structure has largely been ignored by the uncertainty visualisation community, with the exception of @Kay2023.
+By assuming that the input for an uncertainty visualisation is is a data set where every cell is a random variable, Kay formalised the visualisation of univariate probability functions in the `ggdist` R package.
+Unfortunately, this formalisation is not encompassing, as it does not include plots like the HOP and spaghetti plot, but Kay expressed hope that this single unified framework exists.
 The missing half of this single unified framework, and its implementation in the `ggdibbler` package, is what will be discussed in the rest of this paper. 
 
 ## A motivating example {#sec-example}
-We are going to build our uncertainty visualisation system upon a simple assumption based on the existing literature: the input for an uncertainty visualisation is a data set where every cell is a random variable [@Kay2023] which contains all the quantified uncertainty we wish to represent [@Mason2026].
-Once we have our distribution inputs, there is only one question left for our uncertainty visualisation system to solve.
-What exactly should it *do* with these distributions?
+What does it mean to make an uncertain density plot? 
 
-Consider the case of a vector, $X$, that contains the heights of 15 different women, where each element of the vector $x_i \in \mathbb{R}$ represents one measured height.
-If we feed this vector into a density plot function, such as `geom_density()` from `ggplot2`, how should it behave? 
-Hopefully, this case is obvious, and the output of this function is shown in the `ggplot2` example in @fig-dist-example.
-A density curve of our data is estimated and displayed using a line geometry. 
+
+Lets consider the case where we have no uncertainty at all, say we have a vector that contains the height of 15 different people, $X$, where each element of the vector $x_i \in \mathbb{R}$ represents one measured height.
+If we feed this vector into a density plot function, such as `geom_density()` from `ggplot2`, we get an estimated density curve of our data that is displayed using a line geometry, as shown in the in @fig-dist-example (a).
+
 This is a straightforward example, but what happens when our input is a distribution? 
 This is quite a common scenario in statistics.
 We frequently have observations with measurement error, output from inferential procedures, or anonymised data that has been imbued with noise, all of which would be more accurately represented by a data set with distribuional rather than deterministic units. 
