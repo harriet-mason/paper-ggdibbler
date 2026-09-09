@@ -4,6 +4,15 @@ author: "Harriet Mason"
 format: html
 ---
 
+# THE POINT
+Formalising uncertainty as a statistical concept, within in the grammar of graphics, gives us flexibility in plot design.
+
+## Introduction
+Why do we want to do this
+P1: There are a lot of names for plots and the changes are arbitrary, making the field messy
+P2: This problem extends to software as we have heaps of overlapping software that bump up against each other.
+P3: These plots and software are also not meeting the needs of the users who ask for a lack of flexibility.
+P4: The actual gap is not new plots, but structure. Half of this structure is in `ggdist`, and we are going to talk about the other half.
 
 ## Emergent Aesthetics
 Some may read the previous sections and be amazed by the power that formalism through mathematics can bring; others may be annoyed by what they perceive as mathematical pedantry.
