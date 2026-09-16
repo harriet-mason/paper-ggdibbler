@@ -193,8 +193,7 @@ When you really think about it, what is a visualisation?
 One of the most definitive answers to this question can be found in the grammar of graphics, which is a theoretical framework that characterises a visualisation as a series of composite functions [@Leland2005]. 
 Under this formalisation, a visualisation is a function that takes a deterministic matrix (@def-deterministic) as input and outputs a statistical graphic. 
 This formalisation is lengthy, so we summarise the key aspects of it in  @def-vfunc, and @fig-gog, which shows each step of the visualisation process with highlighted components indicating the sections we will need to adjust for uncertainty visualisation. 
-By leveraging the graphics pipeline, we make the implicit explicit, which will allow us to compare different uncertainty visualisation systems on a deeper and more objective level [@Wickham2009].
-Note that these steps summarise the underlying architecture of the `ggplot2` [@ggplot2] implementation of the grammar, which is an essential foundation for this new software. 
+These steps summarise the underlying architecture of the `ggplot2` [@ggplot2] implementation of the grammar, which is an essential foundation for our new software, `ggdibbler`. 
 However, the conceptual framework described here is not dependent on any particular implementation of the grammar and could easily be implemented in another grammar of graphics system, such as Vega-Lite [@Satyanarayan2016].
 The notation used for visual statistics builds on that developed in @Majumder2013 where the term was first introduced in the context of conducting statistical inference.
 
@@ -207,18 +206,18 @@ Let $A$ be an $m \times n$ matrix on the sample space $\Omega$. A is a determini
 ::: {#def-vfunc}
 
 ## The deterministic visual function
-Let $X_{n_1,m_1}$ be a matrix of outcomes with $n_1$ rows and $m_1$ columns on the sample space $\Omega$. Let $V$ be a function that maps $X$ from our sample space $\Omega$ to the space of all visual statistics, $\Psi$. We refer to $V$ as a visual function, and its output $V(.)$ as a visual statistic. The visual function, $V$, can be decomposed into the following composite function: 
+Let $X_{n,m}$ be a deterministic matrix with $n$ rows and $m$ columns on the sample space $\Omega$. Let $V$ be a function that maps $X$ from our sample space $\Omega$ to the space of all visual statistics, $\Psi$. We refer to $V$ as a visual function, and its output $V(.)$ as a visual statistic. The visual function, $V$, can be decomposed into the following composite function: 
 
 $$
 V = A \circ O \circ G \circ S \circ M
 $$ 
 where:
   
-- $M = [M_1, M_2, ..., M_{m_1}]'$ is a set of $m_1$ functions that each scale one column of our $X_{n_1,m_1}$ matrix. This function maps the individual cells of $X_{n_1,m_1}$, $x_{i,j}$ $\forall i = 1,...,n_1$ and $j = 1,...,m_1$ from the sample space, $\Omega$, to the space of real numbers, $R$.
-- $S$ is a statistic function that summarises our $X_{n_1,m_1}$ matrix down to an $X_{n_2,m_2}$ matrix. There are no strict requirements for the statistic function. The function is a transformation from $R$ to $R$.
-- $G$ converts two (for a 2D graph) position columns $X_{[.,k]},X_{[.,l]}$ to values that represent magnitudes in space returning an $X_{n_2,m_2}$ matrix on the bounded plane $B^2$. We can further decompose $G$ into $G = E\circ P$, where $E$ is the geometry function that maps each $x_{i,j} \forall j=k,l$ from $R$ to the bounded plane $B^2$, and $P$ is a position modifier function that checks for overlapping values in $X_{n_2,m_2}$ and either stacks them on top of each other in the dependent axis, or dodges them next to each other on the independent axis.
-- $O$ is a transformation of our coordinate system. The function is a transformation from $B^2$ to $B^2$.
-- $A$ is an injective function that transforms our $X_{n_2,m_2}$ matrix into physically observable stimuli. The function maps our data from $B$ to the space of visual statistics $\Psi$.
+- $M: \Omega \xrightarrow{} R$ is the scale function, $M = [M_1, M_2, ..., M_{m}]'$, that maps each column of the $X_{n,m}$ matrix to the real number line, $R$.
+- $S: R \xrightarrow{} R$ is the statistic function that calculates a statistical summary of the data. This function has few limitations, and it can change the number of rows and columns of the matrix, resulting in a $X_{n*,m*}$ matrix.
+- $G: R^2 \xrightarrow{} B^2$ is the geometry function that operates on the position columns of $X_{n*,m*}$. The function converts real numbers to representations of magnitudes in space on the bounded plane, $B^2$ (for a 2D graph), where $B^2 \subset R^2$. We can further decompose $G$ into $G = E\circ P$, where $E: R^2 \xrightarrow{} B^2$ handles the mapping to the bounded plan, and $P: B^2 \xrightarrow{} B^2$ is the position modifier that ensures observations do not overlap.
+- $O: B^2 \xrightarrow{} B^2$ sets the coordinate system for bounded plane.
+- $A: R \xrightarrow{} R$ is an injective function that transforms our full $X_{n*,m*}$ matrix into physically observable stimuli. The function maps our data from $R$ to the space of visual statistics $\Psi$.
 
 :::
 
