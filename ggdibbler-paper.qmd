@@ -258,59 +258,36 @@ This will require us to show that $\Omega$ and $\Psi$ are metric spaces, and the
 The idea that both $\Omega$ and $\Psi$ are metric spaces is not particularly strange.
 One of the core tenets of statistical graphics is that they maintain the link between data and visual aesthetic [@Leland2005].
 It is also the primary property that differentiates them from drawings [@Bartonicek2025].
-This notion of maintaining structure from $\Omega$ to $\Psi$ implies there is some kind of ordering that needs to be maintained, without specifying exactly what that ordering *is*.
-Identifying the most appropriate metric for $\Omega$ and $\Psi$ can be somewhat complicated, as it requires us to weigh up multiple, sometimes competing, criteria [@Dubey2024]. 
+This notion of maintaining structure from $\Omega$ to $\Psi$ implies there is some kind of implicit ordering, or metric that can be applied to both spaces. 
+Unfortunately, the allusion to structure is not structure, and determining a suitable metric requires weighing up multiple, sometimes competing, criteria [@Dubey2024].
+Here we will attempt to define a more concrete metric for this structure.
 
 Of the two spaces, $\Omega$ has a more intuitive notion of distance.
 In most cases, $\Omega \subseteq \mathbb{R}^p$ so we can use Euclidean distance, $d$, as a metric leading to the metric space ($\Omega$, $d$).
-In the cases where $\Omega \not\subseteq \mathbb{R}^p$, the first step of the analysis is to scale the data to $\mathbb{R}^p$ using $M$, so, we can use $d \circ M$ as a metric.
+In the cases where $\Omega \not\subseteq \mathbb{R}^p$, the first step of the visual function, $V$, is to scale the data to $\mathbb{R}^p$ using $M$, so, we can use $d \circ M$ as our metric.
 In either case, we can say that ($\Omega$, $d \circ M$) is a metric space.
 
-The metric for the visual space, $\Psi$, is a little more difficult to define.
+The metric for $\Psi$, is a little more difficult to define.
 When selecting a metric, some of the criteria we might consider include ease of implementation and existing notions of similarity [@Dubey2024].
 Given that visualisations are designed to be viewed by humans, a natural notion of "distance" would be the human ability to visually differentiate two plots, $h$.
 This is similar to the notion of distance that is leveraged by the lineup protocol [@Buja2009], the statistical graphic equivalent of a hypothesis test. 
 In the lineup protocol, viewers are shown $M-1$ null plots, $V(X_{N_i})$, where $X_{N_i}$ for $i=1, ..., M-1$ are independent draws generated from some null distribution, and a visual test statistic, $V(X_T)$, where $X_T$ is our actual data. 
-If the test statistic, $V(X_T)$, is significantly different, visually, from $V(X_{N_i}) \forall i$, then viewers will be able to pick it out of the lineup, and we would reject our null hypothesis that $X_T$ was generated from the same distribution as $X_{N_i}$.
+If the test statistic, $V(X_T)$, is significantly different, visually, from $V(X_{N_i}) \forall i$, then viewers will be able to pick it out of the lineup, and we would reject the null hypothesis that $X_T$ was generated from the same distribution as $X_{N_i}$.
 Therefore, using our metric of visual distinguishability, we can consider the lineup protocol a measure of Mahalanobis distance on ($\Psi$, $h$).
+This interpretation of $h$ implies the metric should behave like an inverse of the aesthetic function, $A^{-1}$, utilising the power of the human visual system to estimate the Euclidean distances in the original data.
+This sentiment is also conveyed by the wealth of value extraction studies in psychophysics research. that evaluate aesthetic mappings on how closely their human perception maps to $A^{-1}$.
+Therefore, we can consider $h$ acting as a perceptual approximation of the metric, $g = d \circ A^{-1}$.
 
 Unfortunately, despite human perception being the natural metric for statistical graphics, ($\Psi$, $h$) it is not a metric space.
-Human perception has several odd quirks, one of which is "just noticeable differences" (JND) [@Luce1958], which can be used to show our metric $h$ violates the triangle inequality.
-We can illustrate this with a quick proof.
-
-::: {#prp-metric}
-Let $h: \Psi \xrightarrow{} \mathbb{R}$ be a piecewise distance function that measures the human perception of statistical graphics, defined as:
-$$
-h(x, y) = \begin{cases} 
-      g(x,y) & g(x,y) \geq \epsilon \\
-      0 &  g(x,y) < \epsilon
-   \end{cases}
-$$
-where $\epsilon$ is the JND of our human observer (with $\epsilon>0$), and $g(x,y) = d(A^{-1}(x), A^{-1}(y))$ is the Euclidean distance in the rendered graphics; $h$ is not a metric.
-:::
-
-::: {.proof}
-
-Let $a,b,c \in \Psi$ be three different visualisations, where $a$ and $c$ are plots in the metric space, and $b$ is exactly halfway between them, such that $g(a, c) =  \epsilon$, $g(a,b) = \frac {1}{2} \epsilon$, and $g(b, c) = \frac {1}{2} \epsilon$.
-Therefore, $h(a, c) =  \epsilon$, $h(a,b) = 0$, and $h(b, c) = 0$.
-If we assume $h$ is a metric space, then the triangular inequality will hold, and we can state
-$$h(a, c) \leq h(a,b) + h(b, c)$$
-which implies
-$$0 \leq \epsilon$$
-Therefore, by contradiction, $h$ is not a metric.
-:::
-
-One might ague that As long as our graphics system does not let $A$ map to increments $< \epsilon$, this should not be a problem, but due to differences in human perception, $\epsilon$ is not constant for the entire human population.
-This is to say nothing of the other oddities in human perception that could also hinder $h$'s ability to act an an appropriate metric. 
-
-Instead, we will approximate the sense of distance implied by $h$ using an inverse of the aesthetic function, $A$.
-Since our aesthetic function is defined as $A: B\xrightarrow{} \Psi$, and $B \subseteq \mathbb{R}^p$, we can set our metric to be the inverse of our aesthetic function such that the ordered pair ($\Psi$, $d \circ A^{-1}$) is a metric space.
-
-While we have adopted specific metrics for $\Omega$ and $\Psi$, readers should keep in mind that these metrics are not definitive, and a lengthier discussion of appropriate metrics for statistical graphics may be worthwhile.
-
+Human perception has several odd quirks, one of which is "just noticeable differences" (JND) [@Luce1958], which stops us from differentiating marginally different stimuli.
+These JND, can be used to show our metric $h$ violates the triangle inequality, which we illustrate this with a quick proof in @sec-appa.
+While preventing our aesthetic function, $A$, from mapping to increments less than the JND would prevent $h$ from violating the triangle inequality, the solution is not feasible in practice as the threshold for JND are not consistent across the entire population.
+This is to say nothing of the issues that might arise from the other numerous oddities in human perception.
+Given these difficulties, we will use the metric space ($\Psi$, $d \circ A^{-1}$), with the understanding that our perceptual function, $h$ is a perceptual approximation of this distance.
 
 #### Visual convergence
-With the metric space out of the way, we need to define the concept of convergence for visual functions.
+Now that we have defined the metric spaces we are working in, 
+With the metric space out of the way, we canneed to define the concept of convergence for visual functions.
 Thankfully, this is also covered by our definition of a metric space.
 Two plots have converged if their renderings are identical.
 
@@ -1400,3 +1377,31 @@ if (nrow(check_spelling) > 0) {
   stop("Check spelling in Qmd files!")
 }
 ```
+
+## Appendix
+### A {#sec-appa}
+
+::: {#prp-metric}
+Let $x,y \in \Psi$ be statistical graphics.
+Let $g: \Psi \xrightarrow{} \mathbb{R}$ be the Euclidean distance between the data of $x$ and $y$ before the aesthetic function, $A$ is applied, such that  $g(x,y) = d(A^{-1}(x), A^{-1}(y))$.
+Let $h: \Psi \xrightarrow{} \mathbb{R}$ be a piecewise distance function that measures the human perception of statistical graphics, defined as:
+$$
+h(x, y) = \begin{cases} 
+      g(x,y) & g(x,y) \geq \epsilon \\
+      0 &  g(x,y) < \epsilon
+   \end{cases}
+$$
+where $\epsilon$ is the JND of our human observer (with $\epsilon>0$).
+$h$ is not a metric.
+:::
+
+::: {.proof}
+Assume ($\Psi$, $h$) is a metric space.
+Let $a,b,c \in \Psi$ be three different visualisations, where $b$ is exactly halfway between $a$ and $c$, such that $g(a, c) =  \epsilon$, $g(a,b) = \frac {1}{2} \epsilon$, and $g(b, c) = \frac {1}{2} \epsilon$.
+Therefore, $h(a, c) =  \epsilon$, $h(a,b) = 0$, and $h(b, c) = 0$.
+As ($\Psi$, $h$) is a metric space, the triangular inequality should hold, and we can state
+$$h(a, c) \leq h(a,b) + h(b, c)$$
+which implies
+$$0 \leq \epsilon$$
+Therefore, by contradiction, $h$ is not a metric.
+:::
