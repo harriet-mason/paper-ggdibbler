@@ -275,7 +275,7 @@ In the lineup protocol, viewers are shown $M-1$ null plots, $V(X_{N_i})$, where 
 If the test statistic, $V(X_T)$, is significantly different, visually, from $V(X_{N_i}) \forall i$, then viewers will be able to pick it out of the lineup, and we would reject the null hypothesis that $X_T$ was generated from the same distribution as $X_{N_i}$.
 Therefore, using our metric of visual distinguishability, we can consider the lineup protocol a measure of Mahalanobis distance on ($\Psi$, $h$).
 This interpretation of $h$ implies the metric should behave like an inverse of the aesthetic function, $A^{-1}$, utilising the power of the human visual system to estimate the Euclidean distances in the original data.
-This sentiment is also conveyed by the wealth of value extraction studies in psychophysics research. that evaluate aesthetic mappings on how closely their human perception maps to $A^{-1}$.
+This sentiment is also conveyed by the wealth of value extraction studies in psychophysics research. that evaluate aesthetic mappings on how closely their human perception maps to $A^{-1}$ [@Vanderplas2020].
 Therefore, we can consider $h$ acting as a perceptual approximation of the metric, $g = d \circ A^{-1}$.
 
 Unfortunately, despite human perception being the natural metric for statistical graphics, ($\Psi$, $h$) it is not a metric space.
