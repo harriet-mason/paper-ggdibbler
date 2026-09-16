@@ -276,14 +276,14 @@ If the test statistic, $V(X_T)$, is significantly different, visually, from $V(X
 Therefore, using our metric of visual distinguishability, we can consider the lineup protocol a measure of Mahalanobis distance on ($\Psi$, $h$).
 This interpretation of $h$ implies the metric should behave like an inverse of the aesthetic function, $A^{-1}$, utilising the power of the human visual system to estimate the Euclidean distances in the original data.
 This sentiment is also conveyed by the wealth of value extraction studies in psychophysics research. that evaluate aesthetic mappings on how closely their human perception maps to $A^{-1}$ [@Vanderplas2020].
-Therefore, we can consider $h$ acting as a perceptual approximation of the metric, $g = d \circ A^{-1}$.
+Therefore, we can consider $h$ to be a continuous (albeit often warped) approximation of the metric, $g = d \circ A^{-1}$.
 
 Unfortunately, despite human perception being the natural metric for statistical graphics, ($\Psi$, $h$) it is not a metric space.
 Human perception has several odd quirks, one of which is "just noticeable differences" (JND) [@Luce1958], which stops us from differentiating marginally different stimuli.
 These JND, can be used to show our metric $h$ violates the triangle inequality, which we illustrate this with a quick proof in @sec-appa.
 While preventing our aesthetic function, $A$, from mapping to increments less than the JND would prevent $h$ from violating the triangle inequality, the solution is not feasible in practice as the threshold for JND are not consistent across the entire population.
 This is to say nothing of the issues that might arise from the other numerous oddities in human perception.
-Given these difficulties, we will use the metric space ($\Psi$, $d \circ A^{-1}$), with the understanding that our perceptual function, $h$ is a perceptual approximation of this distance.
+Given these difficulties, we will use the metric space ($\Psi$, $d \circ A^{-1}$), with the understanding that our perceptual function, $h$ is an approximation of this distance.
 
 #### Visual convergence
 Now that we have defined the metric spaces we are working in, 
@@ -297,19 +297,15 @@ Two plots have converged if their renderings are identical.
 Let $\textbf{X}$ and $\textbf{Y}$, be $n \times m$ random matrices, and let $Z$ be an $n \times m$ deterministic matrix. Let $V$ be a visual function $V$: $\Omega\xrightarrow{} \Psi$. Let $g$: $\Psi\xrightarrow{} R$ where $g = d \circ A^{-1}$, and $(\Psi, g)$ is a metric space. We say two random graphics have visually converged, that is, $V(\textbf{X}) \xrightarrow{} V(\textbf{Y})$ when $g(V(\textbf{X}), V(\textbf{Y})) = 0$. We say that a random graphic has converged to a deterministic graphic, that is, $V(\textbf{X}) \xrightarrow{} V(X)$ when $g(V(\textbf{X}), V(X)) = 0$.
 :::
 
-Even though $h$ is not a metric, for cases where the difference is above the threshold of $\epsilon$ it should still be a continuous (albeit often warped) mapping of $\Psi$, and can therefore be used as a crude approximation.
-To be more explicit, if we are able to percieve a difference between our two plots such that $h(V_1, V_2) \neq 0$, then it must be the case that $g(V_1, V_2) > \epsilon$, and since $\epsilon > 0$, there must be a difference in the two plots.
-Therefore, we will usually approximate this convergence by using visual distinguishability, similar to the approach taken by the lineup protocol.
-
 
 ### Returning to the density plot example
 In @sec-example, asked what a density plot should do with a random matrix input.
 In doing so, we defined a vector of heights, $\textbf{Y}$ and $X$ such that $\textbf{y}_i \xrightarrow{p} x_i, \forall i = 1,...,15$ as $var(\textbf{y}_i) \xrightarrow{} 0$. 
 According to our definition of the visual function, as the variance of our distributions approach zero, $\textbf{Y}\xrightarrow{p}X$, we should see $V(\textbf{Y})\xrightarrow{p}V(X)$. 
-That is, as the measurement error in $\textbf{Y}$ approaches zero, our uncertainty visualisation should be visually indistinguishable from the `ggplot2` plot of @fig-dist-example.
-This behaviour is shown in @fig-dist-converge, where we can see what figure the `ggdibbler` and `ggdist` plots converge to as the variance approaches zero (moving from right to left).
-Looking at the plots, we can see that we would observe the desired convergent behaviour in the `ggdibbler` plot, but not the `ggdist` plot.
-This is why we assert that the `ggdibbler` plot is the random matrix version of the `geom_density` function from `ggplot2`.
+That is, as the measurement error in $\textbf{Y}$ approaches zero, our uncertainty visualisation should be visually indistinguishable from the `ggplot2` plot in @fig-dist-example.
+The convergent behaviour of the `ggdibbler` and `ggdist` plots from @fig-dist-example, as the variance approaches zero, are shown in @fig-dist-converge.
+The figure show the `ggdibbler` plot converging to a `ggplot2` visualisation of `geom_density`, while the `ggdist` plot converges to a `geom_rug`.
+Therefore, the `ggdibbler` plot is the random matrix version of the `geom_density` function from `ggplot2`.
 
 ```{r}
 #| label: fig-dist-converge
