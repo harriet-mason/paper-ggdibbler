@@ -392,21 +392,18 @@ pv / (p1 | p2 | p3 | p4 ) / (q1 | q2 | q3 | q4)
 ```
 
 ## Generalising the visual function
-The visual function, as described in the *grammar of graphics*, has one key limitation; it assumes each data point is deterministic.
-That is, @def-vfunc in its current form does not allow for random matrix input.
+The visual function, as described by @def-vfunc, has one key limitation; it assumes each data point is deterministic.
 This is an issue for uncertainty visualisation, as a random matrix input is one of the core assumptions of the approach.
-To redefine our visual function such that it accepts random matrix inputs, we will need to adjust the definition of our **scale**, **statistic**, and **geometry** to generalise @def-vfunc.
-In doing so, we will also ensure we do not make any changes that will result in a violation to @thm-cmt.
-When we finish, we should have a generalised visual function that will accept random matrix inputs for any graphic created using the *grammar of graphics*, with the additional property that the plots always obey @thm-cmt. 
+To redefine our visual function such that it accepts random matrix inputs and obeys @thm-cmt, we will need to adjust the definition of our **scale**, **statistic**, and **geometry**.
+When we finish, we should have a generalised version of the visual function that accepts random matrix inputs. 
 
 
 ### The adjustment to `scales`
 Scales map our data to a set of real number outcomes; they determine how we perceive the size, shape, and location of our data, and give our data meaning [@Leland2005].
-This sentiment is echoed in the construction of our visual statistics, as the scale $M$ is used to define the distance metric for our metric space.
-To use the same scale, $M$, that was defined for our deterministic matrix $X$ on our random matrix $\textbf{X}$, we will need to perform a "change of variable".
-@Kay2023 would refer to this as a "scale aware" requirement for uncertainty visualisation systems.
-This means we are not changing the function $M$ itself, but we are just expanding the definition to allow for random matrix input. 
-This formalisation of this scale is summarised in  @def-scale, and @fig-scale,
+This sentiment is echoed in the construction of our visual statistics, as the scale $M$ is used to define the distance metric for our data.
+As the scale gives our data meaning, we want to use the same scale scale, $M$, that was defined for our deterministic matrix $X$ on our random matrix $\textbf{Y}$.
+This requires a *change of variable*, which gives us a "scale aware" uncertainty visualisation system, as described by @Kay2023.
+This formalisation of this scale is summarised in  @def-scale, and illustrated in @fig-scale.
 
 ::: {#def-scale}
 ## Generalised scale
@@ -416,9 +413,6 @@ Then the scale function $M$, applied to $\textbf{X}$ will give us $M(\textbf{X})
 :::
 
 ![An illustration that highlights the difference between scaling distributions and scaling deterministic variables. Scaling deterministic variables only requires us to map individual values, but scaling a distribution requires us to scale the distribution's domain.](drawings/scale.png){#fig-scale width=80%}
-
-
-The illustration in @fig-scale shows that our distribution can also changes names (i.e. we scale a binary categorical random variable to {0,1} to create a Bernoulli distribution), but this is simply a function of the scaling, and does not represent any meaningful change in the shape of the distributions.
 
 
 
