@@ -40,7 +40,7 @@ Similarly, there are inputs that were a bit confusing to follow without a formal
   
 ## Reviewer 2
 Section 2:
-– In the motivating example (here and later in section 3.3), it is slightly difficult to tell X  and X apart. Can they be made more visually distinct? *Done*
+– In the motivating example (here and later in section 3.3), it is slightly difficult to tell X  and X apart. Can they be made more visually distinct? *We attempted to fix this by changing the variable name, but found it ended up getting too confusing when we broke down the internals and the matricies should converge. The bold face to denote random variables is also standard field notation, so we are worried that changing it would result in more confusion. *
 
 Section 3.1:
 – In definition 3.2, the order of terms in the equation is different from the order of the definitions of each term. *As V is a composite function, the terms appear in the opposite order to the order they are applied. We used the order that the function is applied so readers see how the output of one section of the function flows into the next. If we changed the order of the terms, we feel that it would create a different type of friction.*

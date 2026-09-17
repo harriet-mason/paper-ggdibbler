@@ -132,7 +132,7 @@ We frequently have observations with measurement error, output from inferential 
 These observations be more accurately represented by distribuional, rather than deterministic, units. 
 In the case of our height example, lets say our height measurements for $X$ were calculated using a tool with a known measurement error that changes depending on the environmental conditions.
 This error was ignored in @fig-dist-example (a).
-Now we have a vector, $\textbf{Y}$, of 15 distributions, where each $\textbf{y}_i \sim N(x_i, \sigma_i)$, where $x_i \in X$ is the recorded value used in our deterministic visualisation, and $\sigma_i$ the measurement error. 
+Now we have a vector, $\textbf{X}$, of 15 distributions, where each $\textbf{x}_i \sim N(x_i, \sigma_i)$, where $x_i \in X$ is the recorded value used in our deterministic visualisation, and $\sigma_i$ the measurement error. 
 There are two routes we can take when it comes to visualising this estimate. 
 The first route involves looking at the distribution of each individual measurement, as we would make using `ggdist`, and is shown in plot @fig-dist-example (b). 
 The second route involves visualising the full data density while carrying forward the variability that comes with having distributional inputs, as we would make using `ggdibbler`, and is shown in plot @fig-dist-example (c). 
@@ -183,7 +183,7 @@ Often, the "correct" visualisation depends on the goals of our analysis and what
 However, visualisations are often made in the context where we don't know what we want to infer, that is, they are often used for EDA.
 An uncertainty visualisation system that is suitable for EDA should allow us to visualise uncertain data just as freely as we currently visualise deterministic data. 
 This means that every *existing* plot made using deterministic data should have an uncertain counterpart. 
-Therefore we can boil our uncertainty visualisation problem, illustrated by @fig-dist-example, down into the question: "Which plot is the correct behaviour of `geom_density` with the distributional input, $\textbf{Y}$?".
+Therefore we can boil our uncertainty visualisation problem, illustrated by @fig-dist-example, down into the question: "Which plot is the correct behaviour of `geom_density` with the distributional input, $\textbf{X}$?".
 The answer to this question is definitively, the `ggdibbler` plot. 
 The reasoning is rooted in strong statistical foundations; we just need to expand the concepts to visual statistics.
 
@@ -300,9 +300,9 @@ Let $\textbf{X}$ and $\textbf{Y}$, be $n \times m$ random matrices, and let $Z$ 
 
 ### Returning to the density plot example
 In @sec-example, asked what a density plot should do with a random matrix input.
-In doing so, we defined a vector of heights, $\textbf{Y}$ and $X$ such that $\textbf{y}_i \xrightarrow{p} x_i, \forall i = 1,...,15$ as $var(\textbf{y}_i) \xrightarrow{} 0$. 
-According to our definition of the visual function, as the variance of our distributions approach zero, $\textbf{Y}\xrightarrow{p}X$, we should see $V(\textbf{Y})\xrightarrow{p}V(X)$. 
-That is, as the measurement error in $\textbf{Y}$ approaches zero, our uncertainty visualisation should be visually indistinguishable from the `ggplot2` plot in @fig-dist-example.
+In doing so, we defined a vector of heights, $\textbf{X}$ and $X$ such that $\textbf{x}_i \xrightarrow{p} x_i, \forall i = 1,...,15$ as $var(\textbf{x}_i) \xrightarrow{} 0$. 
+According to our definition of the visual function, as the variance of our distributions approach zero, $\textbf{X}\xrightarrow{p}X$, we should see $V(\textbf{X})\xrightarrow{p}V(X)$. 
+That is, as the measurement error in $\textbf{X}$ approaches zero, our uncertainty visualisation should be visually indistinguishable from the `ggplot2` plot in @fig-dist-example.
 The convergent behaviour of the `ggdibbler` and `ggdist` plots from @fig-dist-example, as the variance approaches zero, are shown in @fig-dist-converge.
 The figure show the `ggdibbler` plot converging to a `ggplot2` visualisation of `geom_density`, while the `ggdist` plot converges to a `geom_rug`.
 Therefore, the `ggdibbler` plot is the random matrix version of the `geom_density` function from `ggplot2`.
@@ -401,7 +401,7 @@ When we finish, we should have a generalised version of the visual function that
 ### The adjustment to `scales`
 Scales map our data to a set of real number outcomes; they determine how we perceive the size, shape, and location of our data, and give our data meaning [@Leland2005].
 This sentiment is echoed in the construction of our visual statistics, as the scale $M$ is used to define the distance metric for our data.
-As the scale gives our data meaning, we want to use the same scale scale, $M$, that was defined for our deterministic matrix $X$ on our random matrix $\textbf{Y}$.
+As the scale gives our data meaning, we want to use the same scale scale, $M$, that was defined for our deterministic matrix $X$ on our random matrix $\textbf{X}$.
 This requires a *change of variable*, which gives us a "scale aware" uncertainty visualisation system, as described by @Kay2023.
 This formalisation of this scale is summarised in  @def-scale, and illustrated in @fig-scale.
 
