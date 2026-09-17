@@ -170,12 +170,12 @@
 \floatname{codelisting}{Listing}
 \newcommand*\listoflistings{\listof{codelisting}{List of Listings}}
 \usepackage{amsthm}
-\theoremstyle{plain}
-\newtheorem{proposition}{Proposition}[section]
 \theoremstyle{definition}
 \newtheorem{definition}{Definition}[section]
 \theoremstyle{plain}
 \newtheorem{theorem}{Theorem}[section]
+\theoremstyle{plain}
+\newtheorem{proposition}{Proposition}[section]
 \theoremstyle{remark}
 \AtBeginDocument{\renewcommand*{\proofname}{Proof}}
 \newtheorem*{remark}{Remark}
@@ -220,7 +220,7 @@
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\date{September 6, 2026}
+\date{September 17, 2026}
 \title{\bf A Mathematical Framework and Software Implementation for
 Uncertainty Visualisation}
 \author{
@@ -240,22 +240,22 @@ Statistics Department, University of Nebraska--Lincoln\\
 \begin{abstract}
 Random variables are the bread and butter of statistics, and
 visualisations are one of the most versatile tools in the field, so it
-is a wonder why we do not have a methodology for visualising random
-variables. This gap is particularly evident for exploratory data
+is a wonder why there is no agreed upon methodology for visualising
+random variables. This gap is particularly evident in exploratory data
 analysis (EDA). We address this gap by designing a mathematical
 framework for visualisation, which argues that we should consider
 visualisations to be continuous functions. In the case of random
-variable inputs, this means the visualisations should obey the
+variable inputs, this means our visualisations should obey the
 continuous mapping theorem (CMT). By breaking the visual function down
 into its components, we are able to identify which parts of the mapping
-are ill-defined for random variable inputs and redefine them in a way
-that guarantees both the flexibility required for EDA and the
-statistical sensibility of CMT. This formalisation represents a complete
-integration of uncertainty into the grammar of graphics, which we show
-by implementing the theory in the R package, \texttt{ggdibbler}. The
-ggdibbler software is a \texttt{ggplot2} extension that allows users to
-replace the data of any plotting function with a random variable, with
-the guarantee that the visualisation will have the same convergence
+are ill-defined for random variable inputs. We then redefine the
+function in a way that guarantees both the flexibility required for EDA
+and the statistical sensibility of CMT. This formalisation represents a
+complete integration of uncertainty into the grammar of graphics, which
+we show by implementing the theory in the R package, \texttt{ggdibbler}.
+The ggdibbler software is a \texttt{ggplot2} extension that allows users
+to replace the data of any plotting function with a random variable,
+with the guarantee that the visualisation will have the same convergence
 properties as its underlying data.
 \end{abstract}
 
@@ -273,15 +273,14 @@ charts.'' \citet{Leland2005}
 
 Uncertainty visualisation has suffered from a serious lack of
 formalisation in recent years, which has resulted in an overwhelming
-tsunami of named plots, touching every corner of the literature. No
-visualisation problem is too niche as we see visualisations of
-2D-intervals called a cross plot, rectangle plot, segment plot, and
-dandelion plot \citep{Zhang2022}. No plot change is too small with
-simulated outcomes on lines called spaghetti plots (or lasagne plots for
-gradients) \citep{Swihart2010}, on maps called pixel maps
-\citep{Vizumap}, on bar charts called fuzzygrams \citep{Kay2023}, and
-when the outcomes are animated, we call them hypothetical outcome plots
-(HOPs) \citep{Hullman2015}. No dead horse is too beaten with probability
+tsunami of named plots. No visualisation problem is too niche as we see
+visualisations of 2D-intervals called a cross plot, rectangle plot,
+segment plot, and dandelion plot \citep{Zhang2022}. No plot change is
+too small with simulated outcomes on lines called spaghetti plots
+\citep{Allen2019}, on maps called pixel maps \citep{Vizumap}, and bar
+charts called fuzzygrams \citep{Kay2023}; and when these outcomes are
+animated, we call them hypothetical outcome plots (HOPs)
+\citep{Hullman2015}. No dead horse is too beaten with probability
 functions having more names than ways to differentiate them with terms
 like histogram, density plot, violin plot, ridgeline plot, rain plot,
 dot plot, and gradient plot, only scratching the surface
@@ -303,9 +302,9 @@ purposes. A density plot can be made using \texttt{ggplot2}
 \citep{ggpointdensity}, and \texttt{ggdensity} \citep{ggdensity}, all
 packages with similar descriptions and overlapping designs. This is not
 to say these packages are pointless: they have thousands of downloads
-per week and were motivated by a gap in the literature. Rather, this
-example illustrates the havoc that named plots contribute to our
-software ecosystem.
+per week and are often motivated by a genuine gap in the software
+ecosystem. Rather, we want to illustrate the havoc that named plots
+contribute to our software ecosystem.
 
 With this wealth of choices in plots and software, it would be
 reasonable to assume that the field is meeting the needs of its users,
@@ -326,52 +325,49 @@ is an unreasonable request. Standard statistical graphics have been
 formalised within \textbf{the grammar of graphics}
 \citep{Leland2005, ggplot2} for several decades. This structure has
 largely been ignored by the uncertainty visualisation community, with
-the exception of \citet{Kay2023} and the \texttt{ggdist} R package.
-Along with this formalisation of visualisations of univariate
-probability functions, Kay expressed hope for a single coherent
-uncertainty visualisation framework. This single unified framework, and
-its implementation in the \texttt{ggdibbler} package, is what will be
+the exception of \citet{Kay2023}. By assuming that the input for an
+uncertainty visualisation is is a data set where every cell is a random
+variable, Kay formalised the visualisation of univariate probability
+functions in the \texttt{ggdist} R package. Unfortunately, this
+formalisation is not whole, as it misses plots like the HOP and
+spaghetti plot, and Kay expressed hope that this single unified
+framework exists. The missing half of this framework, and its
+implementation in the \texttt{ggdibbler} package, is what will be
 discussed in the rest of this paper.
 
 \section{A motivating example}\label{sec-example}
 
-We are going to build our uncertainty visualisation system upon a simple
-assumption based on the existing literature: the input for an
-uncertainty visualisation is a data set where every cell is a random
-variable \citep{Kay2023} which contains all the quantified uncertainty
-we wish to represent \citep{Mason2026}. Once we have our distribution
-inputs, there is only one question left for our uncertainty
-visualisation system to solve. What exactly should it \emph{do} with
-these distributions?
-
-Consider the case of a vector, \(X\), that contains the heights of 15
-different women, where each element of the vector \(x_i \in \mathbb{R}\)
+If we have a random data set, where every cell is a random variable, how
+should we visualise it? More specifically, how should a density plot
+look? To start, lets consider the case where we have no uncertainty at
+all. Say we have a vector that contains the height of 15 different
+people, \(X\), where each element of the vector \(x_i \in \mathbb{R}\)
 represents one measured height. If we feed this vector into a density
 plot function, such as \texttt{geom\_density()} from \texttt{ggplot2},
-how should it behave? Hopefully, this case is obvious, and the output of
-this function is shown in the \texttt{ggplot2} example in
-Figure~\ref{fig-dist-example}. A density curve of our data is estimated
-and displayed using a line geometry. This is a straightforward example,
-but what happens when our input is a distribution? This is quite a
-common scenario in statistics. We frequently have observations with
-measurement error, output from inferential procedures, or anonymised
-data that has been imbued with noise, all of which would be more
-accurately represented by a data set with distribuional rather than
-deterministic units. In the case of our height example, lets say our
-measurements for \(X\) were calculated using a special new hight
-measuring laser, and this tool has some known measurement error that
-changes depending on the environmental conditions, which we ignored in
-our visualisation of \(X\). Now, we have a vector, \(\textbf{Y}\), of 15
-distributions, where each \(\textbf{y}_i \sim N(x_i, \sigma_i)\), where
-\(x_i \in X\) is the recorded value used in our deterministic
+we get an estimated density curve of our data that is displayed using a
+line geometry, as shown in the in Figure~\ref{fig-dist-example} (a).
+
+This is a straightforward example, but what happens when our input is a
+distribution? This is quite a common scenario in statistics. We
+frequently have observations with measurement error, output from
+inferential procedures, or anonymised data that has been imbued with
+noise. These observations be more accurately represented by
+distribuional, rather than deterministic, units. In the case of our
+height example, lets say our height measurements for \(X\) were
+calculated using a tool with a known measurement error that changes
+depending on the environmental conditions. This error was ignored in
+Figure~\ref{fig-dist-example} (a). Now we have a vector, \(\textbf{Y}\),
+of 15 distributions, where each \(\textbf{y}_i \sim N(x_i, \sigma_i)\),
+where \(x_i \in X\) is the recorded value used in our deterministic
 visualisation, and \(\sigma_i\) the measurement error. There are two
-routes we can take when it comes to visualising this estimate. The
-second plot in Figure~\ref{fig-dist-example} is made using
-\texttt{ggdist}, and it shows the case where we are interested in the
-distribution of each individual measurement. The third plot is made
-using \texttt{ggdibbler}, which places the emphasis on the full data
-density \emph{but} carries forward the variability in the density that
-comes with having distributional inputs.
+routes we can take when it comes to visualising this estimate. The first
+route involves looking at the distribution of each individual
+measurement, as we would make using \texttt{ggdist}, and is shown in
+plot Figure~\ref{fig-dist-example} (b). The second route involves
+visualising the full data density while carrying forward the variability
+that comes with having distributional inputs, as we would make using
+\texttt{ggdibbler}, and is shown in plot Figure~\ref{fig-dist-example}
+(c).
 
 \begin{figure}[t]
 
@@ -384,11 +380,11 @@ comes with having distributional inputs.
 \caption{\label{fig-dist-example}Alternative interpretations of how to
 render a density plot when the input is a set of distributions
 describing uncertainty of measurements, according to three plotting
-packages: (a) \texttt{ggplot2} forms the density from the mean values,
-(b) \texttt{ggdist} puts the distribution on each observation, treating
-uncertainty as signal, (c) \texttt{ggdibbler} shows the densities for
-multiple samples, which puts the focus on how the density might look
-given the uncertainty. These differences illustrate how uncertainty is
+packages: (a) \texttt{ggplot2} shows the density of the full data set
+using the mean values, (b) \texttt{ggdist} shows the distribution of
+each observation, (c) \texttt{ggdibbler} shows shows the density of the
+full data set but but uses resampling to carry through the uncertainty
+in each observation. These differences illustrate how uncertainty is
 interpreted in different ways. Which is correct?}
 
 \end{figure}%
@@ -400,19 +396,23 @@ interested in the shape of the distribution of each observation, so we
 are visualising the uncertainty as a signal. In the \texttt{ggdibbler}
 plot, we are not interested in the uncertainty in and of itself, but
 rather, we only included it to see how it would change the conclusions
-from the \texttt{ggplot2} plot, thus, visualising it as noise. Given
-these two approaches, which plot is the ``correct'' visualisation
-depends on the goals of our analysis and what we are looking to infer
-from making the plot. However, this freedom to choose disappears if we
-want to design a visualisation system for EDA. If we want to design a
-visualisation system for EDA, the method must always work, which means
-any \emph{existing} plot should always have an ``uncertain''
-counterpart. Therefore, when designing a system for EDA, we are actually
-interested in a slightly different question: ``Which plot is the correct
-behaviour of \texttt{geom\_density} with the distributional input,
-\(\textbf{Y}\)?''. The answer to this question is definitively, the
-\texttt{ggdibbler} plot. The reasoning is rooted in strong statistical
-foundations; we just need to expand the concepts to visual statistics.
+from the \texttt{ggplot2} plot, thus, visualising it as noise.
+
+Often, the ``correct'' visualisation depends on the goals of our
+analysis and what we are looking to infer from the plot. However,
+visualisations are often made in the context where we don't know what we
+want to infer, that is, they are often used for EDA. An uncertainty
+visualisation system that is suitable for EDA should allow us to
+visualise uncertain data just as freely as we currently visualise
+deterministic data. This means that every \emph{existing} plot made
+using deterministic data should have an uncertain counterpart. Therefore
+we can boil our uncertainty visualisation problem, illustrated by
+Figure~\ref{fig-dist-example}, down into the question: ``Which plot is
+the correct behaviour of \texttt{geom\_density} with the distributional
+input, \(\textbf{Y}\)?''. The answer to this question is definitively,
+the \texttt{ggdibbler} plot. The reasoning is rooted in strong
+statistical foundations; we just need to expand the concepts to visual
+statistics.
 
 \section{Visual Statistics}\label{visual-statistics}
 
@@ -429,19 +429,16 @@ outputs a statistical graphic. This formalisation is lengthy, so we
 summarise the key aspects of it in Definition~\ref{def-vfunc}, and
 Figure~\ref{fig-gog}, which shows each step of the visualisation process
 with highlighted components indicating the sections we will need to
-adjust for uncertainty visualisation. By leveraging the graphics
-pipeline, we make the implicit explicit, which will allow us to compare
-different uncertainty visualisation systems on a deeper and more
-objective level \citep{Wickham2009}. Note that these steps summarise the
+adjust for uncertainty visualisation. These steps summarise the
 underlying architecture of the \texttt{ggplot2} \citep{ggplot2}
-implementation of the grammar, which is an essential foundation for this
-new software. However, the conceptual framework described here is not
-dependent on any particular implementation of the grammar and could
-easily be implemented in another grammar of graphics system, such as
-Vega-Lite \citep{Satyanarayan2016}. The notation used for visual
-statistics builds on that developed in \citet{Majumder2013} where the
-term was first introduced in the context of conducting statistical
-inference.
+implementation of the grammar, which is an essential foundation for our
+new software, \texttt{ggdibbler}. However, the conceptual framework
+described here is not dependent on any particular implementation of the
+grammar and could easily be implemented in another grammar of graphics
+system, such as Vega-Lite \citep{Satyanarayan2016}. The notation used
+for visual statistics builds on that developed in \citet{Majumder2013}
+where the term was first introduced in the context of conducting
+statistical inference.
 
 \begin{definition}[Deterministic
 matrix]\protect\hypertarget{def-deterministic}{}\label{def-deterministic}
@@ -455,12 +452,12 @@ is a deterministic matrix if \(a_{i,j} \forall i,j\) are single-value
 \begin{definition}[The deterministic visual
 function]\protect\hypertarget{def-vfunc}{}\label{def-vfunc}
 
-Let \(X_{n_1,m_1}\) be a matrix of outcomes with \(n_1\) rows and
-\(m_1\) columns on the sample space \(\Omega\). Let \(V\) be a function
-that maps \(X\) from our sample space \(\Omega\) to the space of all
-visual statistics, \(\Psi\). We refer to \(V\) as a visual function, and
-its output \(V(.)\) as a visual statistic. The visual function, \(V\),
-can be decomposed into the following composite function:
+Let \(X_{n,m}\) be a deterministic matrix with \(n\) rows and \(m\)
+columns on the sample space \(\Omega\). Let \(V\) be a function that
+maps \(X\) from our sample space \(\Omega\) to the space of all visual
+statistics, \(\Psi\). We refer to \(V\) as a visual function, and its
+output \(V(.)\) as a visual statistic. The visual function, \(V\), can
+be decomposed into the following composite function:
 
 \[
 V = A \circ O \circ G \circ S \circ M
@@ -469,33 +466,31 @@ V = A \circ O \circ G \circ S \circ M
 \begin{itemize}
 \tightlist
 \item
-  \(M = [M_1, M_2, ..., M_{m_1}]'\) is a set of \(m_1\) functions that
-  each scale one column of our \(X_{n_1,m_1}\) matrix. This function
-  maps the individual cells of \(X_{n_1,m_1}\), \(x_{i,j}\)
-  \(\forall i = 1,...,n_1\) and \(j = 1,...,m_1\) from the sample space,
-  \(\Omega\), to the space of real numbers, \(R\).
+  \(M: \Omega \xrightarrow{} R\) is the scale function,
+  \(M = [M_1, M_2, ..., M_{m}]'\), that maps each column of the
+  \(X_{n,m}\) matrix to the real number line, \(R\).
 \item
-  \(S\) is a statistic function that summarises our \(X_{n_1,m_1}\)
-  matrix down to an \(X_{n_2,m_2}\) matrix. There are no strict
-  requirements for the statistic function. The function is a
-  transformation from \(R\) to \(R\).
+  \(S: R \xrightarrow{} R\) is the statistic function that calculates a
+  statistical summary of the data. This function has few limitations,
+  and it can change the number of rows and columns of the matrix,
+  resulting in a \(X_{n*,m*}\) matrix.
 \item
-  \(G\) converts two (for a 2D graph) position columns
-  \(X_{[.,k]},X_{[.,l]}\) to values that represent magnitudes in space
-  returning an \(X_{n_2,m_2}\) matrix on the bounded plane \(B^2\). We
-  can further decompose \(G\) into \(G = E\circ P\), where \(E\) is the
-  geometry function that maps each \(x_{i,j} \forall j=k,l\) from \(R\)
-  to the bounded plane \(B^2\), and \(P\) is a position modifier
-  function that checks for overlapping values in \(X_{n_2,m_2}\) and
-  either stacks them on top of each other in the dependent axis, or
-  dodges them next to each other on the independent axis.
+  \(G: R^2 \xrightarrow{} B^2\) is the geometry function that operates
+  on the position columns of \(X_{n*,m*}\). The function converts real
+  numbers to representations of magnitudes in space on the bounded
+  plane, \(B^2\) (for a 2D graph), where \(B^2 \subset R^2\). We can
+  further decompose \(G\) into \(G = E\circ P\), where
+  \(E: R^2 \xrightarrow{} B^2\) handles the mapping to the bounded plan,
+  and \(P: B^2 \xrightarrow{} B^2\) is the position modifier that
+  ensures observations do not overlap.
 \item
-  \(O\) is a transformation of our coordinate system. The function is a
-  transformation from \(B^2\) to \(B^2\).
+  \(O: B^2 \xrightarrow{} B^2\) sets the coordinate system for bounded
+  plane.
 \item
-  \(A\) is an injective function that transforms our \(X_{n_2,m_2}\)
-  matrix into physically observable stimuli. The function maps our data
-  from \(B\) to the space of visual statistics \(\Psi\).
+  \(A: R \xrightarrow{} R\) is an injective function that transforms our
+  full \(X_{n*,m*}\) matrix into physically observable stimuli. The
+  function maps our data from \(R\) to the space of visual statistics
+  \(\Psi\).
 \end{itemize}
 
 \end{definition}
@@ -576,94 +571,68 @@ that they maintain the link between data and visual aesthetic
 \citep{Leland2005}. It is also the primary property that differentiates
 them from drawings \citep{Bartonicek2025}. This notion of maintaining
 structure from \(\Omega\) to \(\Psi\) implies there is some kind of
-ordering that needs to be maintained, without specifying exactly what
-that ordering \emph{is}. Identifying the most appropriate metric for
-\(\Omega\) and \(\Psi\) can be somewhat complicated, as it requires us
-to weigh up multiple, sometimes competing, criteria \citep{Dubey2024}.
+implicit ordering, or metric that can be applied to both spaces.
+Unfortunately, the allusion to structure is not structure, and
+determining a suitable metric requires weighing up multiple, sometimes
+competing, criteria \citep{Dubey2024}. Here we will attempt to define a
+more concrete metric for this structure.
 
 Of the two spaces, \(\Omega\) has a more intuitive notion of distance.
 In most cases, \(\Omega \subseteq \mathbb{R}^p\) so we can use Euclidean
 distance, \(d\), as a metric leading to the metric space (\(\Omega\),
 \(d\)). In the cases where \(\Omega \not\subseteq \mathbb{R}^p\), the
-first step of the analysis is to scale the data to \(\mathbb{R}^p\)
-using \(M\), so, we can use \(d \circ M\) as a metric. In either case,
-we can say that (\(\Omega\), \(d \circ M\)) is a metric space.
+first step of the visual function, \(V\), is to scale the data to
+\(\mathbb{R}^p\) using \(M\), so, we can use \(d \circ M\) as our
+metric. In either case, we can say that (\(\Omega\), \(d \circ M\)) is a
+metric space.
 
-The metric for the visual space, \(\Psi\), is a little more difficult to
-define. When selecting a metric, some of the criteria we might consider
-include ease of implementation and existing notions of similarity
-\citep{Dubey2024}. Given that visualisations are designed to be viewed
-by humans, a natural notion of ``distance'' would be the human ability
-to visually differentiate two plots, \(h\). This is similar to the
-notion of distance that is leveraged by the lineup protocol
-\citep{Buja2009}, the statistical graphic equivalent of a hypothesis
-test. In the lineup protocol, viewers are shown \(M-1\) null plots,
-\(V(X_{N_i})\), where \(X_{N_i}\) for \(i=1, ..., M-1\) are independent
-draws generated from some null distribution, and a visual test
-statistic, \(V(X_T)\), where \(X_T\) is our actual data. If the test
-statistic, \(V(X_T)\), is significantly different, visually, from
-\(V(X_{N_i}) \forall i\), then viewers will be able to pick it out of
-the lineup, and we would reject our null hypothesis that \(X_T\) was
-generated from the same distribution as \(X_{N_i}\). Therefore, using
-our metric of visual distinguishability, we can consider the lineup
-protocol a measure of Mahalanobis distance on (\(\Psi\), \(h\)).
+The metric for \(\Psi\), is a little more difficult to define. When
+selecting a metric, some of the criteria we might consider include ease
+of implementation and existing notions of similarity \citep{Dubey2024}.
+Given that visualisations are designed to be viewed by humans, a natural
+notion of ``distance'' would be the human ability to visually
+differentiate two plots, \(h\). This is similar to the notion of
+distance that is leveraged by the lineup protocol \citep{Buja2009}, the
+statistical graphic equivalent of a hypothesis test. In the lineup
+protocol, viewers are shown \(M-1\) null plots, \(V(X_{N_i})\), where
+\(X_{N_i}\) for \(i=1, ..., M-1\) are independent draws generated from
+some null distribution, and a visual test statistic, \(V(X_T)\), where
+\(X_T\) is our actual data. If the test statistic, \(V(X_T)\), is
+significantly different, visually, from \(V(X_{N_i}) \forall i\), then
+viewers will be able to pick it out of the lineup, and we would reject
+the null hypothesis that \(X_T\) was generated from the same
+distribution as \(X_{N_i}\). Therefore, using our metric of visual
+distinguishability, we can consider the lineup protocol a measure of
+Mahalanobis distance on (\(\Psi\), \(h\)). This interpretation of \(h\)
+implies the metric should behave like an inverse of the aesthetic
+function, \(A^{-1}\), utilising the power of the human visual system to
+estimate the Euclidean distances in the original data. This sentiment is
+also conveyed by the wealth of value extraction studies in psychophysics
+research. that evaluate aesthetic mappings on how closely their human
+perception maps to \(A^{-1}\) \citep{Vanderplas2020}. Therefore, we can
+consider \(h\) to be a continuous (albeit often warped) approximation of
+the metric, \(g = d \circ A^{-1}\).
 
 Unfortunately, despite human perception being the natural metric for
 statistical graphics, (\(\Psi\), \(h\)) it is not a metric space. Human
 perception has several odd quirks, one of which is ``just noticeable
-differences'' (JND) \citep{Luce1958}, which can be used to show our
-metric \(h\) violates the triangle inequality. We can illustrate this
-with a quick proof.
-
-\begin{proposition}[]\protect\hypertarget{prp-metric}{}\label{prp-metric}
-
-Let \(h: \Psi \xrightarrow{} \mathbb{R}\) be a piecewise distance
-function that measures the human perception of statistical graphics,
-defined as: \[
-h(x, y) = \begin{cases} 
-      g(x,y) & g(x,y) \geq \epsilon \\
-      0 &  g(x,y) < \epsilon
-   \end{cases}
-\] where \(\epsilon\) is the JND of our human observer (with
-\(\epsilon>0\)), and \(g(x,y) = d(A^{-1}(x), A^{-1}(y))\) is the
-Euclidean distance in the rendered graphics; \(h\) is not a metric.
-
-\end{proposition}
-
-\begin{proof}
-Let \(a,b,c \in \Psi\) be three different visualisations, where \(a\)
-and \(c\) are plots in the metric space, and \(b\) is exactly halfway
-between them, such that \(g(a, c) =  \epsilon\),
-\(g(a,b) = \frac {1}{2} \epsilon\), and
-\(g(b, c) = \frac {1}{2} \epsilon\). Therefore, \(h(a, c) =  \epsilon\),
-\(h(a,b) = 0\), and \(h(b, c) = 0\). If we assume \(h\) is a metric
-space, then the triangular inequality will hold, and we can state
-\[h(a, c) \leq h(a,b) + h(b, c)\] which implies \[0 \leq \epsilon\]
-Therefore, by contradiction, \(h\) is not a metric.
-\end{proof}
-
-One might ague that As long as our graphics system does not let \(A\)
-map to increments \(< \epsilon\), this should not be a problem, but due
-to differences in human perception, \(\epsilon\) is not constant for the
-entire human population. This is to say nothing of the other oddities in
-human perception that could also hinder \(h\)'s ability to act an an
-appropriate metric.
-
-Instead, we will approximate the sense of distance implied by \(h\)
-using an inverse of the aesthetic function, \(A\). Since our aesthetic
-function is defined as \(A: B\xrightarrow{} \Psi\), and
-\(B \subseteq \mathbb{R}^p\), we can set our metric to be the inverse of
-our aesthetic function such that the ordered pair (\(\Psi\),
-\(d \circ A^{-1}\)) is a metric space.
-
-While we have adopted specific metrics for \(\Omega\) and \(\Psi\),
-readers should keep in mind that these metrics are not definitive, and a
-lengthier discussion of appropriate metrics for statistical graphics may
-be worthwhile.
+differences'' (JND) \citep{Luce1958}, which stops us from
+differentiating marginally different stimuli. These JND, can be used to
+show our metric \(h\) violates the triangle inequality, which we
+illustrate this with a quick proof in Section~\ref{sec-appa}. While
+preventing our aesthetic function, \(A\), from mapping to increments
+less than the JND would prevent \(h\) from violating the triangle
+inequality, the solution is not feasible in practice as the threshold
+for JND are not consistent across the entire population. This is to say
+nothing of the issues that might arise from the other numerous oddities
+in human perception. Given these difficulties, we will use the metric
+space (\(\Psi\), \(d \circ A^{-1}\)), with the understanding that our
+perceptual function, \(h\) is an approximation of this distance.
 
 \subsubsection{Visual convergence}\label{visual-convergence}
 
-With the metric space out of the way, we need to define the concept of
+Now that we have defined the metric spaces we are working in, With the
+metric space out of the way, we canneed to define the concept of
 convergence for visual functions. Thankfully, this is also covered by
 our definition of a metric space. Two plots have converged if their
 renderings are identical.
@@ -685,17 +654,6 @@ has converged to a deterministic graphic, that is,
 
 \end{definition}
 
-Even though \(h\) is not a metric, for cases where the difference is
-above the threshold of \(\epsilon\) it should still be a continuous
-(albeit often warped) mapping of \(\Psi\), and can therefore be used as
-a crude approximation. To be more explicit, if we are able to percieve a
-difference between our two plots such that \(h(V_1, V_2) \neq 0\), then
-it must be the case that \(g(V_1, V_2) > \epsilon\), and since
-\(\epsilon > 0\), there must be a difference in the two plots.
-Therefore, we will usually approximate this convergence by using visual
-distinguishability, similar to the approach taken by the lineup
-protocol.
-
 \subsection{Returning to the density plot
 example}\label{returning-to-the-density-plot-example}
 
@@ -708,15 +666,16 @@ the visual function, as the variance of our distributions approach zero,
 \(\textbf{Y}\xrightarrow{p}X\), we should see
 \(V(\textbf{Y})\xrightarrow{p}V(X)\). That is, as the measurement error
 in \(\textbf{Y}\) approaches zero, our uncertainty visualisation should
-be visually indistinguishable from the \texttt{ggplot2} plot of
-Figure~\ref{fig-dist-example}. This behaviour is shown in
-Figure~\ref{fig-dist-converge}, where we can see what figure the
-\texttt{ggdibbler} and \texttt{ggdist} plots converge to as the variance
-approaches zero (moving from right to left). Looking at the plots, we
-can see that we would observe the desired convergent behaviour in the
-\texttt{ggdibbler} plot, but not the \texttt{ggdist} plot. This is why
-we assert that the \texttt{ggdibbler} plot is the random matrix version
-of the \texttt{geom\_density} function from \texttt{ggplot2}.
+be visually indistinguishable from the \texttt{ggplot2} plot in
+Figure~\ref{fig-dist-example}. The convergent behaviour of the
+\texttt{ggdibbler} and \texttt{ggdist} plots from
+Figure~\ref{fig-dist-example}, as the variance approaches zero, are
+shown in Figure~\ref{fig-dist-converge}. The figure show the
+\texttt{ggdibbler} plot converging to a \texttt{ggplot2} visualisation
+of \texttt{geom\_density}, while the \texttt{ggdist} plot converges to a
+\texttt{geom\_rug}. Therefore, the \texttt{ggdibbler} plot is the random
+matrix version of the \texttt{geom\_density} function from
+\texttt{ggplot2}.
 
 \begin{figure}[t]
 
@@ -1448,12 +1407,16 @@ changes to multiple compononents of the grammar, this is not possible,
 so instead, \texttt{ggdibbler} adds a \texttt{*\_sample} suffix in the
 function name. An example of the difference between the \texttt{ggplot2}
 and \texttt{ggdibbler} code is shown in Figure~\ref{fig-piecharts},
-based on the pie chart example by \citet{ggplot2}. We can see that users
-can pass in a distributional data set (\texttt{uncertain\_diamonds})
-with near identical syntax. A full set of examples that show how you can
-manipulate other elements of the plot (such as the number of resamples
-or the nested positions) can be found in the \texttt{ggdibbler}
-documentation.
+based on the pie chart example by \citet{ggplot2}. The
+\texttt{ggdibbler} doesn't use the full \texttt{diamonds} data set (due
+to the sample size, plots of summary statistics have no visible
+uncertainty), so instead the plots use the deterministic data set,
+\texttt{smaller\_diamonds}, and its uncertain counterpart
+\texttt{smaller\_uncertain\_diamonds}. We can see that the deterministic
+and random plots are made with near identical syntax. The
+\texttt{ggdibbler} documentation replicates the \texttt{ggplot2}
+documentation in full with side by side examples that illustrate how to
+make a random version of any \texttt{ggplot2} graphic.
 
 \begin{figure}
 
@@ -1462,7 +1425,7 @@ documentation.
 
 \begin{Shaded}
 \begin{Highlighting}[]
-\FunctionTok{ggplot}\NormalTok{(diamonds, }
+\FunctionTok{ggplot}\NormalTok{(smaller\_diamonds, }
        \FunctionTok{aes}\NormalTok{(}\AttributeTok{x =} \StringTok{""}\NormalTok{, }\AttributeTok{fill=}\NormalTok{clarity)) }\SpecialCharTok{+} 
   \FunctionTok{geom\_bar}\NormalTok{(}\AttributeTok{width =}  \DecValTok{1}\NormalTok{) }\SpecialCharTok{+} 
   \FunctionTok{coord\_polar}\NormalTok{ (}\AttributeTok{theta=}\StringTok{"y"}\NormalTok{) }
@@ -1481,7 +1444,7 @@ documentation.
 
 \begin{Shaded}
 \begin{Highlighting}[]
-\FunctionTok{ggplot}\NormalTok{(uncertain\_diamonds, }
+\FunctionTok{ggplot}\NormalTok{(smaller\_uncertain\_diamonds, }
        \FunctionTok{aes}\NormalTok{(}\AttributeTok{x =} \StringTok{""}\NormalTok{, }\AttributeTok{fill=}\NormalTok{clarity)) }\SpecialCharTok{+} 
   \FunctionTok{geom\_bar\_sample}\NormalTok{(}\AttributeTok{width =}  \DecValTok{1}\NormalTok{) }\SpecialCharTok{+} 
   \FunctionTok{coord\_polar}\NormalTok{ (}\AttributeTok{theta=}\StringTok{"y"}\NormalTok{) }
@@ -1847,6 +1810,40 @@ improved the work. The R packages used for this work were:
 GitHub repository for this paper can be found at
 https://github.com/harriet-mason/paper-ggdibbler, which contains the
 files required to reproduce this article in full.
+
+\section{Appendix}\label{appendix}
+
+\subsection{A}\label{sec-appa}
+
+\begin{proposition}[]\protect\hypertarget{prp-metric}{}\label{prp-metric}
+
+Let \(x,y \in \Psi\) be statistical graphics. Let
+\(g: \Psi \xrightarrow{} \mathbb{R}\) be the Euclidean distance between
+the data of \(x\) and \(y\) before the aesthetic function, \(A\) is
+applied, such that \(g(x,y) = d(A^{-1}(x), A^{-1}(y))\). Let
+\(h: \Psi \xrightarrow{} \mathbb{R}\) be a piecewise distance function
+that measures the human perception of statistical graphics, defined as:
+\[
+h(x, y) = \begin{cases} 
+      g(x,y) & g(x,y) \geq \epsilon \\
+      0 &  g(x,y) < \epsilon
+   \end{cases}
+\] where \(\epsilon\) is the JND of our human observer (with
+\(\epsilon>0\)). \(h\) is not a metric.
+
+\end{proposition}
+
+\begin{proof}
+Assume (\(\Psi\), \(h\)) is a metric space. Let \(a,b,c \in \Psi\) be
+three different visualisations, where \(b\) is exactly halfway between
+\(a\) and \(c\), such that \(g(a, c) =  \epsilon\),
+\(g(a,b) = \frac {1}{2} \epsilon\), and
+\(g(b, c) = \frac {1}{2} \epsilon\). Therefore, \(h(a, c) =  \epsilon\),
+\(h(a,b) = 0\), and \(h(b, c) = 0\). As (\(\Psi\), \(h\)) is a metric
+space, the triangular inequality should hold, and we can state
+\[h(a, c) \leq h(a,b) + h(b, c)\] which implies \[0 \leq \epsilon\]
+Therefore, by contradiction, \(h\) is not a metric.
+\end{proof}
 
 
   \bibliography{paper.bib}
