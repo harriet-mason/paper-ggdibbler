@@ -417,23 +417,20 @@ Then the scale function $M$, applied to $\textbf{X}$ will give us $M(\textbf{X})
 
 
 ### The adjustment to `statistics`
-Statistics provide a summary of our data.
-Several graphics, such as box plots or bar charts, are inherently linked to a statistic (the five-number summary and summation, respectively).
-This is the current role of our statistic function, $S$, which is only well defined for deterministic inputs.
-Unlike deterministic variables, random variables are more abstract and cannot be expressed as a single concrete value.
-Therefore, there is a second statistic that needs to be computed, which is the statistic that represents the distribution.
-The distributional statistic must be calculated at this stage, as the geometry assumes we are working with concrete values that can be mapped to a position in Euclidean space.
-Therefore, in uncertainty visualisation, there are two statistics that must be defined: the statistic that represents the distribution, and the statistic that summarises the data.
-The generalised statistic function that accepts random variables is shown in @def-stat.
+Statistics provide a summary of our data, and several graphics, such as box plots through the five-number summary, and bar charts through summation, are largely defined by this component.
+Summarising our data into these neat statistical summaries is currently handled by the  statistic function, $S$.
+Many statistics are not well defined for random variables, so we need to decide how we are going to represent our random variables before computing statistics on them.
+Therefore, our statistic function in uncertainty visualisation has two roles: the first is to extract the statistic we use to represent our random variable, and the second is to summarise the data (if required).
+The generalised statistic function is shown in @def-stat.
 
 ::: {#def-stat}
 
 ## Generalised statistic
-Let $\textbf{X}_{n_1,m_1}$ be a random matrix on the probability space $(R, \mathcal{F}, P)$.
-Let $S_{sample}: (R, \mathcal{F}, P)\xrightarrow{} R$ be a function that transforms the random matrix $\textbf{X}_{n_1,m_1}$ into the deterministic $X_{n_1,m_1, t}$ array, where $t$ is the number of samples drawn from $\textbf{X}_{n_1,m_1}$.
-Let $S$: $R\xrightarrow{} R$ be a function that transforms the deterministic matrix, $X_{n_1,m_1, t}$ into a statistical summary, $X_{n_2,m_2, t}$.
+Let $\textbf{X}_{n,m}$ be a random matrix on the probability space $(R, \mathcal{F}, P)$.
+Let $S_{sample}: (R, \mathcal{F}, P)\xrightarrow{} R$ be a function that transforms the random matrix $\textbf{X}_{n,m}$ into the deterministic $X_{n,m, t}$ array, where $t$ is the number of samples drawn from $\textbf{X}_{n,m}$.
+Let $S$: $R\xrightarrow{} R$ be a function that transforms the deterministic matrix, $X_{n,m, t}$ into a statistical summary, $X_{p,q, t}$.
 Note that $S$ covers all statistics that can be implemented in the deterministic grammar of graphics.
-We define $S^*: (R, \mathcal{F}, P)\xrightarrow{} R$ to be the composite function $S = S_{sample} \circ S^*$ that transforms the random matrix $\textbf{X}_{n_1,m_1}$ into the deterministic matrix, $X_{n_2,m_2, t}$.
+We define $S^*: (R, \mathcal{F}, P)\xrightarrow{} R$ to be the composite function $S^* = S_{sample} \circ S$ that transforms the random matrix $\textbf{X}_{n,m}$ into the deterministic matrix, $X_{p, q, t}$.
 
 :::
 
@@ -441,13 +438,11 @@ The definition presented in @def-stat may leave you with some questions, specifi
 This is the question we will spend the rest of this section answering.
 
 #### Representing a distribution
-Distributions are abstract concepts, needing some kind of concrete representation to visualise them.
+Distributions are abstract concepts, and visualising them requires a concrete representation.
 This is a common consideration in uncertainty visualisation where we frequently see software that lets us visualise our distribution as a sample of outcomes, a mean and variance, a confidence interval, or even several of these statistics at once [@Potter2010; @Kay2023]. 
 Authors often opt for flexibility in the distribution level statistic, with very little consideration as to how this might affect the rest of the plot.
-It is not unreasonable to assume that the distribution statistic should be interchangeable, as this is how the *rest* of the grammar operates.
-Even @Leland2005 himself expressed this sentiment in the uncertainty visualisation section (chapter 15) of The Grammar of Graphics.
-What this sentiment fails to realise is that the interchangeable nature of the grammar comes from its formalisation, a formalisation that does not properly integrate uncertainty.
-When we take the time to formalise uncertainty within the visualisation function, we quickly see that the way we represent our distribution does not have a neutral impact on the other components of the grammar.
+This blanket assumption of perpendicularity is not unreasonable, as the *the grammar of graphics* is designed in such a way that we can indiscriminately swap the components, such as the stat or geometry, out for another without causing issue in the plot.
+Unfortunately, when we take the time to formalise this component of uncertainty visualisation, we quickly see that the way we represent our distribution can have run on impacts on the other components of the grammar. 
 
 #### Beyond point estimates
 The first problem is obvious: not all distribution representations can show the uncertainty in our random matrix.
