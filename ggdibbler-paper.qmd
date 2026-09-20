@@ -657,33 +657,13 @@ l1 + l2 + plot_layout(ncol=2)
   
 #### Maintaining Continuous mapping theorem
 The common problem among using statistic representations other than samples, is that they lead to a violation of @thm-cmt.
-Allowing point distributions prevents our random plots from converging to other
-
-
-
-If we are only concerned with convergence to constant values (and not visual convergence to other distributions), then we do not need to include uncertainty at all and @thm-cmt would be trivially fulfilled by visualisations of the mean.
-
-Changing the statistic that represents out distribution can implicitly change the inferential statistic of the plot [@Mason2026] which then leads to fundamental changes to our visual function, $V$.
-Using statistics other than the sample can lead to visualisations
-
-This is why the visual functions of `ggdist` and `ggdibbler` in @fig-dist-example diverge from one another.
-
-
-
-The requirement for samples and *only* samples as our distribution representation is why the formalisation by @Kay2023, despite having the insight to use distributional inputs, did not have the full flexibility required for EDA. 
-By allowing flexible distribution representations, `ggdist` is focused on looking at distribution as values in their own right, rather than integrating uncertainty into existing visualisation systems.
-This is also how the visual functions of `ggdist` and `ggdibbler` in @fig-dist-example diverge from one another.
-It is important to understand that neither approach is a subset of the other; they are orthogonal, and most of the plots made in `ggdist` cannot be made using `ggdibbler`. 
-While there are instances where `ggdist` and `ggdibbler` produce similar-looking plots, these plots cannot be made using the same data or the same code.
-The distinction between the two approaches translates directly from the philosophy of @Mason2026, who pointed out that the difference between the role of signal and noise is in our inferential statistics. 
-By having the distribution statistic subsume the statistic of the plot, we are changing our inferential statistic and visualising uncertainty as a signal. 
-This is why we repeatedly say that `ggdist` is for looking at uncertainty as signal, and `ggdibbler` is for looking at uncertainty as noise.
-The visualisations of `ggdist` cannot be made by `ggdibbler` due to the limitations in the distribution statistic, and the visualisations of `ggdibbler` cannot be made by `ggdist` due to the limitations in the `ggplot2` level statistic. 
+While allowing point estimates trivially fulfils our plots ability to converge to constant values, it prevents visual convergence to other random plots.
+Allowing statistics that are ill defined for some statistics or multivariate data, result in an implicit change the inferential statistic [@Mason2026] and therefore visual function, $V$, of the plot.
+This is why the visual functions of `ggdist` converges to a rug plot rather than the `ggplot2::geom_density` plot in @fig-dist-example.
+The `ggdist` package allows flexible distribution representations, focused on looking at distribution as values in their own right, which changes the visual function.
+On the other hand, `ggdibbler` allows no flexibility on the distribution, instead focusing on integrating uncertainty into the existing `ggplot2` system.
+There is an inherent trade off in the flexibility of the distribution statistic and and variety of plots, both cannot be achieved simultaneously, so most of the plots made in `ggdist` cannot be made using `ggdibbler` (and vice versa).
 Ultimately, both packages are required if we want a complete picture of uncertain data. 
-
-Changing the statistic can also create an implicit inference problem by changing our inferential statistic [@Mason2026].
-This fundamentally changes our visual function, $V$, resulting in a violation of @thm-cmt.
-
 
 ### The adjustment to `geometry`
 The geometry component of the grammar translates our data to a magnitude in space [@Leland2005].
