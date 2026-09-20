@@ -499,7 +499,6 @@ You may still want to visualise summary statistics alongside our uncertainty rep
 This is a common sentiment, and it is the same desire that causes us to visualise a mean and confidence interval on the same plot.
 Unfortunately, there is a reasonable amount of evidence that visualising summary statistics alongside uncertainty information causes that uncertainty information to be ignored [@uncertchap2022].
 Allowing you to include the point estimates that allow you to ignore the noise, explicitly because the visualisation is too noisy, defeats the entire purpose of the approach.
-If we are only concerned with convergence to constant values (and not visual convergence to other distributions), then we do not need to include uncertainty at all and @thm-cmt would be trivially fulfilled by visualisations of the mean.
 
 #### Why not probability density functions?
 Even with a distribution representation that conveys the full uncertainty, flexibility in the distributional statistic can still prevent the uncertainty visualisation system from being as flexible as *the grammar of graphics* and therefore prohibit EDA.
@@ -510,9 +509,7 @@ This property does not hold when we allow distributions to be represented as pro
 Allowing complete freedom in distribution representation can create a mismatch where the values we are trying to feed into our statistic, $S$, are not on the same domain as expected by the function.
 To be more explicit, our statistic is expecting values on the domain, $M(\Omega)$.
 If we define a new statistic, $S^* = S \circ S_{dist}$, where the range of $S_{dist}$ is not $M(\Omega)$, such as $P_{M(\Omega)}(M(\Omega))$, then we have produced invalid input for the next stage of our visual function, $S$.
-If our statistic is expecting heights that range from 150 to 200, we cannot feed in a set of probabilities on [0,1] and expect there to be no issues.
-Changing the statistic can also create an implicit inference problem by swapping the role of uncertainty from noise to signal [@Mason2026].
-This fundamentally changes our visual function, $V$, resulting in a violation of @thm-cmt.
+If our statistic is expecting heights that range from 150 to 200, we cannot feed in a set of probabilities on [0,1] and expect the computation to remain coherrent.
 For these reasons, we can only allow statistical representations that output a range that is equivalent to the input space.
 
 #### Why not quantiles?
@@ -521,24 +518,27 @@ It makes sense that these methods would be the most flexible, as a sample is jus
 However, the calculation of quantiles requires an explicit ordering on $\Omega$.
 This ordering doesn't exist when we have categorical data or multiple uncertainty variables.
 
-Uncertain categorical variables, such as predictions from a classification model, are typically unordered.
+Uncertain categorical variables are typically unordered.
+Examples of this type of data include predictions from a classification model.
 While our data is technically ordered at this stage of the visualsiation process, due to the scaling of $M(\Omega)$, the quantiles, and by extension the visualisation of those quantiles, will be inherrently meaningless due to the lack of order in $\Omega$.
 
-Visualisations that use multivariate distributional data, which includes a plot of a linear regressions estimated slope and intercept, is another scenario where our quantiles lost thier meaning.
-Quantiles are usually well-defined for univariate cases, but multivariate scenarios require assumptions on the relative magnitude of our variables, such as marginal or equicoordinate quantiles [@Bornkamp2018].
-Using a `geom_abline`, @fig-circle-line illustrates this issue by showing the four scenarios that make up the interaction between the number of uncertain variables (intercept or intercept and slope) and the selected distributional representation (quantile or sample).
+Uncertain multivariate data present another scenario where our quantiles lost their meaning.
+Examples of this type of data include the estimated intercept and slope for a linear regression,
+Unlike univariate data, multivariate data has no inherent ordering, so methods, such as marginal or equicoordinate quantiles, must impose their own notion of distance [@Bornkamp2018].
+@fig-circle-line visualises the four scenarios that arise from passing a univariate or multivariate random variable, represented as a quantile or a
+sample, to the slope or intercept of a `geom_abline`.
 In all four plots, the lines are coloured according to their empirical marginal quantile.
 Plots (a) and (b) show the one dimensionsional case, were the slope is deterministic, $1$, and the intercept is random with a $N(0,1)$ distribution.
 We can see that in this univariate case, both the visualisation using quantiles (a) and the sample (b) have a smooth colour gradient, as quantiles do not impose any unwarrented structure on the visualisation.
 Plots (c) and (d) show the two dimensional case, where the slope and intercept have a joint normal distribution with marginal distributions $N(0,1)$ and a covariance of $-0.8$.
 We can see that in this multivariate case, the colour gradient in the quantile (c) plot remains smooth but the colour in the sample (d) plot is far more erratic.
-The ordering imposed by the quantiles not only creates an artificial neatness to the plot, but doing so can also changes the visual features, such as the intersection of the lines.
-In plot (c) the intersection of our distribution of lines is at $x=-1$, but in plot (d), the lines intersect as $x=1$, and with far less certainty.
-Even if we tried to work around these problems by coming up with some abstract definition of a visual quantile, we wouldn't be able to draw the output with a straight line, which is the only real requirement for `geom_abline`.
+The ordering imposed by the quantiles not only creates an artificial neatness to the plot, but doing so can also changes the visual features, such as the point of intersection of the lines.
+In plot (c) the intersection of our is around $x=-1$, but in plot (d), the lines intersect as $x=1$.
+Even if we tried to work around these problems by coming up with some abstract definition of a visual quantile, such as the mass of pixels, the final result could not be constructed with a straight line, which is the only real requirement for `geom_abline`.
 
 ```{r}
 #| label: fig-circle-line
-#| fig-cap: "This figure shows the distribution of a line with either one or two random variable inputs, represented as either a quantile or a sample. The plots show a line with (a) a random intercept and known slope using quantiles; (b) a random intercept and known slope using a sample; (c) a random intercept and random slope using quantiles; and (d) a random intercept and random slope using a sample. All four plots colour the points using the same distance calculation, which is equivalent to colouring by the marginal quantile. The direct translation of colour to quantiles can be seen in the smooth colour gradient of the line distribution in plots (a), (b) and (c). The colouring of the sample becomes erratic in plot (d), as the ordering imposed by the quantiles, which pairs low quantile intercapets with low quantile slopes, is not a valid assumption for this data set."
+#| fig-cap: "This figure shows the distribution of a line with either one or two random variable inputs, represented as either a quantile or a sample. The plots show a line with (a) a random intercept and known slope using quantiles; (b) a random intercept and known slope using a sample; (c) a random intercept and random slope using quantiles; and (d) a random intercept and random slope using a sample. All four plots colour the points using the same distance calculation, which is equivalent to colouring by the marginal quantile. The direct translation of colour to quantiles can be seen in the smooth colour gradient of the line distribution in plots (a), (b) and (c). The colouring of the sample becomes erratic in plot (d), as there is no natural ordering for a point cloud, and the distance imposed by the quantiles becomes somewhat arbitrary."
 #| fig-height: 3
 #| fig-width: 10
 #| out-width: 100%
@@ -615,17 +615,18 @@ q1 + q2 + q3 + q4 + plot_layout(ncol=4)
 ```
  
 #### Distributions as samples
-
 This means that the only representation of a distribution that is equally as flexible as a point prediction is a sample of outcomes.
-Of course, we don't want a sample of individual points; we want a sample of geometric objects.
-To get this, we need to pass the data through the visual function in batches, where each batch represents an outcome of the full random matrix.
-In practice, this translates to "splitting" on each resample  in the Grammar of Graphics [@Leland2005].
+Of course, we don’t want a sample of individual points; we want a sample of geometric objects.
+To achieve this, we need to pass the data through the visual function in batches, where each batch represents an outcome of the full random matrix.
+This must be done at the statistic stage, or our sample size will arbitrarily change the statistics calculated in the plot.
 For the sake of simplicity, we will give each outcome of the random matrix an ID number ${1,...,n}$, called a $draw$.
+In the theory, this translates to "splitting" on each resample  in *the grammar of graphics* [@Leland2005].
 In practice, we can achieve this by adjusting our `group` variable in `ggplot2` [@ggplot2] so it is an interaction with $draw$.
+
 @fig-grouping-need demonstrates the effect of grouping in the implementation. 
-Without appropriately handling the grouping in `geom_smooth`, the plot has only one fitted curve with a standard error artificially small due to a larger number of observations, which is wrong. 
-Once the group variable is modified to include the $draw$, the result is a fitted line for each sample, and also the choice to include a standard error ribbon faintly in the background for each sample. 
-This highlights one of the benefits of this approach, as it allows us to carry uncertainty in the data forward into our estimate confidence intervals. 
+Plot (a) does not appropriately handling the grouping in `geom_smooth`, the plot has only one fitted curve with an artificially small standard error due to a larger number of observations. 
+This behaviour is undesirable as the uncertainty in our data may be different to the uncertainty in our estimated confidence intervals, so both should be included in the graphic.
+Plot (b) fixes this by splitting on the $draw$ variable, allowing us to include a faint ribbon representing the standard error in plot each layer. 
 
 ```{r}
 #| label: fig-grouping-need
@@ -654,6 +655,21 @@ l2 <- ggplot(uncertain_mpg, aes(displ, hwy)) +
 l1 + l2 + plot_layout(ncol=2)
 ```
   
+#### Maintaining Continuous mapping theorem
+The common problem among using statistic representations other than samples, is that they lead to a violation of @thm-cmt.
+Allowing point distributions prevents our random plots from converging to other
+
+
+
+If we are only concerned with convergence to constant values (and not visual convergence to other distributions), then we do not need to include uncertainty at all and @thm-cmt would be trivially fulfilled by visualisations of the mean.
+
+Changing the statistic that represents out distribution can implicitly change the inferential statistic of the plot [@Mason2026] which then leads to fundamental changes to our visual function, $V$.
+Using statistics other than the sample can lead to visualisations
+
+This is why the visual functions of `ggdist` and `ggdibbler` in @fig-dist-example diverge from one another.
+
+
+
 The requirement for samples and *only* samples as our distribution representation is why the formalisation by @Kay2023, despite having the insight to use distributional inputs, did not have the full flexibility required for EDA. 
 By allowing flexible distribution representations, `ggdist` is focused on looking at distribution as values in their own right, rather than integrating uncertainty into existing visualisation systems.
 This is also how the visual functions of `ggdist` and `ggdibbler` in @fig-dist-example diverge from one another.
@@ -664,6 +680,9 @@ By having the distribution statistic subsume the statistic of the plot, we are c
 This is why we repeatedly say that `ggdist` is for looking at uncertainty as signal, and `ggdibbler` is for looking at uncertainty as noise.
 The visualisations of `ggdist` cannot be made by `ggdibbler` due to the limitations in the distribution statistic, and the visualisations of `ggdibbler` cannot be made by `ggdist` due to the limitations in the `ggplot2` level statistic. 
 Ultimately, both packages are required if we want a complete picture of uncertain data. 
+
+Changing the statistic can also create an implicit inference problem by changing our inferential statistic [@Mason2026].
+This fundamentally changes our visual function, $V$, resulting in a violation of @thm-cmt.
 
 
 ### The adjustment to `geometry`
