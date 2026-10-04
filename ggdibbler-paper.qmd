@@ -655,7 +655,7 @@ l2 <- ggplot(uncertain_mpg, aes(displ, hwy)) +
 l1 + l2 + plot_layout(ncol=2)
 ```
   
-#### Maintaining Continuous mapping theorem
+#### Maintaining the continuous mapping theorem
 The common problem among using statistic representations other than samples, is that they lead to a violation of @thm-cmt.
 While allowing point estimates trivially fulfils our plots ability to converge to constant values, it prevents visual convergence to other random plots.
 Allowing statistics that are ill defined for some statistics or multivariate data, result in an implicit change the inferential statistic [@Mason2026] and therefore visual function, $V$, of the plot.
@@ -666,45 +666,48 @@ There is an inherent trade off in the flexibility of the distribution statistic 
 Ultimately, both packages are required if we want a complete picture of uncertain data. 
 
 ### The adjustment to `geometry`
-The geometry component of the grammar translates our data to a magnitude in space [@Leland2005].
-By displaying each distribution as a sample, we have distilled uncertainty visualisation down to a simple over-plotting problem; where we previously had a matrix, $X_{n,m}$, we now have an array, $X_{n,m,t}$.
-Therefore, to pass our data through the following stages of the grammar, we need to flatten our array back into a matrix in such a way that we ensure each outcome from our random matrix is equally weighted.
-Over-plotting is usually managed by the geometry component of our visual function by using position adjustments such as dodging to prevent overlap or transparency to make the overlapping visible [@Cook2016; @ggplot2; @Leland2005].
-Position adjustments are an umbrella term used to describe any small changes to the position of a geometric object, and are usually implemented to ensure different groups are equally visible.
-Unlike statistics, we can perform position adjustments one after the other, which means position adjustment can be nested within each other.
-Therefore, we can make the position adjustment required for the overplotting created by the samples *within* any position adjustment that already existed in the plot.
+The geometry component of the grammar of graphics translates our data from a numerical value to a magnitude in space [@Leland2005].
+However, now that we are displaying each distribution as a sample, when we translate our data to a magnitude in space we will have $t$ overlapping geometric objects where we previously had one.
+That is, the deterministic geometry function expects a matrix, $X \in R^{n \times m}$, with one geometric object for each cell, but our statistic has created an array, $X \in R^{n \times m \times t}$ that has $t$ geometric objects per cell.
+We have created an overplotting problem.
+Resolving this over plotting problem requires us to flatten our array into a matrix in such a way that the each of the $t$ elements of the sample are visible and equally weighted. 
+Typically, we manage over-plotting with the geometry component of the visual function through the use of position adjustments [@Cook2016; @ggplot2; @Leland2005].
+These position adjustments include dodging, which adjusts the position of the geometric objects to prevent overlapping, or transparency, which makes geometric objects that are behind another geometric object visible.
 This is the final change we will make to our visual function to allow the visualisation of random variables, and it is formalised in @def-geom.
 
 ::: {#def-geom}
 ## Generalised geometry
-Let $G^*$: $R\xrightarrow{} B$ be a geometry function that transforms an array of data into a matrix of geometric positions. 
-We can further decompose $G^*$ into $G = E\circ P^*$, where $E:R\xrightarrow{} B$ is the geometry function, and $P^*:B\xrightarrow{} B$ is the position adjustment.
-Let $C_{n,m,t}$, $B_{n,m,t}$, $A_{n \times t,m}$ be matrices of geometric positions.
-We can further decompose $P^*$ into $P^* = P_{within} \circ P_{between}$, where  
+Let $G$: $R^{n \times m}\xrightarrow{} B^{n \times m}$ be our deterministic geometry function that transforms a matrix of data into positions on the bounded plane.
+Let $X \in R^{n \times m \times t}$ be a deterministic array.
+We define our generalised visual function, $G^*$: $R^{n \times m \times t}\xrightarrow{} B ^{n \times m}$ as:
+$$G^* = G\circ P^*$$ 
+such that $G$ is applied independently to each of the $t$ outcomes, giving the array $Y$
+$$G(X) = (G(X_{:,:,1}), G(X_{:,:,2}), ... G(X_{:,:,t})$$
 
-- $P_{within}$ is a within sample position adjustment that transforms $C_{n,m,t}$ to $B_{n,m,t}$, by identifying overlapping points on $C_{n,m,i}$ $\forall i = 1,...,t$ and applying the specified sample position function, and.  
-- $P_{between}$ is a between sample position adjustment that transforms $B_{n,m,t}$ to $A_{n \times t,m}$ by flattening $B_{n,m,t}$ into $B_{n\times t,m}$, identifying overlapping points on $B_{n\times t,m}$ and applying the specified position adjustment.
-
+and $P^*$ collapses the array into an $(n \times t) \times m$ matrix, and applies a second check for overlaps that is adjusted with a second position adjustment.
 :::
 
-We will spend the rest of this section detailing the nested position system.
+The two positions applied in the generalised position function, $P$ and $P^*$, act as a nested position system. 
+Unlike the statistics, (most) position adjustments do not meaningfully change the inferential statistic of our plot, so we can nest the "distribution level" position adjustment inside the "plot level" position adjustment freely and without concern. 
+The rest of this section will describe the technicalities of this nested position system with some examples.
 
-### Nested position adjustments
+
+#### Nested position adjustments
 Position adjustments change the location or size of a geometric object to prevent overlap and ensure all geometric objects remain visible.
 They achieve this by placing objects beside one another (dodging), stacking them on top of each other (stacking), placing them in front of each other and making them see through (transparency), or showing them one after each other in quick succession (animations).
-These options make up the four dimensions that we have available for position adjustments: x (dodge), y (stack), z (transparency), and time (animation). 
-Including transparency and time as position adjustments is not the standard approach in the literature, as these plots are typically considered separate axes.
-This is not unique to uncertainty visualisation, even @Leland2005 did not discuss positions relative to the axis of x-y-z-t, but rather specified position adjustments as being on the measured scale (stack) or in the spare space (dodge). 
-This is an important distinction, but we choose to frame the positions in terms of x-y-z-t to highlight that there may be multiple measured or spare axes in a single plot.
+The four position adjustments align with the four axis in physical space we use to visualise our data in: x (dodge), y (stack), z (transparency), and time (animation). 
+Transparency and animation are abnormal additions to this category as position axis are not usually discussed relative to the x-y-z-t axis.
+Instead, position adjustments are grouped as being on the measured scale (stack) or in the spare space (dodge) [@Leland2005]. 
+While the "measured" versus "spare" axis is an important distinction, we choose to frame the positions in terms of x-y-z-t to highlight that there may be multiple measured or spare axes in a single plot.
 
-Unlike the statistics, (most) position adjustments do not meaningfully change the inferential statistic of our plot, so we can nest them freely without concern. 
-This is particularly useful because without nested position adjustments, we would need to apply the same position adjustments to the over-plotting caused by both the original grouping and the sampling.
-Since we cannot use stacking on the measured axis for our samples, this would prohibit us from making uncertain versions of stacked bar charts, which, again, would be an undesirable limitation to our uncertainty visualisation system.
-We can see this problem in @fig-positions, which shows the visualisation of a stacked bar chart of the `mpg` data (a), alongside a visualisation of its random counterpart, the `uncertain_mpg` data, visualised using a "stack" (b), "stack_dodge" (c), and "stack_identity" (d), position adjustment.
-The fact that stacking is not a viable approach should be obvious: the scale has been artificially inflated, and the visualisation provides little to no information about our data.
-In the case of a bar chart, stacking is aligned with our measurement axis (y), which leads to it being a problematic adjustment, as our between-sample position adjustment, $P_{between}$, can only be implemented on an axis representing spare space.
-In other words, stacking is only a viable position adjustment when the sum of the stacked groups holds meaning [@Leland2005], which is not true for an arbitrary number of samples.
-Interestingly, this split of appropriate versus inappropriate position adjustments is opposite to the findings of @Bartonicek2025, who found that stacking was the only appropriate axis to use for interactivity, for similar arbitrary scale change issues. 
+The importance of the nested position system, the distinction between measured and spare axis, as well as the impact of using different spare axis are all illustrated by @fig-positions. 
+@fig-positions shows (a) a stacked bar chart of the deterministic `mpg` data, alongside three plots of its random counterpart, `uncertain_mpg`,  that use the position adjustments (b) "stack_stack" , (c)"stack_dodge" , and (d) "stack_identity".
+Without nested position adjustments, we would need to apply the same position adjustment to the distribution level over-plotting as well as the original over-plotting that was present in the deterministic plot.
+Plot (b) shows the effect of this restriction, as we can see that stacking, which operates on the measured axis, is not viable as a distribution level position adjustment as it artificially inflates the scale and warps the visual representation of our data.
+Stacking is only a viable position adjustment when the sum of the stacked groups holds meaning [@Leland2005], which is not true for an arbitrary number of samples.
+Therefore, without nested position adjustments, we would be unable to make uncertain versions of stacked bar charts.
+On the other hand, plots (c) and (d), which use dodging and transparency respectively, work well, creating comparable uncertain versions of our deterministic plot.
+The split of appropriate versus inappropriate position adjustments is opposite to the findings of @Bartonicek2025, who found that stacking was the only appropriate axis to use for interactivity, for similar arbitrary scale change issues. 
 This suggests the possibility of an underlying orthogonal relationship between uncertainty and interactivity in statistical graphics that would allow us to implement both interactivity and uncertainty visualisation simultaneously.
 
 
@@ -1335,7 +1338,9 @@ The R packages used for this work were: `tidyverse` [@tidyverse], `distributiona
 The GitHub repository for this paper can be found at https://github.com/harriet-mason/paper-ggdibbler, which contains the files required to reproduce this article in full.
 
 
-```{r, include=FALSE, eval=FALSE}
+```{r, spelling}
+#| include: false
+#| eval: false
 library(spelling)
 qmd <- "ggdibbler-paper.qmd"
 #ignore <- readLines("WORDLIST")
@@ -1350,8 +1355,13 @@ if (nrow(check_spelling) > 0) {
 }
 ```
 
-## Appendix
-### A {#sec-appa}
+```{r, difffile}
+library(latexdiffr)
+git_latexdiff("ggdibbler-paper.qmd", "d103bba") 
+```
+
+## Appendix {.appendix}
+### Human perception is not a metric space {#sec-appa}
 
 ::: {#prp-metric}
 Let $x,y \in \Psi$ be statistical graphics.
