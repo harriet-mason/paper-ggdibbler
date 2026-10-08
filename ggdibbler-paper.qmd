@@ -1010,47 +1010,30 @@ Specifically, we should discuss the design of the user interface, the data objec
 This section will detail these components.
 
 ### The software design
-The way that a user interacts with a piece of software can help communicate the mechanisms or theory that underpins it.
-The statistical theory behind random matrices, visual convergence, and the continuous mapping theorem that underpins the `ggdibbler` package might be too complicated for someone trying to make a simple scatter plot, but a basic understanding of these ideas is required to use the package correctly.
-Therefore, when designing the functions, we opted to subtly communicate these ideas through coding paradigms and function names. 
+The way that a user interacts with a piece of software can help communicate the underlying mechanisms or theory.
+The statistical theory behind random matrices, visual convergence, and the continuous mapping theorem might be too complicated for someone trying to make a simple scatter plot, but a basic understanding of these ideas is required to make effective uncertainty visualisations. 
+Additionally, due to the abstract nature of uncertainty, the visualisation of it tends to be quite error prone.
+The uncertainty visualisation literature is littered with cases where authors have accidentally changed the visual function and lost the desirable properties that come with @thm-cmt [@Mason2024].
+Therefore, a good uncertainty visualisation system will communicate the underlying statistical theory, without introducing unnecessary complexity and overwhelming the user.
 
-Readers familiar with programming paradigms might look at @def-vfunc and @thm-cmt and immediately think of object-oriented programming (OOP). 
-These readers would be right, `ggplot2` can be considered to be an object-oriented system with a functional-feeling interface. 
-Actually, the bulk of functionality underlying R structures can be considered to be object-oriented. 
+Readers familiar with programming paradigms might see our software wish list, and immediately think of object-oriented programming (OOP).
+There are two core features of an OOP system that are vital to our uncertainty visualisation system: encapsulation and polymorphism.
+Encapsulation bundles the data and methods together, allowing us to hide complexity from the users.
+Since users are only allowed to interact with the data through the methods, we can stop them from interacting with the underlying distributional data and accidentally changing the distribution statistic and therefore the visual function.
+Polymorphism enables a method to respond differently to different input objects, allowing us to communicate the connection between deterministic and random matrix visualisations. 
+Since users can apply the same function (with identical syntax) to different objects, we can communicate to that the function, $V$, is the same regardless of whether the input is random, $\textbf{X}$, or deterministic, $X$.
+Therefore, using an OOP system, we can have our uncertainty visualisation software, `ggdibbler`, use identical syntax to `ggplot2`, greatly simplifying the process of making uncertainty visualisations.
 
-In OOP systems, data is stored as objects and methods that operate on these objects. 
-The user interacts with these objects only through the methods, not by directly inspecting the elements. 
-Objects can inherit, so special objects have features that will work in a variety of settings, and also some additional special features. 
-Different objects can respond to the same method call in different ways (polymorphisms). 
+When we look at using an OOP system in today's R, we have a wealth of choices including: S3, S4, R6, S7, and several other specific use-case packages.
+One of specific use-case systems is `ggproto`, which underlies `ggplot2` and enables the entensive extension ecosystem.
+While the `ggproto` system is quite flexible, it does not give us access to the full grammar.
+The scale,  $M$, is the only component that utilises an OOP approach.
+This is an issue for `ggdibbler` as the implementation requires changes to multiple components of the grammar.
+To work around this limitation, `ggdibbler` adds a `*_sample` suffix in the function name, but otherwise maintains identical syntax to `ggplot2`.
 
-Today's R contains several choices in data management: S3, S4, R6, and the latest, S7. 
-S3 forms the original framework, and an example of the polymorphism is the `print()` function, where what is printed will change depending on the object provided. For example, a `data.frame` will be printed differently from an `lm` (linear model object). 
-It lacks the full characteristics of OOP, though, because there are no formal class definitions, and it is easy to misuse. 
-S4 is stricter and underlies all of the Bioconductor [@bioconductor], but more cumbersome for the user. 
-S7 is designed to have the ease-of-use of S3 but the strict checks of S4. 
-Of course, this is not an exhaustive list, and there are several other choices floating around for specific use-cases, including ggproto and R6.
-
-The main reason to use OOP is polymorphism, which allows us to apply the same function to different classes of input [@Wickham2019]. 
-For example, this paradigm would allow us to create a `draw` function that accepts both `polygons` and `lines`, drawing either one without any special input from the user.
-The `sf` package's `geom_sf` function allows users to indiscriminately pass points, lines, and polygons to the function, which responds exactly as the user expects, plotting geoms appropriate to the spatial class passed in.
-OOP is the logical approach for uncertainty visualisation, as we want to convey that $V$ is the same function regardless of the input type.
-From the perspective of the user, the function should be the same whether we input $\textbf{X}$ or $X$.
-
-Not only is OOP theoretically consistent with our goals, but it is also the most practical approach.
-Using OOP allows us to hide unnecessary complexity, which is particularly helpful for uncertainty visualisation, as the abstract nature of uncertainty causes it to be quite error-prone.
-Visualising uncertainty without the guardrails put up by `ggdibbler` can lead to cases where uncertainty is visualised as a separate variable, and the graphic does not have the statistical properties guaranteed by the package.
-This approach will also make it easier to perform EDA, as the most flexible programming systems make no assumptions about our data; instead, they react to the object input by the user to determine the initial mapping [@Leland2005]. 
-This principle is already carried through in `ggplot2`, where plots automatically adapt to 
-categorical, continuous, discrete, or date-time inputs by having an OOP scale, $M$.
-While it would be nice to implement `ggdibbler` as a scale, an uncertainty visualisation system requires more intensive changes to $V$.
-
-The implicit relationship between `ggdibbler` and `ggplot2` is communicated through the syntax of the code. 
-Ideally, if all of `ggplot2` were built on an OOP system, we could just create an "uncertainty" version of all the `ggplot2` functions, allowing users to pass distributions without even noticing the change in the underlying package. 
-As `ggdibbler` requires changes to multiple compononents of the grammar, this is not possible, so instead, `ggdibbler` adds a `*_sample` suffix in the function name.
-An example of the difference between the `ggplot2` and `ggdibbler` code is shown in @fig-piecharts, based on the pie chart example by @ggplot2.
-The `ggdibbler` doesn't use the full `diamonds` data set (due to the sample size, plots of summary statistics have no visible uncertainty), so instead the plots use the deterministic data set, `smaller_diamonds`, and its uncertain counterpart `smaller_uncertain_diamonds`.
-We can see that the deterministic and random plots are made with near identical syntax.
-The `ggdibbler` documentation replicates the `ggplot2` documentation in full with side by side examples that illustrate how to make a random version of any `ggplot2` graphic.
+A comparison between `ggplot2` and `ggdibbler` code is shown in @fig-piecharts, which is based on the pie chart example from the original `ggplot2` paper [@ggplot2].
+The original plot uses the `diamonds` data set, however, this data set does not translate well to uncertainty visualisation - the sample size is so large that summary statistics have no visible uncertainty - so the plots use the `smaller_diamonds` and `smaller_uncertain_diamonds` data instead.
+We can see that the deterministic and random plots use near identical syntax.
 
 ::: {#fig-piecharts layout="[ 49, 2, 49 ]"}
 
@@ -1063,7 +1046,7 @@ The `ggdibbler` documentation replicates the `ggplot2` documentation in full wit
 ggplot(smaller_diamonds, 
        aes(x = "", fill=clarity)) + 
   geom_bar(width =  1) + 
-  coord_polar (theta="y") 
+  coord_polar(theta="y") 
 ```
 
 ```{r}
@@ -1074,7 +1057,7 @@ ggplot(smaller_diamonds,
 ggplot(smaller_diamonds, aes(x = "", fill=clarity)) + 
   geom_bar(width =  1) + 
   scale_fill_discrete_sequential(palette = "YlGnBu") +
-  coord_polar (theta="y") 
+  coord_polar(theta="y") 
 
 ```
 
@@ -1095,7 +1078,7 @@ ggplot(smaller_diamonds, aes(x = "", fill=clarity)) +
 ggplot(smaller_uncertain_diamonds, 
        aes(x = "", fill=clarity)) + 
   geom_bar_sample(width =  1) + 
-  coord_polar (theta="y") 
+  coord_polar(theta="y") 
 ```
 
 ```{r}
@@ -1104,23 +1087,24 @@ ggplot(smaller_uncertain_diamonds,
 #| out-width: 80%
 #| fig-pos: "t"
 
-ggplot(smaller_uncertain_diamonds,aes(x = "", fill=clarity)) + 
+ggplot(smaller_uncertain_diamonds, aes(x = "", fill=clarity)) + 
   geom_bar_sample(width =  1) + 
   scale_fill_discrete_sequential(palette = "YlGnBu") +
-  coord_polar (theta="y") 
+  coord_polar(theta="y") 
 ```
 
 ::::
-
-The code and associated plot of pie charts that illustrates the similarity between the `ggdibbler` and `ggplot2` code. Plot (a) is replicated from the original `ggplot2` layered grammar of graphics paper. Plot (b) is the `ggdibbler` equivalent which is nearly identical just with a distributional input and a _sample suffix on the geom. The flexibility of `ggplot2`, which allows us to add coordinates and colour scales is maintained, and our stack_dodge bar chart becomes a pie chart with jagged edged.
+Two pie charts - one made using `ggplot2` and the other made using `ggdibbler` - alongside the code that generated them, to show the similarity between the two packages. 
+Plot (a) is a pie chart that appeared in the original `ggplot2` layered grammar of graphics paper. 
+Plot (b) is the plots `ggdibbler` counterpart, which is made using near identical code, and the default `stack_dodge` position adjustment (which gives the pie chart a jagged edge). 
+The only different between the two code blocks are the random matrix input and the `*_sample` suffix on the `geom`. 
 
 :::
 
+The final product of the philosophy implemented in `ggdibbler` is an uncertainty visualisation system that is both endlessly flexible and deceivingly simple.
+A significant amount of this flexibility and simplicity comes from the packages dependencies: `distributional` [@distributional], `ggplot2` [@ggplot2], `dplyr` [@dplyr], `rlang` [@rlang], `lifecycle` [@lifecycle], `scales` [@scales], `tidyr` [@tidyr], `tibble` [@tibble], `cli` [@cli], and `sf` [@sfpack].
+We also made sure to communicate these features of the package, by having the `ggdibbler` documentation replicate the `ggplot2` documentation in full, to show the users that *every* `ggplot2` visualisation has an uncertain counterpart that can be made in `ggdibbler`.
 
-This strong theoretical foundation not only gives us an intuitive function design, but it also allows us to have a lot of versatility built on a shockingly simple code base.
-Despite the package covering the full range of geoms in `ggplot2`, the bulk of `ggdibbler` is a single function that does the sample and group adjustment, and a second function that nests the positions (if needed).
-Every `geom_*` has a `geom_*_sample` counterpart that calls these core functions, and then passes the data through the standard `geom_*` pipeline, with little to no bespoke adjustments for individual geoms.
-A significant amount of the simplicity of the design comes from the packages dependencies: `distributional` [@distributional], `ggplot2` [@ggplot2], `dplyr` [@dplyr], `rlang` [@rlang], `lifecycle` [@lifecycle], `scales` [@scales], `tidyr` [@tidyr], `tibble` [@tibble], `cli` [@cli], and `sf` [@sfpack].
 
 ### Representing uncertainty using `distributional`
 The theoretical framework we have presented assumes you already have a random matrix input, and thus far, we have somewhat ignored how you would go about making one. 
