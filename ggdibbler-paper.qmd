@@ -1107,12 +1107,12 @@ We also made sure to communicate these features of the package, by having the `g
 
 
 ### Representing uncertainty using `distributional`
-The theoretical framework we have presented assumes you already have a random matrix input, and thus far, we have somewhat ignored how you would go about making one. 
-This is because quantifying uncertainty and representing it as a data object is fundamentally part of the data manipulation stage of our analysis, so it should be kept as separate as possible from the visualisation stage [@ggplot2].
-This gives users full transparency in *what* precisely they are visualising.
-In `ggdibbler`, this separation is created by leveraging the `distributional` package [@distributional], which allows users to store distributions inside data frames as individual cells. 
-For example, @lst-distcode how we summarise the observations in the `toy_temp` data set to the sampling distributions in the `toy_temp_dist` data set (both available in `ggdibbler`) using a very basic calculation.
-Usually we would simply calculate the mean and ignore the standard error, but this does not give us the full picture of our estimates, so using distributional to capture the uncertainty is a more accurate representation of our data.
+The theoretical framework we have presented assumes you already have a random matrix input, and thus far, we have ignored how you would go about making one. 
+This is because quantifying uncertainty and representing it as a data object are part of the data manipulation stage of our analysis, so they should be kept as separate as possible from the visualisation stage [@ggplot2].
+This separation provides users with complete transparency into precisely what they are visualising.
+In `ggdibbler`, we create this separation by leveraging the `distributional` package [@distributional], which allows users to store distributions inside data frames as though they are standard data points. 
+For example, @lst-distcode shows how we calculated the `toy_temp_dist` data set using the `toy_temp` data set (both of which are available in `ggdibbler`) and a very simple sampling distribution calculation.
+Usually we would simply calculate the mean and ignore the standard error, but this does not give us the full picture of our estimates. so instead, we use distributional to capture the uncertainty giving us a more accurate representation of our data.
 
 :::: {#lst-distcode layout="[60, 5, 35 ]"}
 
@@ -1144,22 +1144,19 @@ toy_temp_dist |>
 
 ::::
 
-This separation allows `ggdibbler` to work from the assumption that users have already quantified the uncertainty as distributions before attempting to visualise it, building a system that allows for `distributional` inputs. 
-The `ggdibbler` package is designed to accept any `distributional` input.
-There are two ways you can define a distribution in `distribtional`:  
+There are two ways a user can define a distribution in `distribtional`:  
 
   1. A theoretical distribution defined by the distribution and its parameters, or
   2. An empirical distribution defined by a set of samples
 
-Most types of uncertainty can be represented as one of the two cases, so the software is surprisingly flexible.
-The purpose of the distribution is to accommodate classical statistics, or even Bayesian thinking, where the distribution is known or specified. 
-The reason for being able to specify the distribution through samples is to accommodate the common situation today that the distribution may not be known, but we can describe it with samples. 
-Such a situation might arise when we have bootstrap samples describing the variability. 
+It is almost impossible to find a distribution that cannot be represented (or at the very least, approximated) by one of these two representations.
+Theoretical distributions, estimates from both Bayesian and Frequentist methods, and even bootstrapped samples are all covered by this framework.
+The `distributional` package is designed to allow essentially any distribution, and, since the `ggdibbler` package is designed to accept any `distributional` input, the sofware has very few practical limitations. 
 
-The `ggdibbler` software implements a full uncertain replication of `ggplot2`, including the examples.
-This requires `ggdibbler` to have uncertain versions of all the data sets used in the `ggplot2` examples, made in distributional, including (but not limited to) `uncertain_mpg`, `uncertain_faithful`, and `uncertain_economics`.
+Along with replicating the `ggplot2` functions, `ggdibbler` also replicates the data sets using `distrbutional`.
+The `ggdibbler` software has an uncertain version of all the data sets used in `ggplot2`, including (but not limited to) `uncertain_mpg`, `uncertain_faithful`, and `uncertain_economics`.
 These examples make use of both the theoretical and empirical distribution types.
-This allows users to immediately start using `ggdibbler` with familiar data and plots, making the system less daunting to integrate into an existing data analysis pipeline.
+By using familiar data and plots, the goal is to make uncertainty visualsiation accessible, so users can immediately integrate `ggdibbler` into existing analysis workflows.
 
 
 ### Additional computational complexity 
