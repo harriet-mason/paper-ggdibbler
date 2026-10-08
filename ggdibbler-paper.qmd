@@ -1338,8 +1338,8 @@ if (nrow(check_spelling) > 0) {
 ```
 
 ```{r, difffile}
-library(latexdiffr)
-git_latexdiff("ggdibbler-paper.qmd", "d103bba") 
+# library(latexdiffr)
+# git_latexdiff("ggdibbler-paper.qmd", "d103bba") 
 ```
 
 ## Appendix {.appendix}
