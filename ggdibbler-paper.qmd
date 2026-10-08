@@ -1160,7 +1160,7 @@ By using familiar data and plots, the goal is to make uncertainty visualsiation 
 
 
 ### Additional computational complexity 
-Replacing a single plot with a large sample of plots can significantly increase the computational complexity of the visualisation.
+Replacing a single geometric object with a large sample of geometric objects can significantly increase the computational complexity of the visualisation.
 The more random variables we feed into the plot, the bigger the sample size needs to be, but the bigger the sample size gets, the more computationally expensive the plots become to make and render.
 These are simply manifestations of the classic statistics trade-off between computational cost and accuracy, and the curse of dimensionality. 
 
@@ -1173,8 +1173,10 @@ If your sample size is big enough, the variability between each visualisation sh
 We could take this a little further and suggest that your sample size should be large enough that different renderings are visually indistinguishable from one another.
 In other words, they have visually converged by @def-converge.
 To be more specific, let $V(\textbf{X})_i$ be the $i^{th}$ rendering of a `ggdibbler` plot, then we would say that the plot has converged (and our sample size is large enough) when $d(V(\textbf{X})_i, V(\textbf{X})_j)=0 \forall i,j$.
-This process of visual convergence is shown in @fig-correct-times. We can see that the full shape of the distribution becomes more visible as the `times` argument increases (the input is a scatter plot of uniform distributions).
-We have tried to set up the position adjustments such that this visual convergece makes the plot looks like a visualisations of "distributional" data points, rather than just more data values.
+This process of visual convergence is shown in @fig-correct-times. 
+We can see that the full shape of the distribution becomes clearer as the `times` argument increases.
+In this case, we can see that the inputs are all uniform distributions of various shapes and sizes. 
+Ideally, we would set our `times` argument such that the visualisations made using `ggdibler` look like a visualisations of "distributional" data points, rather than just more data values.
 
 ```{r}
 #| label: fig-correct-times
@@ -1225,18 +1227,21 @@ After all, despite only using samples to depict uncertainty, the `ggdibbler` doc
 Blur, fuzziness, colour lightness, and shape/size frequently appear despite never being controlled through the aesthetics. 
 Therefore, it might be more computationally effective to just control these elements directly.
 
-While this idea is not unreasonable and might be possible to implement in the future, we do not take this approach in `ggdibbler`, as directly mapping uncertainty seems to be fraught with danger.
+While this idea is not unreasonable, and it might be possible to implement in the future, we do not take this approach in `ggdibbler`, as directly mapping uncertainty seems to be fraught with danger.
 The source of the uncertainty and its visual expression are tightly linked in a `ggdibbler` plot.
 Take, for example, the appearance of blurring and fuzziness shows in @fig-fuzzy-blur, which depicts `ggdibbler` fuzziness in a bubble chart, `ggdibbler` blur in a dotplot, and `ggdist` blur in a dotplot.
-The plots are all examples taken from the package documentation and can be found in the for `geom_count_sample` help file, the `geom_dotplot_sample` help file, and the `ggdist` *Dots + interval stats and geoms* vignette respectively.
+The plots are all examples taken from the package documentation and can be found in the `geom_count_sample` help file, the `geom_dotplot_sample` help file, and the `ggdist` *Dots + interval stats and geoms* vignette respectively.
 Both blur and fuzziness use a transparent position adjustment, but blur is created through uncertainty in position, while fuzziness is created through uncertainty in size. 
 This allows us to convey multiple types of uncertainty at once, as blur makes it more difficult to read the position but does not affect our ability to read the size, and vice versa for fuzziness. 
-The inability to convey multiple types of uncertainty is the most common difficulty faced by uncertainty visualisation approaches [@geointerviews; @Hadjimichael2024; @MacEachren2005]. 
+As the effect of uncertainty is limited to the uncertain channel, our visualisations can convey multiple types of uncertainty at once, resolving one of the most common difficulties faced by uncertainty visualisation systems [@geointerviews; @Hadjimichael2024; @MacEachren2005]. 
+
 The blur and fuzziness in the `ggdibbler` plots is more of an "emergent" aesthetic, which appears through the combination of transparency and randomness; this is in direct contrast to the `ggdist` blur, which is controlled top-down.
 This type of plot is rather unusual for the `ggdist` package, as the uncertainty is controlled by a standard error, rather than a distributional input, and that error is mapped to a "blur" aesthetic.
 Looking closely at the plot, we can see a blurred cliff effect, where the blurring of some dots extends over the dots beneath them.
 Since the dots in a dotplot must be stacked on top of each other, this type of blurring would not be possible.
 This makes it unclear as to how the blur should be interpreted, and it indicates some kind of breakdown in the relationship between the data and its visual representation. 
+
+
 
 ```{r}
 #| label: fig-fuzzy-blur
