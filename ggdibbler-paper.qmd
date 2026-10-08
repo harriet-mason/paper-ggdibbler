@@ -717,7 +717,7 @@ This suggests the possibility of an underlying orthogonal relationship between u
 #| fig-width: 10
 #| out-width: 100% 
 #| fig-pos: "t"
-#| fig-cap: "Why we need nested position adjustments illustrated using stacked bar charts made using different position adjustments. Plot (a) shows what a deterministic plot looks like for reference, while plots (b), (c), and (d) use the same visual function, but have a random variable input. We can see that stacking is not viable as plot (b) is unreadable and does not maintain continuity, while dodging (c) and transparency (d) work well. It is clear that we should not use the measurement axis for our samples' position adjustment."
+#| fig-cap: "Three different stacked bar charts that illustrate the need for nested position adjustments. Plot (a) shows what a deterministic plot looks like for reference, while plots (b), (c), and (d) use the same visual function, but have a random variable input. We can see that stacking is not viable as plot (b) is unreadable and does not maintain continuity, while dodging (c) and transparency (d) work well. It is clear that we should not use the measurement axis for our samples' position adjustment."
 #| dev: "png"
 
 p1 <- ggplot(mpg, aes(class)) + 
@@ -796,7 +796,7 @@ p1 + p2 + p3 + p4 + plot_layout(ncol=4)
 ```
 
 
-Using this framework, we find that a lot of plots with distinct names can actually be described by a single plot with different position adjustments. 
+Using this framework, we find that a several plots with distinct names are actually just variations of the position adjustment used. 
 For example, if we have a map with the fill of each area represented by a random variable, then we could capture this uncertainty using a HOP [@Hullman2015], a pixel map [@Vizumap], or a value-suppressing uncertainty palette (VSUP) [@Correll2018].
 The visual effects of these plots can be replicated in `ggdibbler` using a `geom_sf_sample` with an animation, subdivide (a simultaneous dodge and stack), or transparency position adjustment, respectively.
 If we consider a facet to be a "between" plot position adjustment, in contrast to the "within" plot position adjustments we get with dodging and transparency, we can extend this idea further.
@@ -805,7 +805,7 @@ Under this framework, the uncertainty visualisations that map a null distributio
 The most appropriate position adjustment to use can depend on which aesthetic the random variable is mapped to, and impacts our ability to read the plot. 
 @fig-rightposition illustrates the change in plot appearance when a random variable is mapped to text using a transparency (a) and jitter (b), or mapped to colour using a dodge (c) and transparency (d). 
 Plots (a) and (b) illustrate that transparency maintains the connection between uncertainty and clarity of the text, while random position adjustments, such as jitter, make the overlapping text harder to read regardless of the level of uncertainty.
-Additionally, as the text in this visualisation is acting as a shape aesthetic, these issues would extend to point shapes and line types.
+Additionally, as the text in this visualisation is functioning as a shape, these issues would extend to shapes in scatter plots and line types.
 Plots (c) and (d) show that colour works well with dodged positions, as it allows us to see the full sample and do the final calculation visually, but this property is not maintained when we use transparency.
 Managing colour with transparency will still produce a technically correct plot, but it can lead to colours that cannot be matched to the legend, as high variance colours mix and create new colours that do not belong to the palette.
 Differences in the most appropriate position adjustment can cause conflict when there are multiple sources of uncertainty in a plot. 
@@ -908,20 +908,18 @@ $$
 
 
 
-
-
 ## Implementation in `ggdibbler`
 The visual function given by @def-vgeneral should allow you to make an uncertainty visualisation version of any graphic that can be described with the grammar of graphics.
-We have implemented this theory in the R package, `ggdibbler`, which is a `ggplot2` extension that allows users to create an uncertain version of any `ggplot2` graphic.
-@fig-illustration illustrates this flexibility by showing a collection of plots that were all made using this generalised visual function. 
-We can see that there is flexibility in both plot type, as we display line plots, maps, pie charts, histograms, bubble charts, and network diagrams, and in aesthetics, as position, colour, size, slope, and other aesthetics all have a random variable mapped to them.
+We have implemented the visual function in `ggdibbler`, a `ggplot2` extension that allows random matrix inputs into to `ggplot2` functions.
+The power of `ggdibbler` is illustrated in @fig-illustration, which presents a collection of plots that were made with the package.
+We can see that there is flexibility in both the plot type as we display line plots, maps, pie charts, histograms, bubble charts, and network diagram, as well as in the aesthetics, as position, colour, size, and slope all have a random variable mapped to them.
 A single plot can even have multiple sources of uncertainty simultaneously mapped to different aesthetics.
 By establishing a set of rules that will almost always work, we save ourselves from having to design bespoke software for every single individual case. 
 
 ```{r}
 #| label: fig-illustration
 #| fig-align: center
-#| fig-cap: "This formalisation of uncertainty visualisation offers extensive flexibility, illustrated by six plots: line, pie chart, histogram, map, bubble chart, and network diagram. These plots are made with almost identical syntax with `ggdibbler` as that of the deterministic `ggplot2` equivalent. These aesthetics - position, colour, size, slope - are all mapped using random variables."
+#| fig-cap: "This formalisation of uncertainty visualisation offers extensive flexibility, illustrated by six plots: line, pie chart, histogram, map, bubble chart, and network diagram. The aesthetics - position, colour, size, slope - are all mapped using random variables."
 #| fig-height: 8
 #| fig-width: 15
 #| out-width: 90%
