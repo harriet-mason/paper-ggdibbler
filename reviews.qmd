@@ -95,24 +95,7 @@ Some of the figures (e.g. Fig 4) are pretty hard to see when printed in black & 
 
 ## Editor
 
-- Figure 6b:  Including standard error ribbons for each sample seems to contradict the goal of NOT visualising a second statistic (in this case standard error). [In general, yes, however the standard error in Figure 6b does not come from the distribution inputs. Those bounds are calculated by `geom_smooth` and do not have to do with the distributional input. Technically, if you had measurement error on your observations, and you wanted to do a standard `geom_smooth`, the `ggdibbler` version of the plot should carry the measurement error forward to the confidence intervals. We have included a sentence to clarify this in the text.]{bg="#CCCCFF"}
+Figure 6b:  Including standard error ribbons for each sample seems to contradict the goal of NOT visualising a second statistic (in this case standard error). [In general, yes, however the standard error in Figure 6b does not come from the distribution inputs. Those bounds are calculated by `geom_smooth` and do not have to do with the distributional input. Technically, if you had measurement error on your observations, and you wanted to do a standard `geom_smooth`, the `ggdibbler` version of the plot should carry the measurement error forward to the confidence intervals. We have included a sentence to clarify this in the text.]{bg="#CCCCFF"}
 
-- A general question:  would it be possible (and useful) to visually encode the fact that multiple samples are being visualised? Otherwise, how is the viewer to know that there are multiple samples instead of just more data values (particularly in a scatter plot)? [We agree this is a confusing aspect of the visualisations. The only solution we have found is increasing the sample size until each individual distribution looks likes it's own "unit", similar to the process illustrated by Figure 10. We have included an extra sentence in the discussion of Figure 10 to highlight that this is one of the goals in choosing the number of resamples.]{bg="#CCCCFF"}
-
-
-# Thesis Reviews
-**Only included temporarily so they are all together. Remove and move to thesis response after edits have been made**
-
-## Alan
-p. 30: In the explanation for “G”, I believe that “where is the geometry function that maps each” should be “where E is the geometry function that maps each”  [Fixed]{bg="#9FE2BF"}
-
-## Mine
-Figure 3.3: There are typos in the sketch — “Bernoulli” should have two Ls. [Fixed]{bg="#9FE2BF"}
-
-Figure 3.5: I’m having a hard time truly grasping what I’m seeing, especially in (c) and (d). And maybe that’s the point of this figure. But still, I would have appreciated a bit more guidance on how to read them. [The caption of Figure 3.5 and the discussion in the body of the text have been updated and are now more explicit in what the figure shows and how it should be read.]{bg="#9FE2BF"}
-
-Figure 3.8: I don’t agree with “transparency works well for text” — or maybe “well” should be better defined here. The transparency plot makes me feel a bit dizzy, so I wouldn’t consider it a great visualisation. That being said, I agree that it’s better than dodging. Just articulating a “works better because …” could go a long way here.  [We have edited the text and figure caption to clarify it is preferred because it maintains the link between uncertainty and reading difficulty.]{bg="#9FE2BF"}
-
-Figure 3.9: Since the caption says it uses code similar to ggplot2, it would be worthwhile to share the code. [Sharing the code for all six plots in the paper would take up far too much space, however, we did add in an example that compares the `ggdibbler` and `ggplot2` code for a pie chart.]{bg="#9FE2BF"}
-
+A general question:  would it be possible (and useful) to visually encode the fact that multiple samples are being visualised? Otherwise, how is the viewer to know that there are multiple samples instead of just more data values (particularly in a scatter plot)? [We agree this is a confusing aspect of the visualisations. The only solution we have found is increasing the sample size until each individual distribution looks likes it's own "unit", similar to the process illustrated by Figure 10. We have included an extra sentence in the discussion of Figure 10 to highlight that this is one of the goals in choosing the number of resamples.]{bg="#CCCCFF"}
 
