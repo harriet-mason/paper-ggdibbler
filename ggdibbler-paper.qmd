@@ -93,7 +93,7 @@ theme_set( theme_gdocs() +
 > "Elegant design requires us to think about a theory of graphics, not charts." @Leland2005
 
 Uncertainty visualisation has suffered from a serious lack of formalisation in recent years, which has resulted in an overwhelming tsunami of named plots.
-No visualisation problem is too niche as we see visualisations of 2D-intervals called a cross plot, rectangle plot, segment plot, and dandelion plot [@Zhang2022]. 
+No visualisation problem is too niche as we see various visualisations of 2D-intervals called a cross plot, rectangle plot, segment plot, and dandelion plot [@Zhang2022]. 
 No plot change is too small with simulated outcomes on lines called spaghetti plots [@Allen2019], on maps called pixel maps [@Vizumap], and bar charts called fuzzygrams [@Kay2023]; and when these outcomes are animated, we call them hypothetical outcome plots (HOPs) [@Hullman2015].
 No dead horse is too beaten with probability functions having more names than ways to differentiate them with terms like histogram, density plot, violin plot, ridgeline plot, rain plot, dot plot, and gradient plot, only scratching the surface [@Kay2023].
 The practice of naming plots turns the field into a race, where authors are incentivised to brand their name on as many graphics as possible, rather than work towards a cohesive theory of visualisation.
@@ -104,42 +104,43 @@ This assumption would be wrong.
 Even just within the R ecosystem of `ggplot2` extensions, there is an overwhelming number of choices, leaving users unclear when each package should be used and for what purposes.
 A density plot can be made using `ggplot2` [@ggplot2], `ggbeeswarm` [@ggbeeswarm], `ggridges` [@ggridges], `ggrain` [@ggrain], `ggdist` [@Kay2023], `ggpointdensity` [@ggpointdensity], and `ggdensity` [@ggdensity], all packages with similar descriptions and overlapping designs.
 This is not to say these packages are pointless: they have thousands of downloads per week and are often motivated by a genuine gap in the software ecosystem. 
-Rather, we want to illustrate the havoc that named plots contribute to our software ecosystem. 
+Rather, we want to illustrate the havoc that named plots wreack. 
 
-With this wealth of choices in plots and software, it would be reasonable to assume that the field is meeting the needs of its users, albeit in a messy, roundabout way, but this assumption would be incorrect. 
+With this wealth of choices in plots and software, it would be reasonable to assume that the field is meeting the needs of its users, albeit in a messy, roundabout way.
+This assumption would be incorrect. 
 Despite this wealth of choice, each package is brittle and constrained by its own set of assumptions.
 There is a cry for flexibility among the users of uncertainty visualisation software, dating back more than 30 years [@MacEachren1992].
 A useful uncertainty visualisation system should allow for exploration with uncertain data from multiple different sources, dimensions, and data types [@Hadjimichael2024; @geointerviews; @MacEachren2005], a flexibility that all current implementations fail to provide. 
-
 This implies the real gap in uncertainty visualisation is not new plots or bespoke software, but structure, and the flexibility that comes with it. 
+
 Structure is not so alien to the visualisation community that this is an unreasonable request.
 Standard statistical graphics have been formalised within **the grammar of graphics** [@Leland2005; @ggplot2] for several decades.
 This structure has largely been ignored by the uncertainty visualisation community, with the exception of @Kay2023.
-By assuming that the input for an uncertainty visualisation is is a data set where every cell is a random variable, Kay formalised the visualisation of univariate probability functions in the `ggdist` R package.
-Unfortunately, this formalisation is not whole, as it misses plots like the HOP and spaghetti plot, and Kay expressed hope that this single unified framework exists.
+Kay formalised the visualisation of univariate probability functions in the `ggdist` R package, with the acknowledgement that this formalisation is not whole, as it doesn't include designs such as the HOP and spaghetti plot.
 The missing half of this framework, and its implementation in the `ggdibbler` package, is what will be discussed in the rest of this paper. 
 
 ## A motivating example {#sec-example}
-If we have a random data set, where every cell is a random variable, how should we visualise it? 
-More specifically, how should a density plot look?
-To start, lets consider the case where we have no uncertainty at all.
-Say we have a vector that contains the height of 15 different people, $X$, where each element of the vector $x_i \in \mathbb{R}$ represents one measured height.
-If we feed this vector into a density plot function, such as `geom_density()` from `ggplot2`, we get an estimated density curve of our data that is displayed using a line geometry, as shown in the in @fig-dist-example (a).
+Uncertainty visualisation fundamentally boils down to a problem where some (or all) of the cells in our data set are random variables rather than deterministic observation.
+However, once we have these distribution inputs, what exactly should should our visualisation system *do* with these distributions?
 
+@fig-dist-example investigates this question, specifically for the scenario where we are trying to make a density plot. 
+Lets start with the case where we have no uncertainty at all.
+Say we have a vector that contains the height of 15 different people, $\textbf{x}$, where each element of the vector $x_i \in \textbf{x}$ represents one measured height.
+If we feed this vector into a density plot function, such as `geom_density()` from `ggplot2`, we get an estimated density curve of our data that is displayed using a line geometry, as shown in the in @fig-dist-example (a).
 This is a straightforward example, but what happens when our input is a distribution? 
 This is quite a common scenario in statistics.
 We frequently have observations with measurement error, output from inferential procedures, or anonymised data that has been imbued with noise.
-These observations be more accurately represented by distribuional, rather than deterministic, units. 
-In the case of our height example, lets say our height measurements for $X$ were calculated using a tool with a known measurement error that changes depending on the environmental conditions.
+These observations are more accurately represented by distribuional, rather than deterministic, units. 
+In the case of our example, lets say the height measurements, $\textbf{x}$, were calculated using a tool with a known measurement error that changes depending on the environmental conditions.
 This error was ignored in @fig-dist-example (a).
-Now we have a vector, $\textbf{X}$, of 15 distributions, where each $\textbf{x}_i \sim N(x_i, \sigma_i)$, where $x_i \in X$ is the recorded value used in our deterministic visualisation, and $\sigma_i$ the measurement error. 
+Now we have a random vector, $\tilde{\textbf{x}}$, of 15 distributions, $\tilde{x_i} \sim N(x_i, \sigma_i) \forall i=1,...,15$, where $x_i \in \textbf{x}$ is the recorded value used in our deterministic visualisation, and $\sigma_i$ is the measurement error. 
 There are two routes we can take when it comes to visualising this estimate. 
 The first route involves looking at the distribution of each individual measurement, as we would make using `ggdist`, and is shown in plot @fig-dist-example (b). 
 The second route involves visualising the full data density while carrying forward the variability that comes with having distributional inputs, as we would make using `ggdibbler`, and is shown in plot @fig-dist-example (c). 
 
 ```{r}
 #| label: fig-dist-example
-#| fig-cap: "Alternative interpretations of how to render a density plot when the input is a set of distributions describing uncertainty of measurements, according to three plotting packages: (a) `ggplot2` shows the density of the full data set using the mean values, (b) `ggdist` shows the distribution of each observation, (c) `ggdibbler` shows shows the density of the full data set but but uses resampling to carry through the uncertainty in each observation. These differences illustrate how uncertainty is interpreted in different ways. Which is correct?"
+#| fig-cap: "Alternative interpretations of how to render a density plot when the input is a set of distributions, according to three plotting packages: (a) `ggplot2` shows the density of the full data set using the mean values, (b) `ggdist` shows the distribution of each observation, (c) `ggdibbler` shows shows the density of the full data set but but uses resampling to carry through the uncertainty in each observation. These differences illustrate how uncertainty is interpreted in different ways. Which is correct?"
 #| fig-height: 5
 #| fig-width: 12
 #| out-width: 100%
@@ -183,7 +184,7 @@ Often, the "correct" visualisation depends on the goals of our analysis and what
 However, visualisations are often made in the context where we don't know what we want to infer, that is, they are often used for EDA.
 An uncertainty visualisation system that is suitable for EDA should allow us to visualise uncertain data just as freely as we currently visualise deterministic data. 
 This means that every *existing* plot made using deterministic data should have an uncertain counterpart. 
-Therefore we can boil our uncertainty visualisation problem, illustrated by @fig-dist-example, down into the question: "Which plot is the correct behaviour of `geom_density` with the distributional input, $\textbf{X}$?".
+Therefore we can boil our uncertainty visualisation problem, illustrated by @fig-dist-example, down into the question: "Which plot is the correct behaviour of `geom_density` with the distributional input, $\tilde{\textbf{x}}$?".
 The answer to this question is definitively, the `ggdibbler` plot. 
 The reasoning is rooted in strong statistical foundations; we just need to expand the concepts to visual statistics.
 
@@ -199,25 +200,24 @@ The notation used for visual statistics builds on that developed in @Majumder201
 
 ::: {#def-deterministic}
 ## Deterministic matrix
-Let $A$ be an $m \times n$ matrix on the sample space $\Omega$. A is a deterministic matrix if $a_{i,j} \forall i,j$ are single-value (non-random) entries.
+Let $\textbf{A}$ be an $m \times n$ matrix on the sample space $\Omega$. $\textbf{A}$ is a deterministic matrix if $a_{i,j} \forall i,j$ are single-value (non-random) entries.
 :::
 
 
 ::: {#def-vfunc}
-
 ## The deterministic visual function
-Let $X_{n,m}$ be a deterministic matrix with $n$ rows and $m$ columns on the sample space $\Omega$. Let $V$ be a function that maps $X$ from our sample space $\Omega$ to the space of all visual statistics, $\Psi$. We refer to $V$ as a visual function, and its output $V(.)$ as a visual statistic. The visual function, $V$, can be decomposed into the following composite function: 
+Let $\textbf{X}_{n,m}$ be a deterministic matrix with $n$ rows and $m$ columns on the sample space $\Omega$. Let $V$ be a function that maps $\textbf{X}$ from our sample space $\Omega$ to the space of all visual statistics, $\Psi$. We refer to $V$ as a visual function, and its output $V(.)$ as a visual statistic. The visual function, $V$, can be decomposed into the following composite function: 
 
 $$
 V = A \circ O \circ G \circ S \circ M
 $$ 
 where:
   
-- $M: \Omega \xrightarrow{} R$ is the scale function, $M = [M_1, M_2, ..., M_{m}]'$, that maps each column of the $X_{n,m}$ matrix to the real number line, $R$.
-- $S: R \xrightarrow{} R$ is the statistic function that calculates a statistical summary of the data. This function has few limitations, and it can change the number of rows and columns of the matrix, resulting in a $X_{n*,m*}$ matrix.
-- $G: R^2 \xrightarrow{} B^2$ is the geometry function that operates on the position columns of $X_{n*,m*}$. The function converts real numbers to representations of magnitudes in space on the bounded plane, $B^2$ (for a 2D graph), where $B^2 \subset R^2$. We can further decompose $G$ into $G = E\circ P$, where $E: R^2 \xrightarrow{} B^2$ handles the mapping to the bounded plan, and $P: B^2 \xrightarrow{} B^2$ is the position modifier that ensures observations do not overlap.
+- $M: \Omega \xrightarrow{} R$ is the scale function, $M = [M_1, M_2, ..., M_{m}]'$, that maps each column of the $\textbf{X}_{n,m}$ matrix to the real number line, $R$.
+- $S: R \xrightarrow{} R$ is the statistic function that calculates a statistical summary of the data. This function has few limitations, and it can change the number of rows and columns of the matrix, resulting in a $\textbf{X}_{n*,m*}$ matrix.
+- $G: R^2 \xrightarrow{} B^2$ is the geometry function that operates on the position columns of $\textbf{X}_{n*,m*}$. The function converts real numbers to representations of magnitudes in space on the bounded plane, $B^2$ (for a 2D graph), where $B^2 \subset R^2$. We can further decompose $G$ into $G = E\circ P$, where $E: R^2 \xrightarrow{} B^2$ handles the mapping to the bounded plan, and $P: B^2 \xrightarrow{} B^2$ is the position modifier that ensures observations do not overlap.
 - $O: B^2 \xrightarrow{} B^2$ sets the coordinate system for bounded plane.
-- $A: R \xrightarrow{} R$ is an injective function that transforms our full $X_{n*,m*}$ matrix into physically observable stimuli. The function maps our data from $R$ to the space of visual statistics $\Psi$.
+- $A: R \xrightarrow{} R$ is an injective function that transforms our full $\textbf{X}_{n*,m*}$ matrix into physically observable stimuli. The function maps our data from $R$ to the space of visual statistics $\Psi$.
 
 :::
 
@@ -229,7 +229,7 @@ Unlike a standard visualisation, an uncertainty visualisation has a random matri
 
 ::: {#def-random}
 ## Random matrix
-Let $\textbf{A}$ be an $m \times n$ matrix-valued random variable on the probability space $(\Omega, \mathcal{F}, Pr)$. This is a matrix where some or all of its entries are random variables drawn from some probability distribution.
+Let $\tilde{\textbf{A}}$ be an $m \times n$ matrix-valued random variable on the probability space $(\Omega, \mathcal{F}, Pr)$. This is a matrix where some or all of its entries are random variables drawn from some probability distribution.
 :::
 
 
@@ -240,12 +240,12 @@ More specifically, our graphics should uphold the *continuous mapping theorem* [
 ::: {#thm-cmt}
 
 ## Continuous mapping theorem
-Let $\textbf{X}$ and $\textbf{Y}$ be $n \times m$ random matrices, and let $Z$ be an $n \times m$ deterministic matrix. Let $f: Q \xrightarrow{} Q'$ be a continuous function from one metric space, $Q$, to another $Q'$. Then:
-$$\textbf{X} \xrightarrow{} \textbf{Y} \Rightarrow f(\textbf{X}) \xrightarrow{} f(\textbf{Y})$$
+Let $\tilde{\textbf{X}}$ and $\tilde{\textbf{Y}}$ be $n \times m$ random matrices, and let $\textbf{Z}$ be an $n \times m$ deterministic matrix. Let $f: Q \xrightarrow{} Q'$ be a continuous function from one metric space, $Q$, to another $Q'$. Then:
+$$\tilde{\textbf{X}} \xrightarrow{} \tilde{\textbf{Y}} \Rightarrow f(\tilde{\textbf{X}}) \xrightarrow{} f(\tilde{\textbf{Y}})$$
 
 and
 
-$$\textbf{X} \xrightarrow{} Z \Rightarrow f(\textbf{X}) \xrightarrow{} f(Z)$$
+$$\tilde{\textbf{X}} \xrightarrow{} \textbf{Z} \Rightarrow f(\tilde{\textbf{X}}) \xrightarrow{} f(\textbf{Z})$$
 :::
 
 In simple terms, @def-vfunc and @thm-cmt mean that our uncertainty visualisations should have similar convergence properties to their underlying distributions.
@@ -271,8 +271,8 @@ The metric for $\Psi$, is a little more difficult to define.
 When selecting a metric, some of the criteria we might consider include ease of implementation and existing notions of similarity [@Dubey2024].
 Given that visualisations are designed to be viewed by humans, a natural notion of "distance" would be the human ability to visually differentiate two plots, $h$.
 This is similar to the notion of distance that is leveraged by the lineup protocol [@Buja2009], the statistical graphic equivalent of a hypothesis test. 
-In the lineup protocol, viewers are shown $M-1$ null plots, $V(X_{N_i})$, where $X_{N_i}$ for $i=1, ..., M-1$ are independent draws generated from some null distribution, and a visual test statistic, $V(X_T)$, where $X_T$ is our actual data. 
-If the test statistic, $V(X_T)$, is significantly different, visually, from $V(X_{N_i}) \forall i$, then viewers will be able to pick it out of the lineup, and we would reject the null hypothesis that $X_T$ was generated from the same distribution as $X_{N_i}$.
+In the lineup protocol, viewers are shown $M-1$ null plots, $V(\textbf{X}_{N_i})$, where $\textbf{X}_{N_i}$ for $i=1, ..., M-1$ are independent draws generated from some null distribution, and a visual test statistic, $V(\textbf{X}_T)$, where $\textbf{X}_T$ is our actual data. 
+If the test statistic, $V(\textbf{X}_T)$, is significantly different, visually, from $V(\textbf{X}_{N_i}) \forall i$, then viewers will be able to pick it out of the lineup, and we would reject the null hypothesis that $\textbf{X}_T$ was generated from the same distribution as $\textbf{X}_{N_i}$.
 Therefore, using our metric of visual distinguishability, we can consider the lineup protocol a measure of Mahalanobis distance on ($\Psi$, $h$).
 This interpretation of $h$ implies the metric should behave like an inverse of the aesthetic function, $A^{-1}$, utilising the power of the human visual system to estimate the Euclidean distances in the original data.
 This sentiment is also conveyed by the wealth of value extraction studies in psychophysics research. that evaluate aesthetic mappings on how closely their human perception maps to $A^{-1}$ [@Vanderplas2020].
@@ -280,7 +280,7 @@ Therefore, we can consider $h$ to be a continuous (albeit often warped) approxim
 
 Unfortunately, despite human perception being the natural metric for statistical graphics, ($\Psi$, $h$) it is not a metric space.
 Human perception has several odd quirks, one of which is "just noticeable differences" (JND) [@Luce1958], which stops us from differentiating marginally different stimuli.
-These JND, can be used to show our metric $h$ violates the triangle inequality, which we illustrate this with a quick proof in @sec-appa.
+These JND, can be used to show our metric $h$ violates the triangle inequality, which we illustrate this with a quick proof in @sec-appb.
 While preventing our aesthetic function, $A$, from mapping to increments less than the JND would prevent $h$ from violating the triangle inequality, the solution is not feasible in practice as the threshold for JND are not consistent across the entire population.
 This is to say nothing of the issues that might arise from the other numerous oddities in human perception.
 Given these difficulties, we will use the metric space ($\Psi$, $d \circ A^{-1}$), with the understanding that our perceptual function, $h$ is an approximation of this distance.
@@ -294,15 +294,15 @@ Two plots have converged if their renderings are identical.
 ::: {#def-converge}
 
 ## Visual convergence
-Let $\textbf{X}$ and $\textbf{Y}$, be $n \times m$ random matrices, and let $Z$ be an $n \times m$ deterministic matrix. Let $V$ be a visual function $V$: $\Omega\xrightarrow{} \Psi$. Let $g$: $\Psi\xrightarrow{} R$ where $g = d \circ A^{-1}$, and $(\Psi, g)$ is a metric space. We say two random graphics have visually converged, that is, $V(\textbf{X}) \xrightarrow{} V(\textbf{Y})$ when $g(V(\textbf{X}), V(\textbf{Y})) = 0$. We say that a random graphic has converged to a deterministic graphic, that is, $V(\textbf{X}) \xrightarrow{} V(X)$ when $g(V(\textbf{X}), V(X)) = 0$.
+Let $\tilde{\textbf{X}}$ and $\tilde{\textbf{Y}}$, be $n \times m$ random matrices, and let $\textbf{Z}$ be an $n \times m$ deterministic matrix. Let $V$ be a visual function $V$: $\Omega\xrightarrow{} \Psi$. Let $g$: $\Psi\xrightarrow{} R$ where $g = d \circ A^{-1}$, and $(\Psi, g)$ is a metric space. We say two random graphics have visually converged, that is, $V(\tilde{\textbf{X}}) \xrightarrow{} V(\tilde{\textbf{Y}})$ when $g(V(\tilde{\textbf{X}}), V(\tilde{\textbf{Y}})) = 0$. We say that a random graphic has converged to a deterministic graphic, that is, $V(\tilde{\textbf{X}}) \xrightarrow{} V(\textbf{Z})$ when $g(V(\tilde{\textbf{X}}), V(\textbf{Z})) = 0$.
 :::
 
 
 ### Returning to the density plot example
 In @sec-example, asked what a density plot should do with a random matrix input.
-In doing so, we defined a vector of heights, $\textbf{X}$ and $X$ such that $\textbf{x}_i \xrightarrow{p} x_i, \forall i = 1,...,15$ as $var(\textbf{x}_i) \xrightarrow{} 0$. 
-According to our definition of the visual function, as the variance of our distributions approach zero, $\textbf{X}\xrightarrow{p}X$, we should see $V(\textbf{X})\xrightarrow{p}V(X)$. 
-That is, as the measurement error in $\textbf{X}$ approaches zero, our uncertainty visualisation should be visually indistinguishable from the `ggplot2` plot in @fig-dist-example.
+In doing so, we defined a vector of heights, $\textbf{x}$ and $\tilde{\textbf{x}}$ such that $\tilde{\textbf{x}} \xrightarrow{p} \textbf{x}$ as $var(\tilde{x}_i) \xrightarrow{} 0, \forall i = 1,...,15$. 
+According to our definition of the visual function, we therefore also see $V(\tilde{\textbf{x}})\xrightarrow{p}V(\textbf{x})$. 
+That is, as the measurement error in $\tilde{\textbf{x}}$ approaches zero, our uncertainty visualisation should be visually indistinguishable from the `ggplot2` plot in @fig-dist-example.
 The convergent behaviour of the `ggdibbler` and `ggdist` plots from @fig-dist-example, as the variance approaches zero, are shown in @fig-dist-converge.
 The figure show the `ggdibbler` plot converging to a `ggplot2` visualisation of `geom_density`, while the `ggdist` plot converges to a `geom_rug`.
 Therefore, the `ggdibbler` plot is the random matrix version of the `geom_density` function from `ggplot2`.
@@ -401,15 +401,16 @@ When we finish, we should have a generalised version of the visual function that
 ### The adjustment to `scales`
 Scales map our data to a set of real number outcomes; they determine how we perceive the size, shape, and location of our data, and give our data meaning [@Leland2005].
 This sentiment is echoed in the construction of our visual statistics, as the scale $M$ is used to define the distance metric for our data.
-As the scale gives our data meaning, we want to use the same scale scale, $M$, that was defined for our deterministic matrix $X$ on our random matrix $\textbf{X}$.
+As the scale gives our data meaning, we want to use the same scale scale, $M$, that was defined for our deterministic matrix $\textbf{X}$ on our random matrix $\tilde{\textbf{X}}$.
 This requires a *change of variable*, which gives us a "scale aware" uncertainty visualisation system, as described by @Kay2023.
+This is technically not a change to the scale function, but the behaviour
 This formalisation of this scale is summarised in  @def-scale, and illustrated in @fig-scale.
 
 ::: {#def-scale}
 ## Generalised scale
 Let $\Omega$ be a sample space and $M$: $\Omega\xrightarrow{} R$ be a scale function that maps our data from $\Omega$ to $R$. 
-Let $\textbf{X}$ be a random matrix on the probability space $(\Omega, \mathcal{F}, P)$.
-Then the scale function $M$, applied to $\textbf{X}$ will give us $M(\textbf{X})$ with the induced probability measure $P_{M(X)}(A) = P(M^{-1}(A))$. 
+Let $\tilde{\textbf{X}}$ be a random matrix on the probability space $(\Omega, \mathcal{F}, P)$.
+Then the scale function $M$, applied to $\tilde{\textbf{X}}$ will give us $M(\tilde{\textbf{X}})$ with the induced probability measure $P_{M}(A) = P(M^{-1}(A))$. 
 :::
 
 ![An illustration that highlights the difference between scaling distributions and scaling deterministic variables. Scaling deterministic variables only requires us to map individual values, but scaling a distribution requires us to scale the distribution's domain.](drawings/scale.png){#fig-scale width=80%}
@@ -426,11 +427,11 @@ The generalised statistic function is shown in @def-stat.
 ::: {#def-stat}
 
 ## Generalised statistic
-Let $\textbf{X}_{n,m}$ be a random matrix on the probability space $(R, \mathcal{F}, P)$.
-Let $S_{sample}: (R, \mathcal{F}, P)\xrightarrow{} R$ be a function that transforms the random matrix $\textbf{X}_{n,m}$ into the deterministic $X_{n,m, t}$ array, where $t$ is the number of samples drawn from $\textbf{X}_{n,m}$.
-Let $S$: $R\xrightarrow{} R$ be a function that transforms the deterministic matrix, $X_{n,m, t}$ into a statistical summary, $X_{p,q, t}$.
+Let $\tilde{\textbf{X}}_{n,m}$ be a random matrix on the probability space $(R, \mathcal{F}, P)$.
+Let $S_{sample}: (R, \mathcal{F}, P)\xrightarrow{} R$ be a function that transforms the random matrix $\tilde{\textbf{X}}_{n,m}$ into the deterministic $\textbf{X}_{n,m, t}$ array, where $t$ is the number of samples drawn from $\tilde{\textbf{X}}_{n,m}$.
+Let $S$: $R\xrightarrow{} R$ be a function that transforms the deterministic matrix, $\textbf{X}_{n,m,t}$ into a statistical summary, $\textbf{X}_{n^*,m^*, t}$.
 Note that $S$ covers all statistics that can be implemented in the deterministic grammar of graphics.
-We define $S^*: (R, \mathcal{F}, P)\xrightarrow{} R$ to be the composite function $S^* = S_{sample} \circ S$ that transforms the random matrix $\textbf{X}_{n,m}$ into the deterministic matrix, $X_{p, q, t}$.
+We define $S^*: (R, \mathcal{F}, P)\xrightarrow{} R$ to be the composite function $S^* = S_{sample} \circ S$ that transforms the random matrix $\tilde{\textbf{X}}_{n,m}$ into the deterministic matrix, $\textbf{X}_{n^*,m^*, t}$.
 
 :::
 
@@ -668,7 +669,7 @@ Ultimately, both packages are required if we want a complete picture of uncertai
 ### The adjustment to `geometry`
 The geometry component of the grammar of graphics translates our data from a numerical value to a magnitude in space [@Leland2005].
 However, now that we are displaying each distribution as a sample, when we translate our data to a magnitude in space we will have $t$ overlapping geometric objects where we previously had one.
-That is, the deterministic geometry function expects a matrix, $X \in R^{n \times m}$, with one geometric object for each cell, but our statistic has created an array, $X \in R^{n \times m \times t}$ that has $t$ geometric objects per cell.
+That is, the deterministic geometry function expects a matrix, $\textbf{X} \in R^{n \times m}$, with one geometric object for each cell, but our statistic has created an array, $\textbf{X} \in R^{n \times m \times t}$ that has $t$ geometric objects per cell.
 We have created an overplotting problem.
 Resolving this over plotting problem requires us to flatten our array into a matrix in such a way that the each of the $t$ elements of the sample are visible and equally weighted. 
 Typically, we manage over-plotting with the geometry component of the visual function through the use of position adjustments [@Cook2016; @ggplot2; @Leland2005].
@@ -678,11 +679,11 @@ This is the final change we will make to our visual function to allow the visual
 ::: {#def-geom}
 ## Generalised geometry
 Let $G$: $R^{n \times m}\xrightarrow{} B^{n \times m}$ be our deterministic geometry function that transforms a matrix of data into positions on the bounded plane.
-Let $X \in R^{n \times m \times t}$ be a deterministic array.
+Let $\textbf{X} \in R^{n \times m \times t}$ be a deterministic array.
 We define our generalised visual function, $G^*$: $R^{n \times m \times t}\xrightarrow{} B ^{n \times m}$ as:
 $$G^* = G\circ P^*$$ 
 such that $G$ is applied independently to each of the $t$ outcomes, giving the array $Y$
-$$G(X) = (G(X_{:,:,1}), G(X_{:,:,2}), ... G(X_{:,:,t})$$
+$$G(\textbf{X}) = (G(\textbf{X}_{:,:,1}), G(\textbf{X}_{:,:,2}), ... G(\textbf{X}_{:,:,t})$$
 
 and $P^*$ collapses the array into an $(n \times t) \times m$ matrix, and applies a second check for overlaps that is adjusted with a second position adjustment.
 :::
@@ -896,8 +897,8 @@ In this generalised visual function, the deterministic graphics made by @def-vfu
 
 ## The generalised visual function
 
-Let $\textbf{X}$ be a random matrix on the probability space $(\Omega, \mathcal{F}, Pr)$. 
-Let $V$ be a function that  maps $\textbf{X}$ from $(\Omega, \mathcal{F}, Pr)$ to the space of all visual statistics, $\Psi$. 
+Let $\tilde{\textbf{X}}$ be a random matrix on the probability space $(\Omega, \mathcal{F}, Pr)$. 
+Let $V$ be a function that  maps $\tilde{\textbf{X}}$ from $(\Omega, \mathcal{F}, Pr)$ to the space of all visual statistics, $\Psi$. 
 The visual function, $V$, can be decomposed into the following composite function: 
 
 $$
@@ -1021,7 +1022,7 @@ There are two core features of an OOP system that are vital to our uncertainty v
 Encapsulation bundles the data and methods together, allowing us to hide complexity from the users.
 Since users are only allowed to interact with the data through the methods, we can stop them from interacting with the underlying distributional data and accidentally changing the distribution statistic and therefore the visual function.
 Polymorphism enables a method to respond differently to different input objects, allowing us to communicate the connection between deterministic and random matrix visualisations. 
-Since users can apply the same function (with identical syntax) to different objects, we can communicate to that the function, $V$, is the same regardless of whether the input is random, $\textbf{X}$, or deterministic, $X$.
+Since users can apply the same function (with identical syntax) to different objects, we can communicate to that the function, $V$, is the same regardless of whether the input is random, $\tilde{\textbf{X}}$, or deterministic, $\textbf{X}$.
 Therefore, using an OOP system, we can have our uncertainty visualisation software, `ggdibbler`, use identical syntax to `ggplot2`, greatly simplifying the process of making uncertainty visualisations.
 
 When we look at using an OOP system in today's R, we have a wealth of choices including: S3, S4, R6, S7, and several other specific use-case packages.
@@ -1172,7 +1173,7 @@ Technically, a `ggdibbler` visualisation is a random variable, so every time you
 If your sample size is big enough, the variability between each visualisation should be small enough that your conclusions do not change between renderings.
 We could take this a little further and suggest that your sample size should be large enough that different renderings are visually indistinguishable from one another.
 In other words, they have visually converged by @def-converge.
-To be more specific, let $V(\textbf{X})_i$ be the $i^{th}$ rendering of a `ggdibbler` plot, then we would say that the plot has converged (and our sample size is large enough) when $d(V(\textbf{X})_i, V(\textbf{X})_j)=0 \forall i,j$.
+To be more specific, let $V(\tilde{X})_i$ be the $i^{th}$ rendering of a `ggdibbler` plot, then we would say that the plot has converged (and our sample size is large enough) when $d(V(\tilde{X})_i, V(\tilde{X})_j)=0 \forall i,j$.
 This process of visual convergence is shown in @fig-correct-times. 
 We can see that the full shape of the distribution becomes clearer as the `times` argument increases.
 In this case, we can see that the inputs are all uniform distributions of various shapes and sizes. 
@@ -1345,7 +1346,10 @@ if (nrow(check_spelling) > 0) {
 ```
 
 ## Appendix {.appendix}
-### Human perception is not a metric space {#sec-appa}
+### Notation {#sec-appa}
+Scalars are denoted by lowercase letters (e.g., $x$), vectors by bold lowercase letters (e.g., $\textbf{x}$), and matrices by bold uppercase letters (e.g., $\textbf{X}$). Random quantities are distinguished from their deterministic counterparts by a tilde. Accordingly, $\tilde{x}$, $\tilde{\textbf{x}}$, and $\tilde{\textbf{X}}$ denote a random scalar, random vector, and random matrix, respectively. Quantities without a tilde denote deterministic values, vectors, or matrices, as appropriate. The dimensions and domains of these quantities are specified where necessary.
+
+### Human perception is not a metric space {#sec-appb}
 
 ::: {#prp-metric}
 Let $x,y \in \Psi$ be statistical graphics.
