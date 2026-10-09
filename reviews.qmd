@@ -42,7 +42,7 @@ Is E defined? (Pg 7 line 49) Is this the same E as in Theorem 3.1 on pg 9? [Good
 
 Figure 3 is useful for the example of distributional inputs. However, I am struggling with how the probability for each Bernouli comes about (e.g., ID 1 has p = 0.7 which in my mind translates to probability of female being 70% but ID 1 is Male on the deterministic data side. Is this discrepancy intentional to show uncertainty? [Thank you for flagging this error! We had accidentally flipped the scale in the random matrix visualisation. We have now fixed this, and the probabilities are consistent between the deterministic and random matrices.]{bg="#CCCCFF"}
 
-Can the authors elaborate on pg 11 line 46: “If we are able to see a difference in two plots, it is definitely there.” How does this relate to our eyes wanting to detect patterns? What if we are just seeing noise?  ** [While earlier discussions about "seeing" things in plots were focused on pattern identification, here we are specifically referring to the ability to differentiate two plots. That is, being able to identify a difference between two plots requires there to be an actual difference between the two plots (assuming the viewer is not halucinating). Our choice of phrasing was poor so we have updated the wording of this to section to make it clearer.]{bg="#CCCCFF"}
+Can the authors elaborate on pg 11 line 46: “If we are able to see a difference in two plots, it is definitely there.” How does this relate to our eyes wanting to detect patterns? What if we are just seeing noise? [While earlier discussions about "seeing" things in plots were focused on pattern identification, here we are specifically referring to the ability to differentiate two plots. That is, being able to identify a difference between two plots requires there to be an actual difference between the two plots (assuming the viewer is not halucinating). Our choice of phrasing was poor so we have updated the wording of this to section to make it clearer.]{bg="#CCCCFF"}
 
 It does not appear this paper is about demonstrating the use of ggdibbler, but more focused on defining a mathematical framework for visualization. However, ggdibbler is used to implement this framework and It could be useful to show examples/syntax in code blocks. It wasn’t until pg 32 that I understood you would still initialize with ggplot2. [We have included a side by side example of a `ggplot2` and `ggdibbler` pie chart in section 5.1 to make this clearer.]{bg="#CCCCFF"}
 
@@ -54,7 +54,7 @@ Similarly, there are inputs that were a bit confusing to follow without a formal
 
 In the motivating example (here and later in section 3.3), it is slightly difficult to tell X  and X apart. Can they be made more visually distinct? [We have changed the notation so that a random variable has a tilde, $\tilde{X}$, and bold face is used it identity random vectors and matrices $\textbf{X}$. An explanation of the notation has been added to the appendix.]{bg="#CCCCFF"}
 
-#### Section 3.1:
+### Section 3.1:
 
 In definition 3.2, the order of terms in the equation is different from the order of the definitions of each term. [As V is a composite function, the terms appear in the opposite order to the order they are applied. We used the order that the function is applied so readers see how the output of one section of the function flows into the next. If we changed the order of the terms, we feel that it would create a different type of friction in understanding.]{bg="#CCCCFF"}
 
