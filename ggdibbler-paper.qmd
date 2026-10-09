@@ -1283,8 +1283,7 @@ A flexible EDA system should allow *any* combination of *any* uncertain aestheti
 Therefore, until we have a better understanding of emerent aesthetic behaviours and interactions, generating samples of the geometric objects is the safest approach, despite the computational complexity.
 
 ## Conclusions and future research
-This paper set out to formalise uncertainty visualisation in order to design a flexible uncertainty visualisation system that maintains nice statistical properties.
-The value of this formalisation is not only in the power of a truly flexible system, but also in the mathematical foundation itself that ensures the connection between data and visual aesthetic is always maintained. 
+This paper set out to formalise uncertainty visualisation and design a flexible system that maintains nice statistical properties. 
 
 By defining the visual function mathematically, we leveraged the concept of continuity to evaluate the behaviour of visual statistics.
 This approach uncovers a wealth of other statistical concepts we could translate to statistical graphics. 
@@ -1293,8 +1292,8 @@ In this vein, we should also identify the minimum level of variance in a plot th
 Similarly, it would be useful to know if there are principles for determining the sample size required for visual convergence, as it would give us a convenient ceiling on the computational complexity of the plots. 
 
 On the topic of convergent graphics, it would be interesting to find out if all plots with the same limiting visual statistic have some underlying computation in common. 
-This curiosity is quite similar to the question posed by @ggplot2, where they asked if plots that are visually identical, that are made using different grammar adjustments, have some underlying principle in common. 
-When looking into interactive visualisations @Bartonicek2025 also found underlying links between the mathematical functions we plot and the appropriate visual representations, so we wonder if there is a more "fundamental" version of the grammar of graphics that can make this link more explicit. 
+This curiosity is quite similar to the question posed by @ggplot2, where they asked if plots that are visually identical, but made using different grammar adjustments, have some underlying principle in common. 
+When looking into interactive visualisations @Bartonicek2025 also found underlying links between the mathematical functions we plot and their appropriate visual representation, so we wonder if there is a more "fundamental" version of the grammar of graphics that can make this link more explicit. 
 In mathematics, all functions can essentially be broken down into a basic increment/step function (something akin to stacking in graphics), so we do wonder if a similar principle can be applied to plots.
 
 The motivation for a more fundamental building block of statistical graphics can also be found in our brief discussion on emergent aesthetics. 
@@ -1304,12 +1303,13 @@ We would also need to understand the conditions under which each of these aesthe
 
 Position adjustments have historically been an afterthought when building graphics, but this work motivates a more thorough investigation into how they affect the readability of a plot.
 We discussed how text/shape works well with alpha, and dodging/subdividing is good for colour, but this is just an anecdotal observation. 
-A more formal theory on how position adjustments change our ability to read a plot is much needed. 
+A more formal theory on how position adjustments change our ability to read a plot is needed. 
 
 Finally, the `ggdibbler` software has room for improvement. 
 Currently, the software only accepts individual distributions and, if multiple distributions are passed, they are assumed to be independent. 
 The `distributional` software allows for joint distributions, which are functionally a random matrix collapsed into a vector. 
-Expanding `ggdibbler` to accept these joint distributions is a natural extension for the software. Additionally, `ggdibbler` does not work with `ggplot2` extensions due to the way the software is implemented. 
+Expanding `ggdibbler` to accept these joint distributions is a natural extension for the software. 
+Additionally, `ggdibbler` does not work with `ggplot2` extensions due to the way the software is implemented. 
 We plan to extend the package to make this possible. 
 A full list of the planned changes is available, along with the package source code in the `ggdibbler` GitHub.
 
