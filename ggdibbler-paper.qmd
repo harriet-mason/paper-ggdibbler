@@ -1013,7 +1013,7 @@ This section will detail these components.
 The way that a user interacts with a piece of software can help communicate the underlying mechanisms or theory.
 The statistical theory behind random matrices, visual convergence, and the continuous mapping theorem might be too complicated for someone trying to make a simple scatter plot, but a basic understanding of these ideas is required to make effective uncertainty visualisations. 
 Additionally, due to the abstract nature of uncertainty, the visualisation of it tends to be quite error prone.
-The uncertainty visualisation literature is littered with cases where authors have accidentally changed the visual function and lost the desirable properties that come with @thm-cmt [@Mason2024].
+The uncertainty visualisation literature is littered with cases where authors have accidentally changed the visual function and lost the desirable properties that come with @thm-cmt [@Mason2026].
 Therefore, a good uncertainty visualisation system will communicate the underlying statistical theory, without introducing unnecessary complexity and overwhelming the user.
 
 Readers familiar with programming paradigms might see our software wish list, and immediately think of object-oriented programming (OOP).
@@ -1226,22 +1226,19 @@ Given this additional complexity, we might opt to skip the entire sampling proce
 After all, despite only using samples to depict uncertainty, the `ggdibbler` documentation (along with this paper) is littered with plots that appear to be using the explicit mappings that are commonly associated with uncertainty.
 Blur, fuzziness, colour lightness, and shape/size frequently appear despite never being controlled through the aesthetics. 
 Therefore, it might be more computationally effective to just control these elements directly.
-
 While this idea is not unreasonable, and it might be possible to implement in the future, we do not take this approach in `ggdibbler`, as directly mapping uncertainty seems to be fraught with danger.
-The source of the uncertainty and its visual expression are tightly linked in a `ggdibbler` plot.
-Take, for example, the appearance of blurring and fuzziness shows in @fig-fuzzy-blur, which depicts `ggdibbler` fuzziness in a bubble chart, `ggdibbler` blur in a dotplot, and `ggdist` blur in a dotplot.
+
+@fig-fuzzy-blur depicts `ggdibbler` fuzziness in a bubble chart, `ggdibbler` blur in a dotplot, and `ggdist` blur in a dotplot, and illustrates the issues that arrise when we directly map uncertainty.
 The plots are all examples taken from the package documentation and can be found in the `geom_count_sample` help file, the `geom_dotplot_sample` help file, and the `ggdist` *Dots + interval stats and geoms* vignette respectively.
-Both blur and fuzziness use a transparent position adjustment, but blur is created through uncertainty in position, while fuzziness is created through uncertainty in size. 
-This allows us to convey multiple types of uncertainty at once, as blur makes it more difficult to read the position but does not affect our ability to read the size, and vice versa for fuzziness. 
-As the effect of uncertainty is limited to the uncertain channel, our visualisations can convey multiple types of uncertainty at once, resolving one of the most common difficulties faced by uncertainty visualisation systems [@geointerviews; @Hadjimichael2024; @MacEachren2005]. 
-
-The blur and fuzziness in the `ggdibbler` plots is more of an "emergent" aesthetic, which appears through the combination of transparency and randomness; this is in direct contrast to the `ggdist` blur, which is controlled top-down.
-This type of plot is rather unusual for the `ggdist` package, as the uncertainty is controlled by a standard error, rather than a distributional input, and that error is mapped to a "blur" aesthetic.
+First, looking at the `ggdibbler` plots, we have two cases where blur and fuzziness appear as a sort of "emergent" aesthetic that appears through the combination of transparency and randomness.
+Blur is created through uncertainty in position and it makes it more difficult to read the position, while fuzziness is created through uncertainty in size and makes it harder to read the size.
+Neither aesthetic impacts the other (i.e. fuzziness does not make it harder to read the position and vice versa) so the uncertainty is restricted to the axis that contains uncertainty in the aesthetic mapping.
+This implicit guardrail allows the plot to convey multiple types of uncertainty simultaneously, which is one of the most common difficulties faced by uncertainty visualisation systems [@geointerviews; @Hadjimichael2024; @MacEachren2005]. 
+The emergent aesthetics are in in direct contrast to the `ggdist` blur, which is controlled top-down.
 Looking closely at the plot, we can see a blurred cliff effect, where the blurring of some dots extends over the dots beneath them.
-Since the dots in a dotplot must be stacked on top of each other, this type of blurring would not be possible.
+Since the dots in a dotplot must be stacked on top of each other, this type of blurring could never occur naturally in a dotplot. 
 This makes it unclear as to how the blur should be interpreted, and it indicates some kind of breakdown in the relationship between the data and its visual representation. 
-
-
+These kinds of breakdowns appear to be quite common when we try to manually map uncertainty to an aesthetic [@Mason2026].
 
 ```{r}
 #| label: fig-fuzzy-blur
@@ -1276,11 +1273,14 @@ p11 <- data.frame(x = rgamma(sum(n), 2, 2),
 p9 + p10 + p11 + plot_layout(ncol=3)
 ```
 
-Breaking the connection between the data and its visual representation would result in us losing the desirable statistical properties that are guaranteed by `ggdibbler`.
-This breakdown appears to be quite common when we try to manually map uncertainty to an aesthetic [@Mason2026].
-Additionally, a flexible EDA system should allow *any* combination of *any* uncertain aesthetics, and working out how these combinations of random variables should appear would be incredibly laborious, if not impossible.
-Additionally, this approach would almost defeat the purpose of the system, as the whole point of visualising the data to begin with is that we *don't already know* what it should look like.
-For these reasons, trying to directly map uncertainty to an aesthetic might be better computationally, but would likely result in more headaches than it would be worth, if it were possible at all.
+Another generalised approach involves treating the graphics as an image and averaging the pixel intensity to create the blurred effect [@Petek2026].
+However, treating the graphics as images, rather than mathematical objects, means that there is no differentiation between the geometry of the plot, and the legends that describe it.
+This results in blurry scales and legends that need to be restricted in order to be legible. 
+While this is computationally better than sampling everything, and it is better suited for EDA than many top down methods, requiring us to restrict the scale before looking at the data makes the method unsuitable as it requires us to know the range of our data before plotting it.
+
+Ultimately, maintaining the mathematical link between data and visual representation is of key importance, and many approach that are less computationally expensive, break this connection at some point in the pipeline.
+A flexible EDA system should allow *any* combination of *any* uncertain aesthetics, and working out how these combinations of random variables should appear with our current understanding is incredibly laborious, if it is possible at all.
+Therefore, until we have a better understanding of emerent aesthetic behaviours and interactions, generating samples of the geometric objects is the safest approach, despite the computational complexity.
 
 ## Conclusions and future research
 This paper set out to formalise uncertainty visualisation in order to design a flexible uncertainty visualisation system that maintains nice statistical properties.
