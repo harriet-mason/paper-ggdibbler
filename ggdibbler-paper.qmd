@@ -1,6 +1,6 @@
 ---
 title: "A Mathematical Framework and Software Implementation for Uncertainty Visualisation"
-author: 
+author:
   - name: Harriet Mason
     url: https://harrietmason.netlify.app/
     orcid: 0009-0007-4568-8215
@@ -31,11 +31,11 @@ author:
   - name: Susan VanderPlas
     url: https://srvanderplas.github.io
     orcid: 0000-0002-3803-0972
-    email: susan.vanderplas@unl.edu
     affiliation:
-    - name: University of Nebraska–Lincoln
-      department: Statistics Department
-      city:  Lincoln
+    - name: Utah State University
+      id: 4
+      department: Department of Mathematics & Statistics
+      city:  Logan, UT
       country: United States
 bibliography: paper.bib
 abstract: Random variables are the bread and butter of statistics, and visualisations are one of the most versatile tools in the field, so it is a wonder why there is no agreed upon methodology for visualising random variables. This gap is particularly evident in exploratory data analysis (EDA). We address this gap by designing a mathematical framework for visualisation, which argues that we should consider visualisations to be continuous functions. In the case of random variable inputs, this means our visualisations should obey the continuous mapping theorem (CMT). By breaking the visual function down into its components, we are able to identify which parts of the mapping are ill-defined for random variable inputs. We then redefine the function in a way that guarantees both the flexibility required for EDA and the statistical sensibility of CMT. This formalisation represents a complete integration of uncertainty into the grammar of graphics, which we show by implementing the theory in the R package, `ggdibbler`. The ggdibbler software is a `ggplot2` extension that allows users to replace the data of any plotting function with a random variable, with the guarantee that the visualisation will have the same convergence properties as its underlying data.
@@ -502,7 +502,7 @@ Unfortunately, there is a reasonable amount of evidence that visualising summary
 Allowing you to include the point estimates that allow you to ignore the noise, explicitly because the visualisation is too noisy, defeats the entire purpose of the approach.
 
 #### Why not probability density functions?
-Disallowing point estimates doesn’t actually limit our flexibility, as we still have samples, quantiles, and probability functions at our disposal.
+Disallowing point estimates doesn't actually limit our flexibility, as we still have samples, quantiles, and probability functions at our disposal.
 However, all representations do not maintain the flexibility of *the grammar of graphics* and therefore prohibit our system from being used for EDA.
 The orthogonality of *the grammar of graphics* is what provides its flexibility, as it allows us to indiscriminately swap elements of our plot, such as the statistic or geometry.
 If we want to maintain this flexibility, the uncertainty visualisation version of a graphic should not interfere with this orthogonality.
@@ -618,7 +618,7 @@ q1 + q2 + q3 + q4 + plot_layout(ncol=4)
  
 #### Distributions as samples
 This means that the only representation of a distribution that is just as flexible as a point prediction is a sample of outcomes.
-Of course, we don’t want a sample of individual points; we want a sample of geometric objects.
+Of course, we don't want a sample of individual points; we want a sample of geometric objects.
 To achieve this, we need to pass the data through the visual function in batches, where each batch represents an outcome of the full random matrix.
 This must be done at the statistic stage, or our sample size will arbitrarily change any statistics that use the sample size in their calculations.
 For the sake of simplicity, we will give each outcome of the random matrix an ID number ${1,...,n}$, called a $draw$.
@@ -1321,33 +1321,10 @@ A full list of the planned changes is available, along with the package source c
 
 ## Acknowledgements
 The first author of this paper is supported in part by a scholarship from the the Australian Energy Market Operator.
-This research was supported by the Commonwealth through an Australian Government Research Training Program Scholarship [DOI: https://doi.org/10.82133/C42F-K220]. 
-The first author would also like to thank Ze-Yu Zhong, Mitchell O'Hara-Wild and Cynthia Huang for their comments, feedback, and interesting suggestions which substantially improved the work. 
+This research was supported by the Commonwealth through an Australian Government Research Training Program Scholarship [DOI: https://doi.org/10.82133/C42F-K220].
+The first author would also like to thank Ze-Yu Zhong, Mitchell O'Hara-Wild and Cynthia Huang for their comments, feedback, and interesting suggestions which substantially improved the work.
 The R packages used for this work were: `tidyverse` [@tidyverse], `distributional` [@distributional], `ggdist` [@Kay2023], `ggdibbler` [@ggdibbler], `patchwork` [@patchwork], `khroma` [@khroma], `tidygraph` [@tidygraph], `colourspace` [@colorspace], `ggraph` [@ggraph], `ozmaps` [@ozmaps], `sf` [@sfpack], and `ggthemes` [@ggthemes].
 The GitHub repository for this paper can be found at https://github.com/harriet-mason/paper-ggdibbler, which contains the files required to reproduce this article in full.
-
-
-```{r, spelling}
-#| include: false
-#| eval: false
-library(spelling)
-qmd <- "ggdibbler-paper.qmd"
-#ignore <- readLines("WORDLIST")
-check_spelling <- spell_check_files(
-  qmd,
-  #ignore = ignore,
-  lang = "en_GB"
-)
-if (nrow(check_spelling) > 0) {
-  print(check_spelling)
-  stop("Check spelling in Qmd files!")
-}
-```
-
-```{r, difffile}
-# library(latexdiffr)
-# git_latexdiff("ggdibbler-paper.qmd", "d103bba") 
-```
 
 ## Appendix {.appendix}
 ### Notation {#sec-appa}
@@ -1379,3 +1356,33 @@ which implies
 $$0 \leq \epsilon$$
 Therefore, by contradiction, $h$ is not a metric.
 :::
+
+
+```{r, spelling}
+#| include: false
+#| eval: false
+library(spelling)
+qmd <- "ggdibbler-paper.qmd"
+#ignore <- readLines("WORDLIST")
+check_spelling <- spell_check_files(
+  qmd,
+  #ignore = ignore,
+  lang = "en_GB"
+)
+if (nrow(check_spelling) > 0) {
+  print(check_spelling)
+  stop("Check spelling in Qmd files!")
+}
+```
+
+```{r, difffile}
+#| include: false
+#| eval: false
+library(latexdiffr)
+latexdiffr::latexdiff(
+    "old-ggdibbler-paper.qmd",
+    "ggdibbler-paper.qmd",
+    compile = FALSE,
+    clean = FALSE
+)
+```

@@ -1,7 +1,7 @@
 ---
 title: "A Mathematical Framework and Software Implementation for Uncertainty Visualisation"
 subtitle: "Response to Reviewers"
-author: "Harriet Mason, Dianne Cook, Sarah Goodwin, and Susan VanderPlas"
+# author: "Harriet Mason, Dianne Cook, Sarah Goodwin, and Susan VanderPlas"
 format: pdf
 filters:
   - highlight-text

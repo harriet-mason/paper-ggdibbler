@@ -51,3 +51,6 @@ rsconnect/
 # DS store
 *.Ds_Store
 .positai
+
+manuscript.pdf
+anon_manuscript.pdf
