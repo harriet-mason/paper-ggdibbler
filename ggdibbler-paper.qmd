@@ -685,7 +685,8 @@ This is the final change we will make to our visual function to allow the visual
 Let $G$: $\mathbb{R}^{n \times m}\xrightarrow{} B^{n \times m}$ be our deterministic geometry function that transforms a matrix of data into positions on the bounded plane.
 Let $\textbf{X} \in R^{n \times m \times t}$ be a deterministic array.
 We define our generalised visual function, $G^*$: $\mathbb{R}^{n \times m \times t}\xrightarrow{} B ^{n \times m}$ as:
-$$G^* = P^* \circ G \\ G^* = P^* \circ P \circ E$$ 
+$$G^* = P^* \circ G$$
+$$G^* = P^* \circ P \circ E$$ 
 where $P^*$ is a second distribution specific position adjustment.
 In practice, $G$ is applied independently to each of the $t$ outcomes, giving the array 
 $$G(\textbf{X}) = (G(\textbf{X}_{:,:,1}), G(\textbf{X}_{:,:,2}), ... G(\textbf{X}_{:,:,t})$$
