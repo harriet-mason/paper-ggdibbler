@@ -74,18 +74,25 @@ library(ggraph)
 library(ozmaps)
 library(sf)
 
-# Theme adjustments
-theme_set( theme_gdocs() + 
-             theme(aspect.ratio = 1, 
-                   axis.text.x = element_text(angle = 0, 
-                                              vjust = 1.05, 
-                                              hjust=1),
-                   axis.line.y = element_line(colour = "black"),
-                   palette.colour.continuous = gdocs_pal(),
-                   palette.colour.discrete = gdocs_pal(),
-                   )
+# Set theme
+theme_set(
+  theme_gdocs() +
+    theme(
+      aspect.ratio = 1,
+      
+      # Remove background
+      plot.background  = element_blank(), # Removes the outer frame 
+      panel.background = element_blank(), # Ensures the inner canvas  is stripped
+      
+      panel.border = element_blank(),  
+      panel.grid   = element_blank(),  
+      axis.line    = element_blank(),
+      
+      # set default colours
+      palette.colour.continuous = gdocs_pal(),
+      palette.colour.discrete   = gdocs_pal()
+    )
 )
-
 ```
 
 ## Introduction
