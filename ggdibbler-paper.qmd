@@ -1,6 +1,6 @@
 ---
 title: "A Mathematical Framework and Software Implementation for Uncertainty Visualisation"
-author:
+author: 
   - name: Harriet Mason
     url: https://harrietmason.netlify.app/
     orcid: 0009-0007-4568-8215
@@ -1280,10 +1280,11 @@ p11 <- data.frame(x = rgamma(sum(n), 2, 2),
 p9 + p10 + p11 + plot_layout(ncol=3)
 ```
 
-Another generalised approach involves treating the graphics as an image and averaging the pixel intensity to create the blurred effect [@Petek2026].
+Another approach involves treating the graphics as an image and averaging the pixel intensity to create the blurred effect [@Petek2026].
 However, treating the graphics as images, rather than mathematical objects, means that there is no differentiation between the geometry of the plot, and the legends that describe it.
 This results in blurry scales and legends that need to be restricted in order to be legible. 
-While this is computationally better than sampling everything, and it is better suited for EDA than many top down methods, requiring us to restrict the scale before looking at the data makes the method unsuitable as it requires us to know the range of our data before plotting it.
+Additionally, this approach also limits us to the transparency position adjustments, which can create interference in plots that already use transparency as an aesthetic.
+While this might be more computationally efficient than the `ggdibbler` approach, and avoids many of the limitations of the top down methods, the restrictions on the scale and transparency aesthetic prevent the method from being a proper EDA visualisation system.
 
 Ultimately, maintaining the mathematical link between data and visual representation is of key importance, and many approaches that are less computationally expensive, break this connection at some point in the pipeline.
 A flexible EDA system should allow *any* combination of *any* uncertain aesthetics, and working out how these combinations of random variables should appear with our current understanding is incredibly laborious, if it is possible at all.
