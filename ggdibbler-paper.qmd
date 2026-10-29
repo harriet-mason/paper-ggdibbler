@@ -153,32 +153,33 @@ The second route involves visualising the full data density while carrying forwa
 #| out-width: 90%
 #| fig-pos: "t"
 #| dev: "png"
-set.seed(1)
+set.seed(2)
 density_data <- data.frame(xmean = rnorm(15, 163, 7),
-                           xse = rexp(15,0.5)) |>
-  mutate(xdist = distributional::dist_normal(xmean, xse))
-tsize = 12
+                           xse1 = abs(rnorm(15, 10, 2))) |>
+  mutate(xse2 = 0.1*xse1, 
+         xse3 = 0.01*xse1) |>
+  mutate(xdist = distributional::dist_normal(xmean, xse1))
 
 d1 <- ggplot(data = density_data) +
   geom_density(aes(x = xmean), linewidth=1) +
   xlab("Height") +
-  ggtitle("a. ggplot2") +
-  theme(plot.title = element_text(size = tsize))
+  theme_classic() +
+  ggtitle("a. ggplot2") 
 
 d2 <- ggplot(data = density_data) +
   stat_slab(aes(xdist = xdist), colour = "black", fill=NA,
             linewidth = 0.5) +
   xlab("Height") + ylab("density") +
-  ggtitle("b. ggdist") +
-  theme(plot.title = element_text(size = tsize))
+  theme_classic() +
+  ggtitle("b. ggdist") 
 
 d3 <- ggplot(data = density_data) + 
   geom_density_sample(aes(x=xdist), times=100, 
                       linewidth=0.1) +
   scale_linewidth(range = c(0.1, 0.1)) +
   xlab("Height") +
-  ggtitle("c. ggdibbler") +
-  theme(plot.title = element_text(size = tsize))
+  theme_classic() +
+  ggtitle("c. ggdibbler") 
 
 d1 + d2 + d3
 ```
@@ -321,39 +322,35 @@ Therefore, the `ggdibbler` plot is the random matrix version of the `geom_densit
 #| out-width: 100%
 #| fig-pos: "t"
 #| dev: "png"
-set.seed(1)
-density_data <- data.frame(xmean = rnorm(15, 163, 7),
-                           xse1 = rexp(15,0.5)) |>
-  mutate(xse2 = 0.3*xse1, 
-         xse3 = 0.05*xse1)
-tsize = 12
+
+
 
 p1 <- ggplot(data = density_data) + 
   geom_density_sample(aes(x=dist_normal(xmean, xse1)), times=100, 
                       linewidth=0.1) +
   scale_linewidth(range = c(0.1, 0.1)) +
   xlab("Height") +
-  theme(plot.title = element_text(size = tsize))
+  theme_classic() 
 
 p2 <- ggplot(data = density_data) + 
   geom_density_sample(aes(x=dist_normal(xmean, xse2)), times=100, 
                       linewidth=0.1) +
   scale_linewidth(range = c(0.1, 0.1)) +
   xlab("Height") +
-  theme(plot.title = element_text(size = tsize))
+  theme_classic() 
 
 p3 <- ggplot(data = density_data) + 
   geom_density_sample(aes(x=dist_normal(xmean, xse3)), times=100, 
                       linewidth=0.1) +
   scale_linewidth(range = c(0.1, 0.1)) +
   xlab("Height") +
-  theme(plot.title = element_text(size = tsize))
+  theme_classic() 
 
 p4 <- ggplot(data = density_data) + 
-  geom_density_sample(aes(x=dist_normal(xmean, 0))) +
+  geom_density_sample(aes(x=dist_normal(xmean, 0.001))) +
   scale_linewidth(range = c(0.1, 0.1)) +
   xlab("Height") +
-  theme(plot.title = element_text(size = tsize))
+  theme_classic() 
 
 
 q1 <- ggplot(data = density_data) +
@@ -361,28 +358,33 @@ q1 <- ggplot(data = density_data) +
             colour = "black", fill=NA,
             linewidth = 0.5) +
   xlab("Height") + ylab("density") +
-  theme(plot.title = element_text(size = tsize))
+  theme_classic() 
 
 q2 <- ggplot(data = density_data) +
+  theme_classic() +
   stat_slab(aes(xdist = dist_normal(xmean, xse2)), 
             colour = "black", fill=NA,
             linewidth = 0.5) +
-  xlab("Height") + ylab("density") +
-  theme(plot.title = element_text(size = tsize))
+  xlab("Height") + ylab("density") 
 
 q3 <- ggplot(data = density_data) +
+  theme_classic() +
   stat_slab(aes(xdist = dist_normal(xmean, xse3)), 
             colour = "black", fill=NA,
             linewidth = 0.5) +
-  xlab("Height") + ylab("density") +
-  theme(plot.title = element_text(size = tsize))
+  xlab("Height") + ylab("density") 
 
 q4 <- ggplot(data = density_data) +
   stat_slab(aes(xdist = dist_normal(xmean, 0)), 
             colour = "black", fill=NA,
             linewidth = 0.5) +
+  theme_classic() +
+  scale_y_continuous(
+    breaks = c(0.25, 0.50, 0.75, 0.9),
+    labels = c("", "", "", expression(infinity))) + 
   xlab("Height") + ylab("density") +
-  theme(plot.title = element_text(size = tsize))
+  theme(axis.ticks.y = element_blank()) +
+  coord_cartesian(ylim = c(0, 0.91))
 
 pv <- ggplot() +
   geom_segment(aes(x = 0, xend = 5, y = 1 ), arrow = arrow()) +
@@ -475,8 +477,7 @@ p1a <- ggplot(uncertain_faithfuld, aes(x = waiting,
   geom_raster() +
   ggtitle("a. mean - low error") +
   scale_fill_continuous_sequential(palette = "Terrain", rev = FALSE) +
-  theme(legend.position = "none", legend.direction = "horizontal",
-        plot.title = element_text(size = tsize)) +
+  theme(legend.position = "none", legend.direction = "horizontal") +
   labs(fill = "density")
 
 
@@ -485,8 +486,7 @@ p1b <- ggplot(faithfuld |> mutate(density = dist_normal(density, 0.005)), aes(wa
   geom_raster_sample()+
   ggtitle("c. sample - low error") +
   scale_fill_continuous_sequential(palette = "Terrain", rev = FALSE)+
-  theme(legend.position = "none", legend.direction = "horizontal",
-        plot.title = element_text(size = tsize))
+  theme(legend.position = "none", legend.direction = "horizontal")
 
 p2a <- p1a +
   ggtitle("b. mean - high error") 
@@ -495,8 +495,7 @@ p2b <- ggplot(faithfuld |> mutate(density = dist_normal(density, 0.02)), aes(wai
   geom_raster_sample() +
   ggtitle("d. sample - high error") +
   scale_fill_continuous_sequential(palette = "Terrain", rev = FALSE)+
-  theme(legend.position = "none", legend.direction = "horizontal",
-        plot.title = element_text(size = tsize))
+  theme(legend.position = "none", legend.direction = "horizontal")
 
 
 p1a + p2a + p1b + p2b + plot_layout(ncol=4)
@@ -587,7 +586,7 @@ q1 <- qdf |>
   scale_x_continuous_distribution(limits = c(-2,2)) +
   scale_y_continuous_distribution(limits = c(-2,2)) +
   ggtitle("a. quantile: intercept") +
-  theme(legend.position="none", plot.title = element_text(size = tsize))
+  theme(legend.position="none")
 
 q2 <- sdf |>
   ggplot() + 
@@ -597,7 +596,7 @@ q2 <- sdf |>
   scale_x_continuous_distribution(limits = c(-2,2)) +
   scale_y_continuous_distribution(limits = c(-2,2)) +
   ggtitle("b. sample: intercept") +
-  theme(legend.position="none", plot.title = element_text(size = tsize))
+  theme(legend.position="none")
 
 q3 <- qdf |>
   ggplot() + 
@@ -607,7 +606,7 @@ q3 <- qdf |>
   scale_x_continuous_distribution(limits = c(-2,2)) +
   scale_y_continuous_distribution(limits = c(-2,2)) +
   ggtitle("c. quantile: intercept, slope") +
-  theme(legend.position="none", plot.title = element_text(size = tsize))
+  theme(legend.position="none")
 
 q4 <- sdf |>
   ggplot() + 
@@ -617,7 +616,7 @@ q4 <- sdf |>
   scale_x_continuous_distribution(limits = c(-2,2)) +
   scale_y_continuous_distribution(limits = c(-2,2)) +
   ggtitle("d. sample: intercept, slope") +
-  theme(legend.position="none", plot.title = element_text(size = tsize))
+  theme(legend.position="none")
 
 
 q1 + q2 + q3 + q4 + plot_layout(ncol=4)
@@ -651,14 +650,12 @@ l1 <- uncertain_mpg |>
   ggplot(aes(displ, hwy)) +
   geom_point(alpha=0.01) +
   geom_smooth() +
-  ggtitle("a. without modifying group") +
-  theme(plot.title = element_text(size = tsize))
+  ggtitle("a. without modifying group") 
 
 l2 <- ggplot(uncertain_mpg, aes(displ, hwy)) +
   geom_point_sample(alpha=0.01, seed = 22, times=100) +
   geom_smooth_sample(linewidth=0.1, alpha=0.01, seed = 22, times=100) +
-  ggtitle("b. group includes draw") +
-  theme(plot.title = element_text(size = tsize))
+  ggtitle("b. group includes draw") 
 
 l1 + l2 + plot_layout(ncol=2)
 ```

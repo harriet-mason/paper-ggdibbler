@@ -190,9 +190,9 @@
 \theoremstyle{definition}
 \newtheorem{definition}{Definition}[section]
 \theoremstyle{plain}
-\newtheorem{proposition}{Proposition}[section]
-\theoremstyle{plain}
 \newtheorem{theorem}{Theorem}[section]
+\theoremstyle{plain}
+\newtheorem{proposition}{Proposition}[section]
 \theoremstyle{remark}
 \AtBeginDocument{\renewcommand*{\proofname}{Proof}}
 \newtheorem*{remark}{Remark}
@@ -234,7 +234,7 @@
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\date{October 27, 2026}
+\date{October 30, 2026}
 \title{\bf A Mathematical Framework and Software Implementation for
 Uncertainty Visualisation}
 \author{
@@ -355,7 +355,7 @@ inputs, what exactly should should our visualisation system \emph{do}
 with these distributions?
 
 Figure~\ref{fig-dist-example} investigates this question, specifically
-for the scenario where we are trying to make a density plot. Lets start
+for the scenario where we are trying to make a density plot. We begin
 with the case where we have no uncertainty at all. Say we have a vector
 that contains the height of 15 different people, \(\textbf{x}\), where
 each element of the vector \(x_i \in \textbf{x}\) represents one
@@ -369,7 +369,7 @@ frequently have observations with measurement error, output from
 inferential procedures, or anonymised data that has been imbued with
 noise. These observations are more accurately represented by
 distributional, rather than deterministic, units. In the case of our
-example, lets say the height measurements, \(\textbf{x}\), were
+example, suppose that the height measurements, \(\textbf{x}\), were
 calculated using a tool with a known measurement error that changes
 depending on the environmental conditions. This error was ignored in
 Figure~\ref{fig-dist-example} (a). Now we have a random vector,
@@ -406,30 +406,30 @@ correct?}
 
 \end{figure}%
 
-The distinction between the two approaches presented in
-Figure~\ref{fig-dist-example} is the same signal and noise paradigm
-presented by \citet{Mason2026}. In the \texttt{ggdist} plot, we are
-interested in the shape of the distribution of each observation, so we
-are visualising the uncertainty as a signal. In the \texttt{ggdibbler}
-plot, we are not interested in the uncertainty in and of itself, but
-rather, we only included it to see how it would change the conclusions
-from the \texttt{ggplot2} plot, thus, visualising it as noise.
+The distinction between the two approaches is about whether you want to
+visualise a table of distributions, or the distribution of a table. In
+the \texttt{ggdist} plot, we are interested in the shape of the
+distribution of each observation, so we are visualising a table of
+distributions. In the \texttt{ggdibbler} plot, we are not interested in
+the uncertainty in and of itself, but rather, we only included it to see
+how it would change the conclusions from the \texttt{ggplot2} plot,
+thus, we are visualising the distribution of the table.
 
-Often, the ``correct'' visualisation depends on the goals of our
-analysis and what we are looking to infer from the plot. However,
-visualisations are often made in the context where we don't know what we
-want to infer, that is, they are often used for EDA. An uncertainty
-visualisation system that is suitable for EDA should allow us to
-visualise uncertain data just as freely as we currently visualise
-deterministic data. This means that every \emph{existing} plot made
-using deterministic data should have an uncertain counterpart. Therefore
-we can boil our uncertainty visualisation problem, illustrated by
-Figure~\ref{fig-dist-example}, down into the question: ``Which plot is
-the correct behaviour of \texttt{geom\_density} with the distributional
-input, \(\tilde{\textbf{x}}\)?''. The answer to this question is
-definitively, the \texttt{ggdibbler} plot. The reasoning is rooted in
-strong statistical foundations; we just need to expand the concepts to
-visual statistics.
+Neither \texttt{ggdibbler} nor \texttt{ggdist} is strictly better than
+the other as the ``correct'' visualisation often depends on the goals of
+our analysis. However, visualisations are often made in the context
+where we don't know what we want to infer, that is, they are often used
+for EDA. An uncertainty visualisation system that is suitable for EDA
+should allow us to visualise uncertain data just as freely as we
+currently visualise deterministic data. This means that every
+\emph{existing} plot made using deterministic data should have an
+uncertain counterpart. Using this criteria we can adjust our uncertainty
+visualisation question, illustrated by Figure~\ref{fig-dist-example},
+to: ``Which plot is the correct behaviour of \texttt{geom\_density} with
+the distributional input, \(\tilde{\textbf{x}}\)?''. The answer to this
+question is definitively, the \texttt{ggdibbler} plot. The reasoning is
+rooted in strong statistical foundations; we just need to expand the
+concepts to visual statistics.
 
 \section{Visual Statistics}\label{visual-statistics}
 
@@ -1435,8 +1435,8 @@ we calculated the \texttt{toy\_temp\_dist} data set using the
 \texttt{ggdibbler}) and a very simple sampling distribution calculation.
 Usually we would simply calculate the mean and ignore the standard
 error, but this does not give us the full picture of our estimates. so
-instead, we use distributional to capture the uncertainty, giving us a
-more accurate representation of our data.
+instead, we use \texttt{distributional} to capture the uncertainty,
+giving us a more accurate representation of our data.
 
 \begin{figure}
 
@@ -1473,7 +1473,7 @@ more accurate representation of our data.
 \end{minipage}%
 
 \caption{\label{fig-distcode}An example that illustrates how we might
-use distributional to make a random matrix data frame.}
+use \texttt{distributional} to make a random matrix data frame.}
 
 \end{figure}%
 
