@@ -187,12 +187,12 @@
 \floatname{codelisting}{Listing}
 \newcommand*\listoflistings{\listof{codelisting}{List of Listings}}
 \usepackage{amsthm}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
 \theoremstyle{plain}
 \newtheorem{proposition}{Proposition}[section]
 \theoremstyle{plain}
 \newtheorem{theorem}{Theorem}[section]
-\theoremstyle{definition}
-\newtheorem{definition}{Definition}[section]
 \theoremstyle{remark}
 \AtBeginDocument{\renewcommand*{\proofname}{Proof}}
 \newtheorem*{remark}{Remark}
@@ -1733,19 +1733,28 @@ from the the Australian Energy Market Operator. This research was
 supported by the Commonwealth through an Australian Government Research
 Training Program Scholarship {[}DOI:
 https://doi.org/10.82133/C42F-K220{]}. The first author would also like
-to thank Ze-Yu Zhong, Mitchell O'Hara-Wild and Cynthia Huang for their
-comments, feedback, and interesting suggestions which substantially
-improved the work. The R packages used for this work were:
-\texttt{tidyverse} \citep{tidyverse}, \texttt{distributional}
-\citep{distributional}, \texttt{ggdist} \citep{Kay2023},
-\texttt{ggdibbler} \citep{ggdibbler}, \texttt{patchwork}
-\citep{patchwork}, \texttt{khroma} \citep{khroma}, \texttt{tidygraph}
-\citep{tidygraph}, \texttt{colourspace} \citep{colorspace},
-\texttt{ggraph} \citep{ggraph}, \texttt{ozmaps} \citep{ozmaps},
-\texttt{sf} \citep{sfpack}, and \texttt{ggthemes} \citep{ggthemes}. The
-GitHub repository for this paper can be found at
+to thank Ze-Yu Zhong, Mitchell O'Hara-Wild, Cynthia Huang, and the
+anonymous reviewers for their comments, feedback, and interesting
+suggestions which substantially improved the work. The R packages used
+for this work were: \texttt{tidyverse} \citep{tidyverse},
+\texttt{distributional} \citep{distributional}, \texttt{ggdist}
+\citep{Kay2023}, \texttt{ggdibbler} \citep{ggdibbler},
+\texttt{patchwork} \citep{patchwork}, \texttt{khroma} \citep{khroma},
+\texttt{tidygraph} \citep{tidygraph}, \texttt{colourspace}
+\citep{colorspace}, \texttt{ggraph} \citep{ggraph}, \texttt{ozmaps}
+\citep{ozmaps}, \texttt{sf} \citep{sfpack}, and \texttt{ggthemes}
+\citep{ggthemes}. The GitHub repository for this paper can be found at
 https://github.com/harriet-mason/paper-ggdibbler, which contains the
 files required to reproduce this article in full.
+
+\section{Disclosure Statement}\label{disclosure-statement}
+
+The authors report there are no competing interests to declare.
+
+\section{References}\label{references}
+
+\renewcommand{\bibsection}{}
+\bibliography{paper.bib}
 
 \section{Appendix}\label{appendix}
 
@@ -1794,7 +1803,6 @@ Therefore, by contradiction, \(h\) is not a metric.
 \end{proof}
 
 
-\bibliography{paper.bib}
 
 
 

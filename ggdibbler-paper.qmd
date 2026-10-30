@@ -1284,11 +1284,20 @@ A full list of the planned changes is available, along with the package source c
 ## Acknowledgements
 The first author of this paper is supported in part by a scholarship from the the Australian Energy Market Operator.
 This research was supported by the Commonwealth through an Australian Government Research Training Program Scholarship [DOI: https://doi.org/10.82133/C42F-K220].
-The first author would also like to thank Ze-Yu Zhong, Mitchell O'Hara-Wild and Cynthia Huang for their comments, feedback, and interesting suggestions which substantially improved the work.
+The first author would also like to thank Ze-Yu Zhong, Mitchell O'Hara-Wild, Cynthia Huang, and the anonymous reviewers for their comments, feedback, and interesting suggestions which substantially improved the work.
 The R packages used for this work were: `tidyverse` [@tidyverse], `distributional` [@distributional], `ggdist` [@Kay2023], `ggdibbler` [@ggdibbler], `patchwork` [@patchwork], `khroma` [@khroma], `tidygraph` [@tidygraph], `colourspace` [@colorspace], `ggraph` [@ggraph], `ozmaps` [@ozmaps], `sf` [@sfpack], and `ggthemes` [@ggthemes].
 The GitHub repository for this paper can be found at https://github.com/harriet-mason/paper-ggdibbler, which contains the files required to reproduce this article in full.
 
+## Disclosure Statement
+The authors report there are no competing interests to declare.
+
+## References
+
+::: {#refs}
+:::
+
 ## Appendix {.appendix}
+
 ### Notation {#sec-appa}
 Scalars are denoted by lowercase letters (e.g., $x$), vectors by bold lowercase letters (e.g., $\textbf{x}$), and matrices by bold uppercase letters (e.g., $\textbf{X}$). Random quantities are distinguished from their deterministic counterparts by a tilde. Accordingly, $\tilde{x}$, $\tilde{\textbf{x}}$, and $\tilde{\textbf{X}}$ denote a random scalar, random vector, and random matrix, respectively. Quantities without a tilde denote deterministic values, vectors, or matrices, as appropriate. The dimensions and domains of these quantities are specified where necessary.
 
