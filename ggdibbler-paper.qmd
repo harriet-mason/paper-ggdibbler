@@ -74,24 +74,16 @@ library(ggraph)
 library(ozmaps)
 library(sf)
 
-# Set theme
-theme_set(
-  theme_gdocs() +
-    theme(
-      aspect.ratio = 1,
-      
-      # Remove background
-      plot.background  = element_blank(), # Removes the outer frame 
-      panel.background = element_blank(), # Ensures the inner canvas  is stripped
-      
-      panel.border = element_blank(),  
-      panel.grid   = element_blank(),  
-      axis.line    = element_blank(),
-      
-      # set default colours
-      palette.colour.continuous = gdocs_pal(),
-      palette.colour.discrete   = gdocs_pal()
-    )
+# Theme adjustments
+theme_set( theme_gdocs() + 
+             theme(axis.line.y = element_line(colour = "black"),
+                   palette.colour.continuous = gdocs_pal(),
+                   palette.colour.discrete = gdocs_pal(),
+                   plot.background  = element_blank(),
+                   plot.title = element_text(face = "plain", 
+                                             colour = "black",
+                                             size = 15)
+                   )
 )
 ```
 
@@ -163,14 +155,12 @@ density_data <- data.frame(xmean = rnorm(15, 163, 7),
 d1 <- ggplot(data = density_data) +
   geom_density(aes(x = xmean), linewidth=1) +
   xlab("Height") +
-  theme_classic() +
   ggtitle("a. ggplot2") 
 
 d2 <- ggplot(data = density_data) +
   stat_slab(aes(xdist = xdist), colour = "black", fill=NA,
             linewidth = 0.5) +
   xlab("Height") + ylab("density") +
-  theme_classic() +
   ggtitle("b. ggdist") 
 
 d3 <- ggplot(data = density_data) + 
@@ -178,10 +168,10 @@ d3 <- ggplot(data = density_data) +
                       linewidth=0.1) +
   scale_linewidth(range = c(0.1, 0.1)) +
   xlab("Height") +
-  theme_classic() +
   ggtitle("c. ggdibbler") 
 
-d1 + d2 + d3
+d1 + d2 + d3 &
+  theme(plot.title = element_text(size = 16))
 ```
 
 The distinction between the two approaches is about whether you want to visualise a table of distributions, or the distribution of a table. 
@@ -324,51 +314,43 @@ Therefore, the `ggdibbler` plot is the random matrix version of the `geom_densit
 #| dev: "png"
 
 
-
 p1 <- ggplot(data = density_data) + 
   geom_density_sample(aes(x=dist_normal(xmean, xse1)), times=100, 
                       linewidth=0.1) +
   scale_linewidth(range = c(0.1, 0.1)) +
-  xlab("Height") +
-  theme_classic() 
+  xlab("Height") 
 
 p2 <- ggplot(data = density_data) + 
   geom_density_sample(aes(x=dist_normal(xmean, xse2)), times=100, 
                       linewidth=0.1) +
   scale_linewidth(range = c(0.1, 0.1)) +
-  xlab("Height") +
-  theme_classic() 
+  xlab("Height")
 
 p3 <- ggplot(data = density_data) + 
   geom_density_sample(aes(x=dist_normal(xmean, xse3)), times=100, 
                       linewidth=0.1) +
   scale_linewidth(range = c(0.1, 0.1)) +
-  xlab("Height") +
-  theme_classic() 
+  xlab("Height") 
 
 p4 <- ggplot(data = density_data) + 
   geom_density_sample(aes(x=dist_normal(xmean, 0.001))) +
   scale_linewidth(range = c(0.1, 0.1)) +
-  xlab("Height") +
-  theme_classic() 
+  xlab("Height") 
 
 
 q1 <- ggplot(data = density_data) +
   stat_slab(aes(xdist = dist_normal(xmean, xse1)), 
             colour = "black", fill=NA,
             linewidth = 0.5) +
-  xlab("Height") + ylab("density") +
-  theme_classic() 
+  xlab("Height") + ylab("density") 
 
 q2 <- ggplot(data = density_data) +
-  theme_classic() +
   stat_slab(aes(xdist = dist_normal(xmean, xse2)), 
             colour = "black", fill=NA,
             linewidth = 0.5) +
   xlab("Height") + ylab("density") 
 
 q3 <- ggplot(data = density_data) +
-  theme_classic() +
   stat_slab(aes(xdist = dist_normal(xmean, xse3)), 
             colour = "black", fill=NA,
             linewidth = 0.5) +
@@ -378,7 +360,6 @@ q4 <- ggplot(data = density_data) +
   stat_slab(aes(xdist = dist_normal(xmean, 0)), 
             colour = "black", fill=NA,
             linewidth = 0.5) +
-  theme_classic() +
   scale_y_continuous(
     breaks = c(0.25, 0.50, 0.75, 0.9),
     labels = c("", "", "", expression(infinity))) + 
@@ -395,7 +376,16 @@ pv <- ggplot() +
   theme_void()
 
 
-pv / (p1 | p2 | p3 | p4 ) / (q1 | q2 | q3 | q4)
+pv / (p1 | p2 | p3 | p4 ) / (q1 | q2 | q3 | q4) & theme(
+    panel.grid.major = element_blank(),
+    panel.grid.major.x = element_blank(),
+    panel.grid.major.y = element_blank(),
+    panel.grid.minor.y = element_blank(),
+    axis.line.y  = element_blank(),
+    axis.text.y  = element_blank(),
+    axis.ticks.y = element_blank(),
+    axis.title.y = element_blank()
+  )
 
 ```
 
@@ -498,7 +488,9 @@ p2b <- ggplot(faithfuld |> mutate(density = dist_normal(density, 0.02)), aes(wai
   theme(legend.position = "none", legend.direction = "horizontal")
 
 
-p1a + p2a + p1b + p2b + plot_layout(ncol=4)
+p1a + p2a + p1b + p2b + plot_layout(ncol=4) &
+  theme(plot.title = element_text(size = 12),
+    panel.grid.major = element_blank())
 
 ```
 
@@ -533,8 +525,7 @@ While our data is technically ordered at this stage of the visualisation process
 Uncertain multivariate data present another scenario where our quantiles lost their meaning.
 Examples of this type of data include the estimated intercept and slope for a linear regression.
 Unlike univariate data, multivariate data has no inherent ordering, so quantiles - such as marginal or equicoordinate quantiles - must impose their own notion of distance [@Bornkamp2018].
-@fig-circle-line visualises the four scenarios that arise from passing a random variable to the slope and intercept, represented as a quantile or a
-sample, to a `geom_abline`.
+@fig-circle-line visualises the four scenarios that arise from passing a random variable to the slope and intercept, represented as a quantile or a sample, to a `geom_abline`.
 In all four plots, the lines are coloured according to their empirical marginal quantile.
 Plots (a) and (b) show the one dimensional case, were the slope is deterministic, $\Delta = 1$, and the intercept is random with a $N(0,1)$ distribution.
 We can see that in this univariate case, both the visualisation using quantiles (a) and the sample (b) have a smooth colour gradient, as quantiles do not impose any unwarranted structure on the visualisation.
@@ -585,8 +576,7 @@ q1 <- qdf |>
   scale_colour_continuous_sequential(palette = "Batlow") +
   scale_x_continuous_distribution(limits = c(-2,2)) +
   scale_y_continuous_distribution(limits = c(-2,2)) +
-  ggtitle("a. quantile: intercept") +
-  theme(legend.position="none")
+  ggtitle("a. quantile: intercept") 
 
 q2 <- sdf |>
   ggplot() + 
@@ -595,8 +585,7 @@ q2 <- sdf |>
   scale_colour_continuous_sequential(palette = "Batlow") +
   scale_x_continuous_distribution(limits = c(-2,2)) +
   scale_y_continuous_distribution(limits = c(-2,2)) +
-  ggtitle("b. sample: intercept") +
-  theme(legend.position="none")
+  ggtitle("b. sample: intercept") 
 
 q3 <- qdf |>
   ggplot() + 
@@ -605,8 +594,7 @@ q3 <- qdf |>
   scale_colour_continuous_sequential(palette = "Batlow") +
   scale_x_continuous_distribution(limits = c(-2,2)) +
   scale_y_continuous_distribution(limits = c(-2,2)) +
-  ggtitle("c. quantile: intercept, slope") +
-  theme(legend.position="none")
+  ggtitle("c. quantile: intercept, slope") 
 
 q4 <- sdf |>
   ggplot() + 
@@ -615,11 +603,12 @@ q4 <- sdf |>
   scale_colour_continuous_sequential(palette = "Batlow") +
   scale_x_continuous_distribution(limits = c(-2,2)) +
   scale_y_continuous_distribution(limits = c(-2,2)) +
-  ggtitle("d. sample: intercept, slope") +
-  theme(legend.position="none")
+  ggtitle("d. sample: intercept, slope") 
 
 
-q1 + q2 + q3 + q4 + plot_layout(ncol=4)
+q1 + q2 + q3 + q4 + plot_layout(ncol=4) &
+  theme(plot.title = element_text(size = 12),
+        legend.position="none")
 ```
  
 #### Distributions as samples
@@ -650,14 +639,16 @@ l1 <- uncertain_mpg |>
   ggplot(aes(displ, hwy)) +
   geom_point(alpha=0.01) +
   geom_smooth() +
-  ggtitle("a. without modifying group") 
+  ggtitle("a. without modifying group") +
+  theme()
 
 l2 <- ggplot(uncertain_mpg, aes(displ, hwy)) +
   geom_point_sample(alpha=0.01, seed = 22, times=100) +
   geom_smooth_sample(linewidth=0.1, alpha=0.01, seed = 22, times=100) +
   ggtitle("b. group includes draw") 
 
-l1 + l2 + plot_layout(ncol=2)
+l1 + l2 + plot_layout(ncol=2) &
+  theme(plot.title = element_text(size = 12))
 ```
   
 #### Maintaining the continuous mapping theorem
@@ -724,8 +715,8 @@ This suggests the possibility of an underlying orthogonal relationship between u
 
 ```{r}
 #| label: fig-positions
-#| fig-height: 3
-#| fig-width: 10
+#| fig-height: 4
+#| fig-width: 12
 #| out-width: 100% 
 #| fig-pos: "t"
 #| fig-cap: "Three different stacked bar charts that illustrate the need for nested position adjustments. Plot (a) shows what a deterministic plot looks like for reference, while plots (b), (c), and (d) use the same visual function, but have a random variable input. We can see that stacking is not viable as plot (b) is unreadable and does not maintain continuity, while dodging (c) and transparency (d) work well. It is clear that we should not use the measurement axis for our samples' position adjustment."
@@ -739,14 +730,10 @@ p1 <- ggplot(mpg, aes(class)) +
                                   "midsize",
                                   "subcompact",
                                   "pickup",
-                                  "minivan")) +
+                                  "minivan",
+                                  "2seater")) +
   ggtitle("a. ggplot2: stack") +
-  #xlab("") +
-  theme(legend.position="none",
-        axis.text.x = element_blank(),
-        axis.text.y = element_blank(),
-        axis.title = element_blank(),
-        plot.title = element_text(size = 14)) + 
+  xlab("") +
   coord_flip()
 
 p2 <- ggplot(uncertain_mpg, aes(class)) + 
@@ -757,14 +744,9 @@ p2 <- ggplot(uncertain_mpg, aes(class)) +
                                   "midsize",
                                   "subcompact",
                                   "pickup",
-                                  "minivan")) +
+                                  "minivan",
+                                  "2seater")) +
   ggtitle("b. ggdibbler: stack_stack") +
-  #xlab("") +
-  theme(legend.position="none",
-        axis.text.x = element_blank(),
-        axis.text.y = element_blank(),
-        axis.title = element_blank(),
-        plot.title = element_text(size = 14)) + 
   coord_flip()
 
 p3 <- ggplot(uncertain_mpg, aes(class)) + 
@@ -775,14 +757,9 @@ p3 <- ggplot(uncertain_mpg, aes(class)) +
                                   "midsize",
                                   "subcompact",
                                   "pickup",
-                                  "minivan")) +
+                                  "minivan",
+                                  "2seater")) +
   ggtitle("c. ggdibbler: stack_dodge") +
-  #xlab("") +
-  theme(legend.position="none",
-        axis.text.x = element_blank(),
-        axis.text.y = element_blank(),
-        axis.title = element_blank(),
-        plot.title = element_text(size = 14)) + 
   coord_flip()
 
 p4 <- ggplot(uncertain_mpg, aes(class)) + 
@@ -793,17 +770,18 @@ p4 <- ggplot(uncertain_mpg, aes(class)) +
                                   "midsize",
                                   "subcompact",
                                   "pickup",
-                                  "minivan")) +
+                                  "minivan",
+                                  "2seater")) +
   ggtitle("d. ggdibbler: stack_identity") +
-  #xlab("") +
-  theme(legend.position="none",
-        axis.text.x = element_blank(),
-        axis.text.y = element_blank(),
-        axis.title = element_blank(),
-        plot.title = element_text(size = 14)) + 
-  coord_flip()
+  coord_flip() +
+  guides(fill = guide_legend(override.aes = list(alpha = 1))) +
+  theme(legend.position="none")
 
-p1 + p2 + p3 + p4 + plot_layout(ncol=4)
+(p1 | p2 | p3 | p4) + plot_layout(axes = "collect", guides = "collect") &
+  theme(plot.title = element_text(size = 13),
+        legend.position="bottom",
+        legend.direction = "horizontal"
+        ) 
 ```
 
 
@@ -846,25 +824,13 @@ p5 <- ggplot(textdata, aes(x=x, y=y, lab=z2)) +
   geom_text_sample(aes(label = after_stat(lab)), 
                    size=2.5, alpha=1/30, times=30) +
   xlim(c(0, 6)) +
-  ggtitle("a. Text & transparency") +
-  theme_few() +
-  theme(aspect.ratio = 1, legend.position = "none",
-        axis.text = element_blank(), 
-        axis.title = element_blank(),
-        axis.ticks = element_blank(),
-        plot.title = element_text(size = 14)) 
+  ggtitle("a. Text & transparency") 
 
 p6 <- ggplot(textdata, aes(x=x, y=y, lab=z2)) +
   geom_text_sample(aes(label = after_stat(lab)), 
                    size=2, times=10, 
                    position = position_jitter(height=0.4, width = 0.2)) +
-  ggtitle("b. Text & jitter") +
-  theme_few() +
-  theme(aspect.ratio = 1, legend.position = "none",
-        axis.text = element_blank(), 
-        axis.title = element_blank(),
-        axis.ticks = element_blank(),
-        plot.title = element_text(size = 14)) 
+  ggtitle("b. Text & jitter") 
 
 tiledata <- expand_grid(x = c(1,2,3,4,5), y = c(1,2,3,4,5)) |>
   mutate(z0 = rnorm(25, 0, 10)) |>
@@ -874,27 +840,23 @@ p7 <- ggplot(tiledata, aes(x=x, y=y)) +
   geom_tile_sample(aes(fill=z2), times=30) + 
   geom_tile(colour="white", fill=NA, linewidth=1) +
   ggtitle("c. Colour & dodging") + 
-  scale_fill_viridis_c(option="rocket") + 
-  theme_few() +
-  theme(aspect.ratio = 1, legend.position = "none",
-        axis.text = element_blank(), 
-        axis.title = element_blank(),
-        axis.ticks = element_blank(),
-        plot.title = element_text(size = 14))
+  scale_fill_viridis_c(option="rocket") 
 
 p8 <- ggplot(tiledata, aes(x=x, y=y)) +
   geom_tile_sample(aes(fill=z2), times=30, position= "identity", alpha=1.5/30) + 
   geom_tile(colour="white", fill=NA, linewidth=1) +
   ggtitle("d. Colour & transparency") + 
-  scale_fill_viridis_c(option="rocket") + 
-  theme_few() +
-  theme(aspect.ratio = 1, legend.position = "none",
+  scale_fill_viridis_c(option="rocket") 
+
+p5 + p6 + p7 + p8 + plot_layout(ncol=4) &
+  theme(plot.title = element_text(size = 11),
+        aspect.ratio = 1, 
+        legend.position = "none",
         axis.text = element_blank(), 
         axis.title = element_blank(),
         axis.ticks = element_blank(),
-        plot.title = element_text(size = 14)) 
-
-p5 + p6 + p7 + p8 + plot_layout(ncol=4)
+        panel.grid.major = element_blank()
+        ) 
 ```
 
 
@@ -967,15 +929,11 @@ ppie <- ggplot(uncertain_mpg, aes(x="")) +
   theme_void() +
   scale_fill_gdocs() +
   coord_polar(theta = "y") +
-  theme(legend.position="none",
-        aspect.ratio=1) +
   ggtitle("b. pie chart")
 
 psf <- ggplot(data = Aust_map, aes(geometry = geometry, fill = value)) + 
   geom_sf_sample(times = 300, linewidth = 0) +
-  #theme_void() +
   theme_map() +
-  theme(legend.position="none") +
   geom_sf(fill = NA, linewidth = 0.5, colour = "black") +
   scale_fill_acton() + 
   scale_x_continuous_distribution(limits = c(111,155)) +
@@ -987,20 +945,15 @@ pgraph <- ggraph(graph_sample, weights = weight) +
   theme_void() +
   theme(aspect.ratio = 1) +
   geom_node_point(size=3) +
-  theme(aspect.ratio = 1, legend.position="none") +
   ggtitle("f. network diagram")
 
 pcount <- ggplot(uncertain_mpg, aes(cty, hwy)) +
   geom_count_sample(alpha=0.05, times=30, colour = "#FD9A44") +
-  theme_few() +
-  theme(aspect.ratio = 1, legend.position="none") +
   ggtitle("e. bubble chart")
 
 phist <- ggplot(smaller_uncertain_diamonds, aes(carat, fill = cut)) +
   geom_histogram_sample(position="stack_dodge", alpha=1, times=30) +
-  theme_few() +
   scale_fill_discreterainbow() +
-  theme(aspect.ratio = 1, legend.position="none") +
   ggtitle("c. histogram")
 
 pline <- ggplot(mtcars, aes(wt, mpg)) + 
@@ -1008,11 +961,14 @@ pline <- ggplot(mtcars, aes(wt, mpg)) +
                      slope = dist_normal(-5, 0.56), 
                      times=30, alpha=0.5) +
   geom_point(colour = "black") + 
-  theme_few() +
-  theme(aspect.ratio=1, legend.position = "none") +
   ggtitle("a. line plot")
 
-pline +  ppie + phist + psf  + pcount + pgraph 
+pline +  ppie + phist + psf  + pcount + pgraph &
+  theme(plot.title = element_text(size = 20),
+        aspect.ratio = 1, 
+        legend.position = "none",
+        panel.grid.major = element_blank()
+        ) 
 ```
 
 While we have established the conceptual theory that would underpin a flexible uncertainty visualisation system, there are considerations that need to be made when implementing the theory as practical software.
@@ -1209,26 +1165,26 @@ s1 <- ggplot(data = cars_data) +
   geom_point_sample(aes(x=mpg, y=wt, colour = cyl),
                     alpha=0.5) +
   labs(colour = "cyl") +
-  ggtitle("a. times = 10") + 
-  theme(legend.position="none")
+  ggtitle("a. times = 10") 
 
 s2 <- ggplot(data = cars_data) +
   geom_point_sample(aes(x=mpg, y=wt, 
                         colour = dist_transformed(cyl, as.factor, as.numeric)), 
                     times=100, alpha=0.15) +
   labs(colour = "cyl") +
-  ggtitle("b. times = 100") + 
-  theme(legend.position="none")
+  ggtitle("b. times = 100") 
 
 s3 <- ggplot(data = uncertain_mtcars) +
   geom_point_sample(aes(x=mpg, y=wt, 
                         colour = dist_transformed(cyl, as.factor, as.numeric)),
                     times=1000, alpha=0.015) +
   labs(colour = "cyl")+
-  ggtitle("c. times = 1000") + 
-  theme(legend.position="none")
+  ggtitle("c. times = 1000") 
 
-s1 + s2 + s3
+s1 + s2 + s3 &
+  theme(plot.title = element_text(size = 16),
+        legend.position="none",
+        aspect.ratio = 1)
 
 ```
 
@@ -1264,14 +1220,13 @@ These kinds of breakdowns appear to be quite common when we try to manually map 
 p9 <- ggplot(uncertain_mpg, aes(cty, hwy)) +
   geom_count_sample(alpha=0.01, times=100) +
   ggtitle("a. ggdibbler: fuzziness") +
-  theme(legend.position="none",
-        plot.title = element_text(size = 20))
+  theme(legend.position="none")
   
 
 p10 <- ggplot(uncertain_mtcars, aes(x = mpg)) +
   geom_dotplot_sample(binwidth = 1.5, alpha=0.01, times=100) +
   ggtitle("a. ggdibbler: blur") +
-  theme(plot.title = element_text(size = 20))
+  theme()
 
 n = 100
 p11 <- data.frame(x = rgamma(sum(n), 2, 2),
@@ -1279,9 +1234,10 @@ p11 <- data.frame(x = rgamma(sum(n), 2, 2),
   ggplot(aes(x = x)) +
   stat_mcse_dots(quantiles = 100) +
   ggtitle("b. ggdist: blur") +
-  theme(plot.title = element_text(size = 20))
+  theme()
 
-p9 + p10 + p11 + plot_layout(ncol=3)
+p9 + p10 + p11 + plot_layout(ncol=3) &
+  theme(plot.title = element_text(size = 16))
 ```
 
 Another approach involves treating the graphics as an image and averaging the pixel intensity to create the blurred effect [@Petek2026].
